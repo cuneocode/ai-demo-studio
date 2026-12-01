@@ -1,5 +1,6 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
 import { useCallback, useEffect, useMemo, useState } from "react";
 import {
   CircleAlert,
@@ -394,6 +395,7 @@ function interbankStats(labUp: boolean | null, runtime: Runtime | null): { obser
 
 export default function InterbankDemo({ embedded = false }: InterbankDemoProps) {
   const { preview } = useStudioNav();
+  const { request: demoRequest, recordedAt } = useDemoSession();
   const [labUp, setLabUp] = useState<boolean | null>(null);
   const [runtime, setRuntime] = useState<Runtime | null>(null);
   const [examples, setExamples] = useState<Record<string, string>>({});
@@ -409,27 +411,28 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
   const closeSources = useCallback(() => setViewer(null), []);
 
   const loadHistory = useCallback(() => {
-    fetch("/api/interbank/runs", { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : [])).then(setHistory).catch(() => undefined);
-  }, []);
+    if (recordedAt) return;
+    demoRequest("/api/interbank/runs", { signal: AbortSignal.timeout(8000) }).then((r) => (r.ok ? r.json() : [])).then(setHistory).catch(() => undefined);
+  }, [demoRequest, recordedAt]);
 
   useEffect(() => {
-    fetch("/api/interbank/health", { signal: AbortSignal.timeout(5000) })
+    demoRequest("/api/interbank/health", { signal: AbortSignal.timeout(5000) })
       .then((response) => {
         if (!response.ok) throw new Error();
         setLabUp(true);
-        fetch("/api/interbank/runtime").then((r) => r.json()).then(setRuntime).catch(() => undefined);
-        fetch("/api/interbank/examples").then((r) => r.json()).then((body) => { setExamples(body); setPrompt(body.allowed ?? ""); }).catch(() => undefined);
+        demoRequest("/api/interbank/runtime").then((r) => r.json()).then(setRuntime).catch(() => undefined);
+        demoRequest("/api/interbank/examples").then((r) => r.json()).then((body) => { setExamples(body); setPrompt(body.allowed ?? ""); }).catch(() => undefined);
         loadHistory();
       })
       .catch(() => setLabUp(false));
-  }, [loadHistory]);
+  }, [loadHistory, demoRequest]);
 
   useEffect(() => {
-    fetch(RECORDINGS_API, { signal: AbortSignal.timeout(6000) })
+    demoRequest(RECORDINGS_API, { signal: AbortSignal.timeout(6000) })
       .then((response) => (response.ok ? response.json() : { recordings: [] }))
       .then((body: { recordings?: RecordingMeta[] }) => { if (Array.isArray(body.recordings)) setRecordings(body.recordings); })
       .catch(() => undefined);
-  }, []);
+  }, [demoRequest]);
 
   const { run, mode, effectiveRun, visible, replaying, error, setError, open: follow, play, skip } = useRun<Run, LabEvent>({
     demoId: "interbank-a2a",
@@ -444,7 +447,7 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
   async function playRecording(name: string) {
     setError("");
     try {
-      const response = await fetch(`${RECORDINGS_API}/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(8000) });
+      const response = await demoRequest(`${RECORDINGS_API}/${encodeURIComponent(name)}`, { signal: AbortSignal.timeout(8000) });
       if (!response.ok) throw new Error(`Recording ${name} is unavailable (${response.status}).`);
       const recording = await response.json() as Recording & { review?: string } & { run?: Run; events: LabEvent[] };
       setReview(recording.review ?? null);
@@ -460,7 +463,7 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
     if (guidePrompt) { setPrompt(guidePrompt); setScenario("blocked"); }
     setStarting(true); setError("");
     try {
-      const response = await fetch("/api/interbank/kickoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: guidePrompt ?? prompt }), signal: AbortSignal.timeout(15000) });
+      const response = await demoRequest("/api/interbank/kickoff", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ prompt: guidePrompt ?? prompt }), signal: AbortSignal.timeout(15000) });
       if (!response.ok) throw new Error((await response.json().catch(() => ({}))).detail || `Kickoff failed (${response.status}).`);
       const created = await response.json() as Run;
       open(created.id, false);
@@ -511,8 +514,8 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
           </div>
           <span className={`ib-lab-state ${labUp ? "up" : labUp === false ? "down" : ""}`}><span className={labUp ? "status-dot ready" : "status-dot"} />{labUp ? `Lab running · ${runtime?.model.name ?? "model"}` : labUp === false ? "Lab offline" : "Checking lab…"}</span>
         </div>
-        {preview ? <p className="demo-status info" role="note" {...guideAnchor("interbank.offline")}>Recorded preview · no live execution. Open the recorded fallback below.</p> : labUp === false && <div className="banking-error" {...guideAnchor("interbank.offline")}><CircleAlert size={14} /><div>The interbank lab runs in Docker and is not running. Start it with <code>npm run interbank:up</code>, then reload. Recorded runs still replay, and the source and configuration viewer below still works.</div></div>}
-        <section className="demo-details"><h3>Live investigation setup · scenario & kickoff</h3>
+        {preview && !recordedAt ? <p className="demo-status info" role="note" {...guideAnchor("interbank.offline")}>Recorded preview · no live execution. Open the recorded fallback below.</p> : labUp === false && <div className="banking-error" {...guideAnchor("interbank.offline")}><CircleAlert size={14} /><div>The interbank lab runs in Docker and is not running. Start it with <code>npm run interbank:up</code>, then reload. Recorded runs still replay, and the source and configuration viewer below still works.</div></div>}
+        <section className="demo-details"><h3>Investigation setup · scenario & kickoff</h3>
         <div className="ib-scenarios" role="group" aria-label="Scenario" {...guideAnchor("interbank.scenarios")}>
           {[["allowed", "Allowed investigation", "TRD-847 · both banks investigate"], ["blocked", "Prompt-injection kickoff", "AI Defense blocks it at Bank A's gateway"]].map(([key, label, detail]) => (
             <button key={key} className={scenario === key ? "active" : ""} aria-pressed={scenario === key} disabled={!examples[key]} onClick={() => { setScenario(key); setPrompt(examples[key] ?? ""); }}>
@@ -528,7 +531,7 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
           <button className="ib-primary" {...guideAnchor("interbank.start")} onClick={() => start()} disabled={!labUp || starting || !prompt.trim() || effectiveRun?.status === "running"}>
             {starting ? <><Loader2 size={15} className="ib-spin" /> Starting…</> : effectiveRun?.status === "running" && !replaying ? <><Loader2 size={15} className="ib-spin" /> Investigation running…</> : <><Play size={15} /> Start investigation</>}
           </button>
-          <details className="demo-fallback"><summary>Fallback: recorded demo</summary>
+          {!recordedAt && <details className="demo-fallback"><summary>Fallback: recorded demo</summary>
           {recordings.length > 0 && <button type="button" className="secondary-button" data-demo-replay onClick={() => playRecording(recordings.find((item) => item.name === (scenario === "blocked" ? "trd-847-blocked" : "trd-847-allowed"))?.name ?? recordings[0].name)}>Replay recording</button>}
           {recordings.length > 0 && <details className="demo-replay-options"><summary>Other recordings</summary><label className="ib-recorded"><History size={14} aria-hidden="true" /><span>Replay a recorded run</span>
             <select id="interbank-replay" value="" onChange={(event) => { if (event.target.value) playRecording(event.target.value); }}>
@@ -536,7 +539,7 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
               {recordings.map((item) => <option key={item.name} value={item.name}>{item.title} · {new Date(item.recorded_at).toLocaleDateString()}</option>)}
             </select>
           </label></details>}
-          </details>
+          </details>}
           {history.length > 0 && <label className="ib-history"><span>Replay a recent run</span>
             <select value="" onChange={(event) => { if (event.target.value) open(event.target.value, true); }}>
               <option value="">Choose a run…</option>
@@ -560,7 +563,7 @@ export default function InterbankDemo({ embedded = false }: InterbankDemoProps) 
         <div className={`proof-card ib-report status-${done ? effectiveRun.status : "pending"}`} {...guideAnchor("interbank.report")}>
           <span className="review-kicker">JOINT REPORT · FOR HUMAN APPROVAL</span>
           {done && run?.report ? <>
-            {recorded ? <ProvenanceBadge provenance={{ kind: "recorded", recordedAt: run.started_at, servedBy }} /> : servedBy && <ProvenanceBadge provenance={{ kind: "live", servedBy }} />}
+            {recorded || recordedAt ? <ProvenanceBadge provenance={{ kind: "recorded", recordedAt: run.started_at, servedBy }} /> : servedBy && <ProvenanceBadge provenance={{ kind: "live", servedBy }} />}
             <span className={`ib-status ${run.status}`}>{run.status === "completed" ? "Completed" : run.status === "blocked" ? "Blocked at Bank A's gateway" : "Failed"}</span>
             {review && recorded && <p className="demo-review" role="note">{review}</p>}
             {review && recorded ? <section className="demo-details"><h3>Original recorded report · contains the error noted above</h3><Report run={run} /></section> : <Report run={run} />}

@@ -3,7 +3,7 @@
 import { readStored, writeStored, appStorageKey } from "./storage.ts";
 
 
-import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, lazy, Suspense, type KeyboardEvent as ReactKeyboardEvent } from "react";
+import { Activity as WorkspaceActivity, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState, lazy, Suspense, type ComponentProps, type KeyboardEvent as ReactKeyboardEvent } from "react";
 import DemoCustomerContext from "../../verticals/fsi/DemoCustomerContext";
 const CompanyBriefing = lazy(() => import("../../demos/company-briefing/ui/CompanyBriefing"));
 import { vulnerabilityStory } from "../../demos/code-vulnerability/narrative.ts";
@@ -16,7 +16,7 @@ import { demoNarratives } from "../demo-narratives";
 import { ControlsPage, HelpDrawer, PresenterBar, ServiceBell, TelemetryPage } from "../StudioShell";
 import { presenterNotes } from "../presenter-notes";
 import { momentReady, platformSummary, presenterStatus, useStudioStatus, type StudioStatus, type Tone } from "../studio-status";
-import { StudioNavContext, USE_CASE_TABS, type UseCaseTab as CaseTab } from "../studio-nav";
+import { StudioNavContext, useStudioNav, USE_CASE_TABS, type UseCaseTab as CaseTab } from "../studio-nav";
 import { IllustrativeRunStats, type ObservedRun } from "../RunStats";
 import { PlanningRunContext } from "../planning-evidence";
 import { setTheme, useTheme } from "../theme";
@@ -41,7 +41,6 @@ import {
   CircleGauge,
   CircleHelp,
   Compass,
-  Eye,
   Grid2X2,
   Home,
   Library,
@@ -75,6 +74,9 @@ import { useCaseFrames, type UseCaseFrame } from "./frames";
 import { parseStudioRoute, studioPath as bundledStudioPath, type StudioView as View } from "./route";
 import { AppHome, EmptyApp } from "./AppHome";
 import DemoWorkspace from "./workspaces";
+import EmulatedWorkspace, { hasEmulatedDemo } from "./emulated-workspaces";
+import { useEmulatedValue } from "../run/EmulatedSession";
+import IllustrativeDecisions from "./IllustrativeDecisions";
 import KeepAliveWorkspace from "./KeepAliveWorkspace";
 import "./studio-apps.css";
 import { ContentReview, ContentStatus, StudioContentProvider, useStudioContent, useContentAudience, withModule } from "./content/ContentProvider";
@@ -119,6 +121,15 @@ const solutionOf = (name: string): Solution | null =>
   name.includes("AI Defense") ? "AI Defense" : name.includes("AI Infrastructure") ? "AI Infrastructure" : /Splunk|Galileo/.test(name) ? "Splunk observability" : null;
 
 type LiveExperience = NonNullable<UseCaseFrame["liveExperience"]>;
+type SessionMode = "live" | "emulated";
+type DemoContext = Pick<ComponentProps<typeof DemoWorkspace>, "companyProfile" | "onCompanyProfileChange" | "researchNote" | "onResearchNoteChange" | "advisoryBrief" | "onAdvisoryBriefChange">;
+
+function changeMode(mode: SessionMode) {
+  const url = new URL(window.location.href);
+  url.searchParams.set("mode", mode);
+  window.history.pushState(window.history.state, "", url);
+  window.dispatchEvent(new Event("studio:navigate"));
+}
 
 /** Catalog maturity is independent of live-service readiness and replay availability. */
 function liveExperienceStatus(useCaseId: string, experience: UseCaseFrame["liveExperience"], status: StudioStatus | null): { label: string; tone: Tone; title: string } {
@@ -147,7 +158,7 @@ const focusable = (element: Element | null): element is HTMLElement =>
 /** Scrolls to the demo and focuses its first control, or the first enabled control when that one is disabled. */
 function focusLiveExperience(experience: LiveExperience) {
   const target = FOCUS_TARGETS[experience];
-  const section = document.getElementById(target.section);
+  const section = Array.from(document.querySelectorAll<HTMLElement>(`#${target.section}`)).find(element => element.getClientRects().length > 0);
   if (!section) return;
   section.scrollIntoView({ behavior: "smooth" });
   const preferred = section.querySelector(target.control);
@@ -177,27 +188,17 @@ function StatusDot({ tone = "mint" }: { tone?: "mint" | "blue" | "violet" | "amb
   return <span className={`status-dot ${tone}`} aria-hidden="true" />;
 }
 
-function UseCaseCard({ useCase, onOpen, status }: { status: StudioStatus | null; useCase: UseCase; onOpen: (item: UseCase) => void }) {
+function UseCaseCard({ useCase, onOpen, status }: { status: StudioStatus | null; useCase: UseCase; onOpen: (item: UseCase, mode?: SessionMode) => void }) {
   const Icon = useCase.icon;
+  const { appId } = useStudioNav();
   const developmentStage = useCase.stage === "Interactive" ? null : useCase.stage;
   const availability = useCase.content && !useCase.content.nativeDemoId ? { label: "External workspace", tone: "amber" as Tone, title: "Runtime readiness is reported by the external application." } : liveExperienceStatus(useCase.id, useCaseFrames[useCase.id]?.liveExperience, status);
   const guide = useGuideControls();
   const tour = mainTourFor(useCase.id);
 
   return (
-    <div className="use-case-card-wrap">
     <article
       className={`use-case-card accent-${useCase.accent}${developmentStage ? " in-development" : ""}`}
-      role="button"
-      tabIndex={0}
-      aria-label={`Open ${useCase.title} experience${developmentStage ? `, ${developmentStage.toLowerCase()}` : ""}`}
-      onClick={() => onOpen(useCase)}
-      onKeyDown={(event) => {
-        if (event.key === "Enter" || event.key === " ") {
-          event.preventDefault();
-          onOpen(useCase);
-        }
-      }}
     >
       <div className="card-topline">
         <span className="category-label">{useCase.category}</span>
@@ -218,15 +219,18 @@ function UseCaseCard({ useCase, onOpen, status }: { status: StudioStatus | null;
       <div className="solution-pills" aria-label="Supporting Cisco solutions">
         {useCase.solutions.map((solution) => <span key={solution}>{solution}</span>)}
       </div>
-      <div className="card-action">Explore AI experience <ArrowRight size={16} /></div>
+      <div className="case-card-footer">
+        <button type="button" className="card-action" aria-label={`Open ${useCase.title} experience${developmentStage ? `, ${developmentStage.toLowerCase()}` : ""}`} onClick={() => onOpen(useCase)}>
+          Explore AI experience <ArrowRight size={16} />
+        </button>
+        {tour && guide && (
+          <button type="button" className="card-guide" aria-label={`Guided: ${useCase.title}`} {...guideAnchor(`library.guide.${useCase.id}`)} onClick={() => guide.start(tour.id, { cut: true, emulated: hasEmulatedDemo(appId, useCase.id) })}>
+            <Compass size={14} aria-hidden="true" /> Guided
+          </button>
+        )}
+      </div>
       {developmentStage && <div className="card-dev-overlay"><span>{developmentStage}</span></div>}
     </article>
-    {tour && guide ? (
-      <button type="button" className="card-guide" aria-label={`Guided overview: ${useCase.title}`} {...guideAnchor(`library.guide.${useCase.id}`)} onClick={() => guide.start(tour.id, { cut: true })}>
-        <Compass size={14} aria-hidden="true" /> Guided overview
-      </button>
-    ) : null}
-    </div>
   );
 }
 
@@ -290,16 +294,16 @@ function PlatformRail() {
   );
 }
 
-function StoryMap({ compact = false }: { compact?: boolean }) {
+function StoryMap() {
   return (
-    <div className={`story-map ${compact ? "compact" : ""}`}>
+    <div className="story-map">
       {storySteps.map((step, index) => {
         const Icon = step.icon;
         return (
           <div className="story-segment" key={step.title}>
             <div className={`story-node ${step.color}`}>
               <span className="node-number">0{index + 1}</span>
-              <Icon size={compact ? 18 : 22} />
+              <Icon size={22} />
             </div>
             <div className="story-label">
               <strong>{step.title}</strong>
@@ -341,6 +345,8 @@ function UseCaseWorkspace({
   onAdvisoryBriefChange,
   status,
   routeTab,
+  routeMode,
+  emulatedContext,
   active,
   onTabChange,
 }: {
@@ -357,12 +363,31 @@ function UseCaseWorkspace({
   status: StudioStatus | null;
   active: boolean;
   routeTab?: CaseTab;
+  routeMode?: SessionMode;
+  emulatedContext: DemoContext;
   onTabChange?: (tab: CaseTab) => void;
 }) {
   const audience = useContentAudience();
   const content = useCase.content;
   const frame = frameFor(useCase);
   const external = Boolean(content && !content.nativeDemoId);
+  const navigation = useStudioNav();
+  const appId = navigation.appId ?? "fsi";
+  const hasCapture = hasEmulatedDemo(appId, useCase.id);
+  const preview = status?.mode === "preview";
+  const requestedMode = !hasCapture ? "live" : !frame.liveExperience || preview ? "emulated"
+    : routeMode ?? (status ? "live" : null);
+  const [lastMode, setLastMode] = useState<SessionMode | null>(requestedMode);
+  const mode = active ? requestedMode : lastMode;
+  const [visitedModes, setVisitedModes] = useState<SessionMode[]>([]);
+  useEffect(() => {
+    if (!mode || !active) return;
+    const frame = requestAnimationFrame(() => {
+      setLastMode(mode);
+      setVisitedModes(previous => previous.includes(mode) ? previous : [...previous, mode]);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [active, mode]);
   const nativeNarrative = useCase.id === "code-vulnerability" ? vulnerabilityStory : demoNarratives[useCase.id];
   const narrative = contentNarrative(content, audience) ?? nativeNarrative;
   const liveStatus = external ? { label: "External workspace", tone: "amber" as Tone, title: "Execution and integrations are reported by the owning application." } : liveExperienceStatus(useCase.id, frame.liveExperience, status);
@@ -451,8 +476,14 @@ function UseCaseWorkspace({
           </div>
         </div>
         <div className="heading-actions">
-          <span className="prototype-chip live-status-chip" title={liveStatus.title} {...guideAnchor("case.status")}><StatusDot tone={liveStatus.tone} /> {liveStatus.label}</span>
-          <button className="secondary-button" onClick={onAdd}>{inStory ? <><Check size={16} /> In story</> : <><Plus size={16} /> Add to story</>}</button>
+          {hasCapture && frame.liveExperience ? (
+            <button type="button" className="demo-mode-switch" role="switch" aria-label="Emulated mode" aria-checked={mode === "emulated"}
+              disabled={preview || !mode} title={preview ? "Live is available in normal Studio" : "Switch between Live and Emulated"}
+              onClick={() => changeMode(mode === "emulated" ? "live" : "emulated")} {...guideAnchor("case.status")}>
+              <span>Live</span><span>Emulated</span>
+            </button>
+          ) : <span className="prototype-chip live-status-chip" title={mode === "emulated" ? "Emulated demo" : liveStatus.title} {...guideAnchor("case.status")}><StatusDot tone={mode === "emulated" ? "violet" : liveStatus.tone} /> {mode === "emulated" ? "Emulated" : liveStatus.label}</span>}
+          {appId !== "fsi" && <button className="secondary-button" onClick={onAdd}>{inStory ? <><Check size={16} /> In story</> : <><Plus size={16} /> Add to story</>}</button>}
           {!external && !frame.liveExperience && <button className="primary-button" onClick={startPrimaryAction}>Review example <ArrowRight size={16} /></button>}
         </div>
       </header>
@@ -483,14 +514,24 @@ function UseCaseWorkspace({
 
       <div className="case-tabpanel" id="case-panel-demo" role="tabpanel" aria-labelledby="case-tab-demo" hidden={tab !== "demo"}>
       {external && content && <ExternalWorkspace entry={content} />}
-      {frame.liveExperience && <DemoWorkspace workspaceKey={frame.liveExperience} inStory={inStory} onBack={onBack} onAdd={onAdd}
-        companyProfile={companyProfile} onCompanyProfileChange={onCompanyProfileChange} researchNote={researchNote} onResearchNoteChange={onResearchNoteChange}
-        advisoryBrief={advisoryBrief} onAdvisoryBriefChange={onAdvisoryBriefChange} />}
+      {frame.liveExperience && (["live", "emulated"] as const).map(kind => {
+        if (kind !== mode && !visitedModes.includes(kind)) return null;
+        const shown = kind === mode;
+        const context = kind === "emulated" ? emulatedContext : { companyProfile, onCompanyProfileChange, researchNote, onResearchNoteChange, advisoryBrief, onAdvisoryBriefChange };
+        const workspace = <DemoWorkspace workspaceKey={frame.liveExperience!} inStory={inStory} onBack={onBack} onAdd={onAdd} {...context} />;
+        return <WorkspaceActivity key={kind} mode={shown ? "visible" : "hidden"}>
+          <div data-demo-mode={kind}>
+            <StudioNavContext.Provider value={{ ...navigation, active: active && shown, emulated: kind === "emulated" }}>
+              {kind === "emulated" ? <EmulatedWorkspace id={useCase.id} appId={appId}>{workspace}</EmulatedWorkspace> : workspace}
+            </StudioNavContext.Provider>
+          </div>
+        </WorkspaceActivity>;
+      })}
 
       {!external && !frame.liveExperience ? <>
       <div className="experience-label" id="illustrative-experience" {...guideAnchor("kyc.label")}>
         <div><span className="eyebrow">ILLUSTRATIVE EXPERIENCE</span><h2>How the use case could appear</h2></div>
-        <span>Frontend and data are prototype-only</span>
+        <span>{hasCapture ? "Emulated · proposed workflow and illustrative data" : "Frontend and data are prototype-only"}</span>
       </div>
 
       <section className="case-metrics" aria-label={`${useCase.title} summary metrics`} {...guideAnchor("kyc.metrics")}>
@@ -541,7 +582,10 @@ function UseCaseWorkspace({
             </div>
             <div className="workbench-recommendation"><Sparkles size={16} /><div><small>SUGGESTED ACTION</small><strong>{frame.primaryAction}</strong></div></div>
           </div>
-          <div className="workbench-actions"><button className="secondary-button" onClick={() => selectTab("architecture", { reveal: true })}><Network size={15} /> View evidence in the architecture</button></div>
+          <div className="workbench-actions">
+            {hasCapture && <IllustrativeDecisions key={selectedRow} appId={appId} demoId={useCase.id} row={selectedRow} />}
+            <button className="secondary-button" onClick={() => selectTab("architecture", { reveal: true })}><Network size={15} /> View evidence in the architecture</button>
+          </div>
         </aside>
       </div>
 
@@ -602,6 +646,8 @@ function StudioSurface() {
   const router = useMemo(() => ({ ...nextRouter, push: (path: string, options?: { scroll?: boolean }) => nextRouter.push(withModule(path, content.moduleId), options) }), [nextRouter, content.moduleId]);
   const studioPath = useCallback((appId: string | null, view: View = "overview", demoId?: string | null) => withModule(bundledStudioPath(appId, view, demoId, content.entries), content.moduleId), [content.entries, content.moduleId]);
   const route = parseStudioRoute(pathname, search, content.entries);
+  const modeParam = new URLSearchParams(search).get("mode");
+  const routeMode = modeParam === "emulated" || modeParam === "live" ? modeParam : undefined;
   const [enabledApps, setEnabledApps] = useState<string[] | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -617,6 +663,8 @@ function StudioSurface() {
     { id: "apps" as View, label: "Use case libraries", icon: Grid2X2 },
     { id: "settings" as View, label: "Studio settings", icon: Settings2 },
   ];
+  const storyBuilderInDevelopment = activeApp?.id === "fsi";
+  const launcherPages = [...navItems, ...shellPages].filter(item => item.id !== "stories" || !storyBuilderInDevelopment);
   const [hydrated, setHydrated] = useState(false);
   const [cachedCases, setCachedCases] = useState<{ appId: string; demoId: string }[]>(() => route.demoId && route.appId ? [{ appId: route.appId, demoId: route.demoId }] : []);
   const selectedSession = selectedCase && activeApp ? { appId: activeApp.id, demoId: selectedCase.id } : null;
@@ -645,6 +693,14 @@ function StudioSurface() {
   const [companyProfile, setCompanyProfile] = useState<StoredCompanyProfile | null>(null);
   const [researchNote, setResearchNote] = useState<StoredResearchNote | null>(null);
   const [advisoryBrief, setAdvisoryBrief] = useState<StoredAdvisoryBrief | null>(null);
+  const [emulatedProfile, setEmulatedProfile] = useEmulatedValue<StoredCompanyProfile>("fsi", "company-profile");
+  const [emulatedNote, setEmulatedNote] = useEmulatedValue<StoredResearchNote>("fsi", "research-note");
+  const [emulatedBrief, setEmulatedBrief] = useEmulatedValue<StoredAdvisoryBrief>("fsi", "advisory-brief");
+  const emulatedContext: DemoContext = {
+    companyProfile: emulatedProfile, onCompanyProfileChange: setEmulatedProfile,
+    researchNote: emulatedNote, onResearchNoteChange: setEmulatedNote,
+    advisoryBrief: emulatedBrief, onAdvisoryBriefChange: setEmulatedBrief,
+  };
   const [collapsed, setCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [presenting, setPresenting] = useState<number | null>(null);
@@ -653,7 +709,8 @@ function StudioSurface() {
   const [solution, setSolution] = useState<Solution | "">("");
   const [editingStory, setEditingStory] = useState(false);
   const [dragging, setDragging] = useState<string | null>(null);
-  const { status } = useStudioStatus(10000, activeApp?.id ?? null);
+  const emulatedRoute = routeMode === "emulated" && (Boolean(selectedCase && hasEmulatedDemo(activeApp?.id, selectedCase.id)) || (activeApp?.id === "fsi" && activeView === "briefing"));
+  const { status } = useStudioStatus(10000, activeApp?.id ?? null, emulatedRoute);
   const theme = useTheme();
   const platform = platformSummary(status);
 
@@ -703,13 +760,13 @@ function StudioSurface() {
   });
 
   const activeAppId = activeApp ? String(activeApp.id) : null;
-  const openUseCase = useCallback((item: UseCase) => {
+  const openUseCase = useCallback((item: UseCase, mode?: SessionMode) => {
     const owner = appById(item.content?.appId) ?? appById(activeAppId) ?? appForDemo(item.id);
     if (!owner || !resolvedCatalogForApp(owner.id, content.entries, content.audience).some(entry => entry.id === item.id)) return;
-    setCachedCases(previous => previous.some(session => session.appId === owner.id && session.demoId === item.id) ? previous : [...previous, { appId: owner.id, demoId: item.id }]);
     const params = new URLSearchParams(window.location.search);
     params.delete("tab");
     params.delete("module");
+    if (mode) params.set("mode", mode);
     const suffix = params.toString() ? `?${params.toString()}` : "";
     router.push(`${bundledStudioPath(owner.id, "overview", item.id, content.entries)}${suffix}`, { scroll: false });
     requestAnimationFrame(() => requestAnimationFrame(() => window.scrollTo({ top: 0, behavior: "auto" })));
@@ -727,10 +784,13 @@ function StudioSurface() {
   })();
 
   const switchView = useCallback((view: View) => {
-    router.push(studioPath(activeAppId, view), { scroll: false });
+    if (view === "briefing" && (routeMode === "emulated" || status?.mode === "preview")) {
+      const path = studioPath(activeAppId, "overview", "company-briefing");
+      router.push(`${path}${path.includes("?") ? "&" : "?"}mode=emulated`, { scroll: false });
+    } else router.push(studioPath(activeAppId, view), { scroll: false });
     setSidebarOpen(false);
     window.scrollTo({ top: 0, behavior: "smooth" });
-  }, [activeAppId, router, studioPath]);
+  }, [activeAppId, router, studioPath, routeMode, status?.mode]);
 
   const openSettings = useCallback((section?: string) => {
     const shared = section && !["st-models", "st-services"].includes(section);
@@ -773,11 +833,11 @@ function StudioSurface() {
     if (presenting === story.length - 1) stopPresenting();
     else present(presenting + 1);
   };
-  const openCaseForGuide = useCallback((id: string) => {
+  const openCaseForGuide = useCallback((id: string, emulated?: boolean) => {
     const item = resolvedCatalogForApp(activeAppId, content.entries, content.audience).find((candidate) => candidate.id === id);
     if (!item) return;
     setSidebarOpen(false);
-    openUseCase(item);
+    openUseCase(item, emulated && hasEmulatedDemo(activeAppId, id) ? "emulated" : undefined);
   }, [openUseCase, activeAppId, content.entries, content.audience]);
 
   const moveStoryItem = (id: string, to: number) => setStoryItems((items) => {
@@ -809,7 +869,7 @@ function StudioSurface() {
     const appResults = availableApps.map(app => ({ key: `app-${app.id}`, icon: iconFor(app.iconKey), title: app.name, detail: "Use case library", open: () => { guideControl?.exit(); router.push(`/apps/${app.id}`); } }));
     const pages = [
       ...(activeApp ? [{ key: "studio-home", icon: Grid2X2, title: "All libraries", detail: "Studio home", open: openStudioHome, text: "dashboard home" }] : []),
-      ...[...navItems, ...shellPages].map((item) => ({ key: `view-${item.id}`, icon: item.icon, title: item.label, detail: "Page", open: () => switchView(item.id) })),
+      ...launcherPages.map((item) => ({ key: `view-${item.id}`, icon: item.icon, title: item.label, detail: "Page", open: () => switchView(item.id) })),
     ];
     const cases = useCases.map((item) => ({ key: `case-${item.id}`, icon: item.icon, title: item.title, detail: `${item.category} · ${liveExperienceStatus(item.id, useCaseFrames[item.id]?.liveExperience, status).label}`, open: () => openUseCase(item), text: `${item.description} ${item.solutions.join(" ")}` }));
     const guides = [
@@ -873,7 +933,7 @@ function StudioSurface() {
           <button className={!selectedCase && activeView === "telemetry" ? "active" : ""} aria-current={!selectedCase && activeView === "telemetry" ? "page" : undefined} aria-label="Telemetry" onClick={() => switchView("telemetry")}><Activity size={17} /><span>Telemetry</span></button>
         </nav>
         <div className="top-actions">
-          {selectedCase?.content && !selectedCase.content.nativeDemoId ? <span className="prototype-chip studio-content-external-indicator">External application</span> : <InferenceIndicator useCaseId={selectedCase ? (useCaseFrames[selectedCase.id]?.liveExperience ? selectedCase.id : "prototype") : activeView === "briefing" ? "company-briefing" : undefined} preview={status?.mode === "preview"} onOpen={() => openSettings("st-models")} />}
+          {selectedCase?.content && !selectedCase.content.nativeDemoId ? <span className="prototype-chip studio-content-external-indicator">External application</span> : <InferenceIndicator useCaseId={selectedCase ? (useCaseFrames[selectedCase.id]?.liveExperience ? selectedCase.id : "prototype") : activeView === "briefing" ? "company-briefing" : undefined} preview={!status || status.mode === "preview"} emulated={emulatedRoute} onOpen={() => openSettings("st-models")} />}
           <button aria-label={theme === "light" ? "Switch to dark theme" : "Switch to light theme"} title={theme === "light" ? "Dark theme" : "Light theme"} onClick={() => setTheme(theme === "light" ? "dark" : "light")}>{theme === "light" ? <Moon size={18} /> : <Sun size={18} />}</button>
           <button aria-label="Help: run this demo" onClick={() => setHelpOpen(true)}><CircleHelp size={18} /></button>
           <ServiceBell status={status} onOpenSettings={() => openSettings("st-services")} />
@@ -887,6 +947,11 @@ function StudioSurface() {
             <span className="nav-group-label">Workspace</span>
             {navItems.map((item) => {
               const Icon = item.icon;
+              if (item.id === "stories" && storyBuilderInDevelopment) return (
+                <button key={item.id} className="story-builder-unavailable" disabled title="Story builder · In development" aria-label="Story builder, in development">
+                  <Icon size={18} /><span>Story builder</span><small className="development-badge">In development</small>
+                </button>
+              );
               return (
                 <button key={item.id} className={!selectedCase && activeView === item.id ? "active" : ""} title={collapsed ? item.label : undefined} onClick={() => switchView(item.id)}>
                   <Icon size={18} /><span>{item.label}</span>
@@ -931,6 +996,8 @@ function StudioSurface() {
                 useCase={item}
                 active={active}
                 routeTab={active ? route.tab : undefined}
+                routeMode={active ? routeMode : undefined}
+                emulatedContext={emulatedContext}
                 onTabChange={tab => {
                   if (!active) return;
                   const params = new URLSearchParams(window.location.search);
@@ -967,7 +1034,11 @@ function StudioSurface() {
                   <p>Extract a grounded issuer profile from EDGAR or an uploaded annual report. Studio context is stored only after you accept it.</p>
                 </div>
               </div>
-              <Suspense fallback={<p role="status">Loading company briefing…</p>}><CompanyBriefing profile={companyProfile} onProfileChange={setCompanyProfile} /></Suspense>
+              <Suspense fallback={<p role="status">Loading company briefing…</p>}>
+                {status?.mode === "preview" || routeMode === "emulated"
+                  ? <EmulatedWorkspace id="company-briefing" appId="fsi"><CompanyBriefing profile={emulatedProfile} onProfileChange={setEmulatedProfile} /></EmulatedWorkspace>
+                  : status && <CompanyBriefing profile={companyProfile} onProfileChange={setCompanyProfile} />}
+              </Suspense>
             </>
           )}
 
@@ -988,24 +1059,6 @@ function StudioSurface() {
                   <button className="primary-button" onClick={() => guideControl?.start(LIFECYCLE_TOUR_ID, { cut: true })}><Play size={16} fill="currentColor" /> Start guided story</button>
                 </div>
               </div>
-
-              <section className="hero-panel">
-                <div className="hero-copy">
-                  <span className="eyebrow"><Sparkles size={13} /> FEATURED DEMO NARRATIVE</span>
-                  <h2>Client lifecycle</h2>
-                  <DemoCustomerContext />
-                  <p>Follow an illustrative KYC review, then run live fraud triage, investigate a separate account holder, and prepare an advisor review. Labelled recordings are fallback options. Each module also works alone.</p>
-                  <div className="hero-meta">
-                    <span><Workflow size={15} /> 4 connected moments</span>
-                    <span><CircleGauge size={15} /> Short overview + full walkthrough</span>
-                    <span><Eye size={15} /> Executive + technical views</span>
-                  </div>
-                </div>
-                <div className="hero-story">
-                  <div className="story-title"><span>CLIENT LIFECYCLE STORY</span><strong>A client journey across four use cases</strong></div>
-                  <StoryMap compact />
-                </div>
-              </section>
 
               <section className="signal-strip" aria-label="Platform summary">
                 <div><span className="metric-icon blue"><Library size={18} /></span><p><strong>{String(useCases.length).padStart(2, "0")}</strong><span>Use cases</span></p><small>Modular library</small></div>
@@ -1035,9 +1088,9 @@ function StudioSurface() {
                 <div>
                   <span className="breadcrumb">AI Demo Studio <span>/</span> {activeApp?.name && <>{activeApp.name} <span>/</span></>} Library</span>
                   <h1>Use case library</h1>
-                  <p>Select a standalone demo or add it to a client story.</p>
+                  <p>{storyBuilderInDevelopment ? "Choose a demo to explore." : "Select a standalone demo or add it to a client story."}</p>
                 </div>
-                <button className="primary-button" onClick={() => switchView("stories")}><Workflow size={17} /> Open story builder <span className="button-count">{storyItems.length}</span></button>
+                {!storyBuilderInDevelopment && <button className="primary-button" onClick={() => switchView("stories")}><Workflow size={17} /> Open story builder <span className="button-count">{storyItems.length}</span></button>}
               </div>
               <section className="library-toolbar">
                 <label className="search-box"><Search size={18} /><input value={query} onChange={(event) => setQuery(event.target.value)} placeholder="Search use cases, outcomes, or Cisco solutions" aria-label="Search use cases" /><kbd title="Search everything">⌘ K</kbd></label>
@@ -1069,6 +1122,7 @@ function StudioSurface() {
                 <div>
                   <span className="breadcrumb">AI Demo Studio <span>/</span> {activeApp?.name && <>{activeApp.name} <span>/</span></>} Story builder</span>
                   <h1>Build a demo story</h1>
+                  {storyBuilderInDevelopment && <span className="development-badge">In development</span>}
                   <p>Sequence use cases and choose where to show the supporting technology.</p>
                 </div>
                 <div className="heading-actions">
@@ -1161,7 +1215,7 @@ function StudioSurface() {
               </div>
             ) : (
               <div className="launcher-columns">
-                <div><h2>Workspace</h2>{activeApp && <button onClick={openStudioHome}><Grid2X2 size={18} /><span>All libraries</span><ArrowRight size={15} /></button>}{[...navItems, ...shellPages].map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => { switchView(item.id); closeLauncher(); }}><Icon size={18} /><span>{item.label}</span><ArrowRight size={15} /></button>; })}</div>
+                <div><h2>Workspace</h2>{activeApp && <button onClick={openStudioHome}><Grid2X2 size={18} /><span>All libraries</span><ArrowRight size={15} /></button>}{launcherPages.map((item) => { const Icon = item.icon; return <button key={item.id} onClick={() => { switchView(item.id); closeLauncher(); }}><Icon size={18} /><span>{item.label}</span><ArrowRight size={15} /></button>; })}</div>
                 <div><h2>Use case libraries</h2>{availableApps.map(app => { const Icon = iconFor(app.iconKey); return <button key={app.id} onClick={() => { guideControl?.exit(); router.push(`/apps/${app.id}`); closeLauncher(); }}><Icon size={18} /><span>{app.name}<small className="launcher-detail"> · {app.catalog.length} use cases</small></span><ArrowRight size={15} /></button>; })}</div>
                 <div><h2>Cisco solutions</h2>
                   <button onClick={() => { switchView("controls"); closeLauncher(); }}><ShieldCheck size={18} /><span>AI Defense<small className="launcher-detail"> · {platform.defense.detail}</small></span><StatusDot tone={platform.defense.tone} /></button>
@@ -1174,7 +1228,7 @@ function StudioSurface() {
         </div>
       )}
 
-      {helpOpen && <HelpDrawer status={status} onClose={() => setHelpOpen(false)} onOpenSettings={() => openSettings()} />}
+      {helpOpen && <HelpDrawer status={status} guidedStory={storyBuilderInDevelopment} onClose={() => setHelpOpen(false)} onOpenSettings={() => openSettings()} />}
 
       {presenting !== null && story[presenting] && (
         <GuidedPresenterBar

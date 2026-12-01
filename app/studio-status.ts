@@ -45,14 +45,17 @@ export const USE_CASE_SERVICE: Record<string, string> = Object.fromEntries(useCa
 
 /** Polls the studio status; null until the first answer, or when the studio API is unavailable. */
 const serverStatus = () => null;
-function createStatusStore(scope: string | null, intervalMs: number) {
+function createStatusStore(scope: string | null, intervalMs: number, emulated: boolean) {
   let value: StudioStatus | null = null;
   let loading: Promise<void> | undefined;
   let timer: ReturnType<typeof setInterval> | undefined;
   const listeners = new Set<() => void>();
   const refresh = () => {
     if (loading) return loading;
-    loading = fetch(`/api/studio/status${scope ? `?app=${encodeURIComponent(scope)}` : ""}`, { cache: "no-store" })
+    const query = new URLSearchParams();
+    if (scope) query.set("app", scope);
+    if (emulated) query.set("mode", "emulated");
+    loading = fetch(`/api/studio/status${query.size ? `?${query}` : ""}`, { cache: "no-store" })
       .then(response => response.ok ? response.json() : null)
       .then(next => { value = next; })
       .catch(() => { value = null; })
@@ -69,16 +72,16 @@ function createStatusStore(scope: string | null, intervalMs: number) {
   };
 }
 const stores = new Map<string, ReturnType<typeof createStatusStore>>();
-function statusStore(scope: string | null, intervalMs: number) {
-  const key = scope ?? "platform";
+function statusStore(scope: string | null, intervalMs: number, emulated: boolean) {
+  const key = `${scope ?? "platform"}:${emulated ? "emulated" : "live"}`;
   let store = stores.get(key);
-  if (!store) { store = createStatusStore(scope, intervalMs); stores.set(key, store); }
+  if (!store) { store = createStatusStore(scope, intervalMs, emulated); stores.set(key, store); }
   return store;
 }
-export function useStudioStatus(intervalMs = 10000, explicitScope?: string | null) {
+export function useStudioStatus(intervalMs = 10000, explicitScope?: string | null, emulated = false) {
   const nav = useStudioNav();
   const scope = explicitScope === undefined ? nav.appId ?? null : explicitScope;
-  const store = useMemo(() => statusStore(scope, intervalMs), [scope, intervalMs]);
+  const store = useMemo(() => statusStore(scope, intervalMs, emulated), [scope, intervalMs, emulated]);
   return { status: useSyncExternalStore(store.subscribe, store.getSnapshot, serverStatus), refresh: store.refresh };
 }
 

@@ -10,6 +10,7 @@ export const ANCHORS = [
   "present.bar", "present.guide",
   "arch.explorer", "arch.mode", "arch.rail", "arch.focus", "arch.canvas", "arch.env",
   "kyc.label", "kyc.metrics", "kyc.queue", "kyc.workbench",
+  "transaction.route", "transaction.outcome",
   "fraud.band", "fraud.scenarios", "fraud.run", "fraud.replay", "fraud.queue", "fraud.verdicts", "fraud.show-network", "fraud.network",
   "fraud.reasons", "fraud.timeline", "fraud.dispute", "fraud.summary", "fraud.decision", "fraud.bulk", "fraud.note", "fraud.audit",
   "fraud.shared", "fraud.handoff", "fraud.escalate", "fraud.hood",

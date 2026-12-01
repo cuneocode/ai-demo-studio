@@ -32,6 +32,9 @@ reference implementations, registration points, UI conventions, and acceptance c
 
 ## Adding an industry demo
 
+- Ship an **Emulated** workflow with every new demo. Keep the manifest and reviewed captures in `demos/<demo-id>/fixtures/emulated/` and the adapter in the owning package. Reuse the existing workspace and UI actions.
+- Include the built-in scenarios and their source views, security outcomes, and supported human decisions. **Guided** opens Emulated from the library. Executable workspaces share the **Live / Emulated** switch.
+- For executable demos, run each supported scenario in Live in actual Studio and explicitly export that selected run. Bundle its inputs, responses, evidence, decision outcomes, and provenance. For proposed demos, exercise the illustrative workflow in Studio and label it accordingly.
 - Read [docs/ADDING_USE_CASES.md](docs/ADDING_USE_CASES.md) and follow its registration map. Establish the target industry, stable demo/runtime IDs, live or illustrative behavior, human decisions, synthetic inputs, and closest reference before implementation.
 - Keep domain UI, SDK dependencies, fixtures, Dockerfile, and Compose in `demos/<demo-id>/`. Use demo-owned named volumes or ignored package directories for live state. Share model endpoints, integration configuration, and platform controls through the existing contracts. Keep domain-specific dependencies isolated from other backends.
 - Register the definition in `config/demos.ts` and membership/category in `verticals/<app-id>/app.ts`. Register package workspace copy, narrative, presenter notes, tour, architecture, and live adapter in their explicit indexes. Asset paths in metadata do not load components or register stories.
@@ -113,6 +116,7 @@ These standards apply to new use cases and changes to existing ones. Inspect an 
 
 ## Completion checks
 
+- Complete the emulated workflow in running Studio preview with live demo integrations unavailable. Compare its evidence, decisions, and results with the selected Live capture or documented illustrative workflow.
 - For execution or UX changes, verify the affected browser flow, live stats, relevant failure or blocked states, tab switching, and saved-run restoration. Run the checks appropriate to the change.
 - Verify real execution and integration delivery when introducing agent or observability features. Report configuration, runtime readiness, and confirmed delivery separately.
 - Update architecture views, story narratives, presenter notes, guided tours, and service documentation when runtime behavior changes.

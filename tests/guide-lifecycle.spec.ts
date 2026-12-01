@@ -1,5 +1,5 @@
 import { expect, test } from "@playwright/test";
-import { STATUS_LIVE, mockStudio, openLibrary, setTheme, walk } from "./guide-helpers";
+import { STATUS_LIVE, mockStudio, setTheme, walk } from "./guide-helpers";
 
 test.describe.configure({ mode: "parallel" });
 
@@ -9,9 +9,8 @@ for (const layout of [{ width: 1440, theme: "dark" }, { width: 1100, theme: "lig
     await page.setViewportSize({ width: layout.width, height: 900 });
     await setTheme(page, layout.theme);
     const paid = await mockStudio(page);
-    await openLibrary(page);
-    await page.locator(".side-nav").getByRole("button", { name: /Story builder/ }).click();
-    await page.getByRole("button", { name: "Guided story" }).click();
+    await page.goto("/apps/fsi");
+    await page.getByRole("button", { name: "Start guided story" }).click();
     const card = page.getByRole("dialog");
     await expect(card).toHaveAttribute("data-guide-step", "kyc.label");
     await expect(card.locator(".guide-kicker")).toContainText("Moment 1 of 4 · KYC");
@@ -22,9 +21,9 @@ for (const layout of [{ width: 1440, theme: "dark" }, { width: 1100, theme: "lig
 
     expect(ids).toContain("lifecycle.escalate");
     expect(ids).toContain("lifecycle.subject");
-    expect(ids.indexOf("lifecycle.subject")).toBeLessThan(ids.indexOf("sar.problem"));
-    expect(ids).toContain("sar.problem");
-    expect(ids.indexOf("sar.problem")).toBeGreaterThan(ids.indexOf("lifecycle.escalate"));
+    expect(ids).toContain("sar.run");
+    expect(ids.indexOf("lifecycle.escalate")).toBeLessThan(ids.indexOf("lifecycle.subject"));
+    expect(ids.indexOf("lifecycle.subject")).toBeLessThan(ids.indexOf("sar.run"));
     expect(ids).toContain("advisory.household");
     const recap = seen.find((step) => step.step === "lifecycle.recap");
     expect(recap?.fits).toEqual([

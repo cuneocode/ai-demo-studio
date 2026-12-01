@@ -1,11 +1,12 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
-import { ArrowDown, ArrowUp, CircleAlert, CircleCheck, Cpu, KeyRound, PlugZap, Plus, RefreshCw, RotateCcw, Save, ServerCog, Trash2, X } from "lucide-react";
-import { KEY_NAMES, MODEL_USE_CASES, POLICY_LABEL, PROVIDER_ID, chainFor, defaultPolicy, policyFor, validateRegistry, type ExternalPolicy, type ModelProvider, type ModelRegistry } from "./studio-models";
-import { SETTING_GROUPS, settingProblem, type Readiness, type SettingGroup, type SettingState } from "./studio-settings";
+import { useCallback, useEffect, useId, useMemo, useRef, useState, type ComponentProps, type ReactNode } from "react";
+import { ArrowDown, ArrowRight, ArrowUp, ChevronDown, CircleAlert, CircleCheck, Database, KeyRound, Plus, Radio, Server, Shield, SlidersHorizontal, Trash2, X } from "lucide-react";
+import { KEY_NAMES, MODEL_USE_CASES, POLICY_LABEL, chainFor, defaultPolicy, policyFor, validateRegistry, type ExternalPolicy, type ModelProvider, type ModelRegistry } from "./studio-models";
+import { SETTING_GROUPS, settingProblem, type SettingGroup, type SettingState } from "./studio-settings";
 import Link from "next/link";
-import { appById } from "../config/apps";
+import { appById, apps } from "../config/apps";
+import { runtimeForUseCase } from "../config/use-cases";
 import { useStudioNav } from "./studio-nav";
 import type { ServicesSnapshot } from "./runtime-contract";
 import "./studio-settings.css";
@@ -22,10 +23,8 @@ export type ModelSnapshot = {
   saved: boolean; problem: string | null; file: string; defaultsFile?: string; registry: ModelRegistry; keys: Record<string, boolean>;
   unconfigured?: Record<string, string>; health?: Record<string, ProviderHealth>; routes?: Record<string, Route>;
 };
-type SettingsSnapshot = { file: string; settings: Record<string, SettingState>; readiness: Readiness[] };
+type SettingsSnapshot = { settings: Record<string, SettingState> };
 type Check = { state: "running" } | { state: "done"; ok: boolean; text: string };
-
-const KIND_LABEL = { openai: "OpenAI API", vllm: "vLLM" } as const;
 
 async function getJson<T>(url: string): Promise<T> {
   const response = await fetch(url, { cache: "no-store" });
@@ -45,7 +44,7 @@ const loopback = (url: string) => /^https?:\/\/(127\.0\.0\.1|localhost|\[::1\])(
 
 function checkText(body: { ok: boolean; detail?: string; count?: number; listed?: boolean; sample?: string[] }, model: string) {
   if (!body.ok) return body.detail ?? "The check failed.";
-  if (body.listed) return `Reachable; ${model} is served.`;
+  if (body.listed) return `Connected. ${model} is available.`;
   const sample = body.sample?.length ? ` It lists ${body.sample.slice(0, 4).join(", ")}${(body.count ?? 0) > 4 ? ", …" : ""}.` : "";
   return `Reachable, but ${model} is not in its model list.${sample}`;
 }
@@ -56,6 +55,55 @@ function CheckResult({ check }: { check?: Check }) {
 }
 
 const scopedApi = (url: string, appId?: string | null) => `${url}${appId ? `?app=${encodeURIComponent(appId)}` : ""}`;
+const credentialLabel = (state?: SettingState) => state?.source === "environment" ? "From environment"
+  : state?.source === "file" ? "Set in .env" : state?.set ? "Set" : "Not set";
+const stackRunning = (row: ServicesSnapshot["services"][number]) => row.up || row.state === "blocked";
+const stateLabels: Record<string, string> = { ready: "Running", stopped: "Stopped", blocked: "Needs attention", building: "Building", starting: "Starting", stopping: "Stopping" };
+
+const integrations = SETTING_GROUPS.filter(group => group.id !== "models");
+const connectionDescriptions: Record<string, string> = {
+  "splunk-ao": "Agent traces and controls",
+  "splunk-otel": "OpenTelemetry traces and metrics",
+  "ai-defense": "Prompt and response inspection",
+  "data": "SEC EDGAR, FRED, and Pinecone",
+};
+
+function SettingsDialog({ title, onClose, children, actions, wide = false, busy = false }: {
+  title: string; onClose: () => void; children: ReactNode; actions: ReactNode; wide?: boolean; busy?: boolean;
+}) {
+  const ref = useRef<HTMLDialogElement>(null);
+  const label = useId();
+  useEffect(() => {
+    const dialog = ref.current;
+    const opener = document.activeElement;
+    dialog?.showModal();
+    return () => {
+      dialog?.close();
+      if (opener instanceof HTMLElement && opener.isConnected) opener.focus({ preventScroll: true });
+    };
+  }, []);
+  return <dialog ref={ref} className={`st-dialog${wide ? " wide" : ""}`} aria-labelledby={label}
+    onCancel={event => { event.preventDefault(); if (!busy) onClose(); }}>
+    <header><h2 id={label}>{title}</h2><button className="st-icon" type="button" aria-label="Close editor" disabled={busy} onClick={onClose}><X size={20} /></button></header>
+    <div className="st-editor-body"><fieldset className="st-editor-content" disabled={busy}>{children}</fieldset></div>
+    <footer>{actions}</footer>
+  </dialog>;
+}
+
+function SettingsSelect(props: ComponentProps<"select">) {
+  return <span className="st-select"><select {...props} /><ChevronDown size={16} className="st-select-icon" aria-hidden="true" /></span>;
+}
+
+function ConnectionRow({ id, title, description, status, ready, icon, onEdit }: {
+  id?: string; title: string; description: string; status: string; ready?: boolean; icon: ReactNode; onEdit: () => void;
+}) {
+  return <li className="st-connection" id={id}>
+    <span className="st-connection-icon" aria-hidden="true">{icon}</span>
+    <span className="st-connection-name"><strong>{title}</strong><small title={description}>{description}</small></span>
+    <span className={`st-indicator${ready ? " ready" : ""}`}>{status}</span>
+    <button type="button" className="st-action" aria-label={`Edit ${title}`} onClick={onEdit}>Edit <ArrowRight size={15} aria-hidden="true" /></button>
+  </li>;
+}
 
 export default function StudioSettings() {
   const { appId } = useStudioNav();
@@ -63,140 +111,165 @@ export default function StudioSettings() {
   const app = appById(appId);
   const [settings, setSettings] = useState<SettingsSnapshot | null>(null);
   const [loadError, setLoadError] = useState<string | null>(null);
+  const [integration, setIntegration] = useState<SettingGroup | null>(null);
+  const loaded = Boolean(settings);
 
-  const reload = useCallback(() => {
-    getJson<SettingsSnapshot>(scopedApi(SETTINGS_API, appId)).then((next) => { setSettings(next); setLoadError(null); }).catch((error: Error) => setLoadError(error.message));
-  }, [appId]);
-  useEffect(reload, [reload]);
   useEffect(() => {
-    if (!settings) return;
-    const reveal = () => document.getElementById(window.location.hash.slice(1))?.scrollIntoView({ behavior: "smooth", block: "start" });
+    getJson<SettingsSnapshot>(scopedApi(SETTINGS_API, appId)).then(setSettings).catch((error: Error) => setLoadError(error.message));
+  }, [appId]);
+
+  useEffect(() => {
+    if (!loaded) return;
+    const reveal = () => {
+      const section = window.location.hash.slice(1);
+      const group = !appId && integrations.find(item => `st-${item.id}` === section);
+      if (group) setIntegration(group);
+      else document.getElementById(section)?.scrollIntoView({ block: "start" });
+    };
     reveal();
     window.addEventListener("hashchange", reveal);
     return () => window.removeEventListener("hashchange", reveal);
-  }, [settings]);
+  }, [loaded, appId]);
 
-  if (loadError) return <div className="st-page"><div className="st-banner danger"><CircleAlert size={18} /><span>Studio settings are unavailable: {loadError} They are served by <code>npm run dev</code>, <code>npm run dev:studio</code>, or <code>npm run start:studio</code>.</span></div></div>;
-  if (!settings) return <div className="st-page"><p className="st-muted">Loading studio settings…</p></div>;
+  const closeIntegration = () => {
+    if (window.location.hash === `#st-${integration?.id}`) window.history.replaceState(window.history.state, "", window.location.pathname + window.location.search);
+    setIntegration(null);
+  };
 
   return (
     <div className="st-page">
-      <div className="page-heading">
-        <div>
-          <span className="breadcrumb">AI Demo Studio <span>/</span> {app ? `${app.shortName} settings` : "Studio settings"}</span>
-          <h1>{app ? `${app.name} settings` : "Studio settings"}</h1>
-          <p>{app ? <>Manage this app’s runtimes and model routes. Shared providers and credentials are managed in <Link href={withModule("/settings", content.moduleId)}>platform settings</Link>. </> : "Bring your own models and credentials. "} Everything is saved to <code>{settings.file}</code> on this machine. The operator supplies scoped settings to each container stack. Keys are write-only: once saved, the studio shows only whether each one is set.</p>
-        </div>
-      </div>
-      <ReadinessPanel rows={settings.readiness} />
+      <div className="page-heading"><div>
+        <span className="breadcrumb">AI Demo Studio <span>/</span> {app ? `${app.shortName} settings` : "Studio settings"}</span>
+        <h1>{app ? `${app.name} settings` : "Studio settings"}</h1>
+      </div></div>
+      {loadError && <p className="st-message error" role="alert">{loadError}</p>}
+      {!settings && !loadError && <p className="st-note" role="status">Loading connections…</p>}
+      {settings && <ModelsPanel appId={appId} modelKeys={settings.settings} onKeysSaved={setSettings}>
+        {app ? <Link className="st-action" href={withModule("/settings#st-models", content.moduleId)}>Manage shared keys and endpoints <ArrowRight size={16} /></Link>
+          : integrations.map(group => {
+            const secrets = group.fields.filter(field => field.secret);
+            const set = secrets.some(field => settings.settings[field.name]?.set);
+            const inherited = secrets.length === 1 && settings.settings[secrets[0].name]?.source === "environment";
+            const Icon = group.id === "ai-defense" ? Shield : group.id === "data" ? Database : Radio;
+            return <ConnectionRow key={group.id} id={`st-${group.id}`} title={group.title}
+              description={connectionDescriptions[group.id]} icon={<Icon size={17} />}
+              status={inherited ? "From environment" : set ? group.id === "data" ? "Keys set" : "Key set" : group.id === "data" ? "Optional" : "Key needed"}
+              ready={set} onEdit={() => setIntegration(group)} />;
+          })}
+      </ModelsPanel>}
       <ServicesPanel appId={appId} />
-      <ModelsPanel appId={appId} modelKeys={settings.settings} onKeysSaved={setSettings} onModelsSaved={reload} />
-      {!app && SETTING_GROUPS.filter((group) => group.id !== "models").map((group) => (
-        <SettingsGroupPanel key={group.id} group={group} states={settings.settings} onSaved={setSettings} />
-      ))}
+      {settings && integration && <SettingsGroupPanel key={integration.id} group={integration} states={settings.settings} onSaved={setSettings} onClose={closeIntegration} />}
     </div>
   );
 }
 
-function ReadinessPanel({ rows }: { rows: Readiness[] }) {
-  return (
-    <section className="st-section" aria-labelledby="st-readiness">
-      <div className="section-heading"><div><span className="eyebrow">LIVE DEMOS</span><h2 id="st-readiness">Live configuration</h2></div></div>
-      <p className="st-muted">Configuration checks only. The library shows whether each live service is responding; recorded demos need no credentials.</p>
-      {rows.length === 0 && <p className="st-muted">This app has no live configuration requirements yet.</p>}
-      <div className="st-readiness">
-        {rows.map((row) => (
-          <article key={row.id} className={row.ready ? "ready" : "missing"} aria-label={`${row.title} readiness`}>
-            <header>{row.ready ? <CircleCheck size={16} /> : <CircleAlert size={16} />}<strong>{row.title}</strong></header>
-            {row.missing.length > 0 && <p className="st-missing">Needs {row.missing.join(", ")}</p>}
-            <p className="st-muted">{row.notes.join(" · ")}</p>
-          </article>
-        ))}
-      </div>
-    </section>
-  );
-}
-
 function ServicesPanel({ appId }: { appId?: string | null }) {
-  const [selected, setSelected] = useState<string[]>([]);
   const endpoint = scopedApi(SERVICES_API, appId);
+  const generation = useRef(0);
   const [status, setStatus] = useState<ServicesSnapshot | null>(null);
-  const [busy, setBusy] = useState<string | null>(null);
-  const [error, setError] = useState<string | null>(null);
-  const [logs, setLogs] = useState<Record<string, string>>({});
-  const runningJob = status?.services.some(row => row.job?.state === "running");
+  const [selected, setSelected] = useState<string[]>([]);
+  const [requested, setRequested] = useState<Record<string, string>>({});
+  const [busy, setBusy] = useState(false);
+  const [operationError, setOperationError] = useState("");
+  const [offline, setOffline] = useState(false);
+  const rows = status?.services ?? [];
+  const runningJob = rows.some(row => row.job?.state === "running");
   const refresh = useCallback(() => {
-    getJson<ServicesSnapshot>(endpoint).then(setStatus).catch(() => setError("The Studio operator is unreachable. Retrying."));
+    const current = generation.current;
+    getJson<ServicesSnapshot>(endpoint).then(snapshot => {
+      if (generation.current === current) { setStatus(snapshot); setOffline(false); }
+    }).catch(() => { if (generation.current === current) setOffline(true); });
   }, [endpoint]);
   useEffect(() => {
     refresh();
     const timer = setInterval(refresh, runningJob ? 1500 : 4000);
     return () => clearInterval(timer);
   }, [refresh, runningJob]);
-  const act = async (action: string, ids?: string[], component?: string) => {
-    setBusy(action); setError(null);
+
+  async function act(action: "start" | "stop" | "apply" | "prepare", ids: string[]) {
+    generation.current += 1;
+    setBusy(true);
+    setOperationError("");
     try {
-      if (action === "logs" && ids) {
-        const result = await sendJson<{ log: string }>(endpoint, "POST", { action, ids });
-        setLogs(previous => ({ ...previous, [ids[0]]: result.log || "No container logs yet." }));
-      } else setStatus(await sendJson<ServicesSnapshot>(endpoint, "POST", { action, ids, ...(component ? { component } : {}) }));
-    } catch (failure) { setError((failure as Error).message); }
-    finally { setBusy(null); }
-  };
-  const pendingCount = status?.services.reduce((total, row) => total + (row.up ? row.pending?.length ?? 0 : 0), 0) ?? 0;
-  const available = status?.docker?.ready !== false;
-  return <section className="st-section" aria-labelledby="st-services">
-    <div className="section-heading">
-      <div><span className="eyebrow">USE-CASE CONTAINERS</span><h2 id="st-services">Services</h2></div>
-      <button className="primary-button" disabled={!status?.services.some(row => row.managed && row.up) || !available || busy !== null || runningJob} onClick={() => act("apply", status?.services.filter(row => row.managed && row.up).map(row => row.id))}><RefreshCw size={16} />{pendingCount ? `Apply ${pendingCount} change${pendingCount === 1 ? "" : "s"}` : "Apply to running stacks"}</button>
+      const next = await sendJson<ServicesSnapshot>(endpoint, "POST", { action, ids });
+      const job = action === "apply" ? "restart" : action;
+      setRequested(previous => ({ ...previous, ...Object.fromEntries(ids.map(id => [id, job])) }));
+      setStatus(next);
+    } catch (error) {
+      setOperationError((error as Error).message);
+    } finally {
+      generation.current += 1;
+      setBusy(false);
+    }
+  }
+
+  const hasPortConflict = rows.some(row => row.up && !row.managed);
+  const groups = apps.filter(app => !appId || app.id === appId).flatMap(app => {
+    const ids = new Set(app.catalog.map(entry => runtimeForUseCase(entry.demoId)?.id));
+    const services = rows.filter(row => ids.has(row.id));
+    return services.length ? [{ id: app.id, name: app.name, services }] : [];
+  });
+  const available = status?.docker?.ready !== false && !offline;
+  const applyIds = rows.filter(row => row.managed && row.up && row.pending?.length).map(row => row.id);
+  const startIds = rows.filter(row => selected.includes(row.id) && !stackRunning(row)).map(row => row.id);
+  const stopIds = rows.filter(row => selected.includes(row.id) && row.managed && stackRunning(row)).map(row => row.id);
+
+  return <section className="st-settings-section" aria-labelledby="st-services">
+    <div className="st-heading">
+      <h2 id="st-services">Demo services</h2>
+      <div className="st-toolbar">
+        {startIds.length > 0 && <button className="st-action" disabled={!available || busy || runningJob} onClick={() => act("prepare", startIds)}>Start selected ({startIds.length})</button>}
+        {stopIds.length > 0 && <button className="st-action" disabled={!available || busy || runningJob} onClick={() => act("stop", stopIds)}>Stop selected ({stopIds.length})</button>}
+        {applyIds.length > 0 && <button className="st-action" disabled={!available || busy || runningJob} onClick={() => act("apply", applyIds)}>Apply connection changes</button>}
+      </div>
     </div>
-    <p className="st-muted st-intro">{appId ? `Operations affect this app’s library. ` : "Operations affect the selected platform runtimes. "}Start the demos you need. Each stack has its own containers and saved data. Stop preserves saved runs. Apply recreates running stacks with your saved credentials.</p>
-    {status?.docker && !available && <p className="st-banner" role="alert">{status.docker.detail}</p>}
-    {error && <p className="st-banner" role="alert">{error}</p>}
-    {!!status?.services.length && <div className="heading-actions st-prepare"><button className="secondary-button" disabled={!available || !selected.length || busy !== null || runningJob} onClick={() => act("prepare", selected)}>Prepare {selected.length || "selected"} demo{selected.length === 1 ? "" : "s"}</button><span className="st-muted">Ready stacks stay running. Preparation starts selected stopped stacks sequentially.</span></div>}
-    {status?.services.length === 0 && <p className="st-muted">This app has no executable demos yet.</p>}
-    <div className="st-table" role="table" aria-label="Services">
-      {status?.services.map(row => {
-        const working = row.job?.state === "running";
-        const disabled = !available || busy !== null || working;
-        return <div className="st-stack" key={row.id}>
-          <div className="st-row services" role="row" aria-label={`${row.label} stack`}>
-            <label role="cell" className="st-check"><input type="checkbox" aria-label={`Prepare ${row.label}`} checked={selected.includes(row.id)} onChange={event => setSelected(current => event.target.checked ? [...current, row.id] : current.filter(id => id !== row.id))} /><strong>{row.label}</strong></label><span role="cell" className="st-muted">:{row.port}</span>
-            <span role="cell" className={`st-state ${row.up ? "up" : "down"}`}><ServerCog size={15} />{row.state ?? (row.up ? "Running" : "Stopped")}{row.up && !row.managed ? " · external service" : ""}</span>
-            <span role="cell" className="st-actions">
-              {!!row.pending?.length && <span className="st-pending">{row.pending.length} change{row.pending.length === 1 ? "" : "s"} to apply</span>}
-              {!row.up && <button className="secondary-button" disabled={disabled} onClick={() => act("start", [row.id])}>Start</button>}
-              {row.managed && <button className="secondary-button" disabled={disabled} onClick={() => act("stop", [row.id])}>Stop</button>}
-              {row.managed && <button className="secondary-button" disabled={disabled} onClick={() => act("restart", [row.id])}>Restart</button>}
-              <button className="secondary-button" disabled={disabled || (row.up && !row.managed)} onClick={() => act("build", [row.id])}>Build</button>
-              <button className="secondary-button" disabled={disabled || !row.managed} onClick={() => act("logs", [row.id])}>Logs</button>
-              {row.controls && <button className="secondary-button" disabled={disabled} onClick={() => act("controls", [row.id])}>Register hosted controls</button>}
+    {hasPortConflict && <p className="st-note">A demo marked “Port in use” is using an API port occupied outside this Studio installation.</p>}
+    {offline && <p className="st-message error" role="alert">Studio could not load service status. Retrying.</p>}
+    {status?.docker?.ready === false && <p className="st-message error" role="alert">{status.docker.detail}</p>}
+    {operationError && <p className="st-message error" role="alert">{operationError}</p>}
+    {!status && !offline && <p className="st-note" role="status">Loading demo services…</p>}
+    {status && !rows.length && <p className="st-note">This library has no live services.</p>}
+    {rows.length > 0 && <div role="table" aria-label="Demo services" className="st-service-list">
+      {groups.map(group => <div key={group.id} role="rowgroup" aria-label={group.name}>
+        {!appId && <div className="st-service-industry" role="row"><span role="columnheader">{group.name}</span></div>}
+        {group.services.map(row => {
+          const running = stackRunning(row);
+          const portConflict = row.up && !row.managed;
+          const working = row.job?.state === "running";
+          const failed = row.job?.state === "failed" && row.job.operation === requested[row.id];
+          const pending = row.managed && row.up && Boolean(row.pending?.length);
+          const disabled = !available || busy || working;
+          const state = portConflict ? "Port in use" : stateLabels[row.state ?? ""] ?? (running ? "Running" : "Stopped");
+          return <div key={row.id} className="st-service" role="row" aria-label={`${row.label} stack`}>
+            <span className="st-service-name" role="cell">
+              {!portConflict && <input type="checkbox" aria-label={`Select ${row.label}`} disabled={disabled} checked={selected.includes(row.id)}
+                onChange={event => setSelected(current => event.target.checked ? [...current, row.id] : current.filter(id => id !== row.id))} />}
+              <strong>{row.label}</strong>
             </span>
-          </div>
-          {row.detail && <p className="st-muted">{row.detail}</p>}
-          {row.components?.map(component => <div key={component.id} className="st-note"><strong>{component.label}</strong>: {component.requirements}. <button className="secondary-button" disabled={disabled} onClick={() => act("start-component", [row.id], component.id)}>Start {component.label}</button> <button className="secondary-button" disabled={disabled} onClick={() => act("stop-component", [row.id], component.id)}>Stop {component.label}</button></div>)}
-          {row.job && row.job.state !== "idle" && <details className="st-log" open={working || row.job.state === "failed"}>
-            <summary>{row.label}: {row.job.operation} {row.job.state}</summary><pre>{row.job.log.join("\n")}</pre>
-          </details>}
-          {logs[row.id] && <details className="st-log" open><summary>{row.label} container logs</summary><pre>{logs[row.id]}</pre></details>}
-        </div>;
-      })}
-    </div>
-    {status?.packages?.filter(item => item.mode === "illustrative").map(item => <p key={item.id} className="st-note">{item.title}: illustrative module with no executable backend.</p>)}
-    <p className="st-note">Stacks keep running when Studio closes. Hosted controls use the explicit registration action for each supported stack.</p>
+            <span className={`st-indicator${row.up && !portConflict ? " ready" : ""}`} role="cell">{state}{pending && <small>Changes to apply</small>}</span>
+            <span className="st-service-action" role="cell">
+              {!portConflict && <button className="st-action" disabled={disabled} onClick={() => act(running ? "stop" : "start", [row.id])}>{running ? "Stop" : "Start"}</button>}
+            </span>
+            {failed && <span role="cell" className="st-service-error"><span role="alert">{row.job?.log.filter(Boolean).at(-1) || "The demo could not complete the requested action."}</span></span>}
+          </div>;
+        })}
+      </div>)}
+    </div>}
   </section>;
 }
 
-function SettingsGroupPanel({ group, states, onSaved }: { group: SettingGroup; states: Record<string, SettingState>; onSaved: (next: SettingsSnapshot) => void }) {
+function SettingsGroupPanel({ group, states, onSaved, onClose }: { group: SettingGroup; states: Record<string, SettingState>; onSaved: (next: SettingsSnapshot) => void; onClose: () => void }) {
   const [draft, setDraft] = useState<Record<string, string>>({});
   const [clear, setClear] = useState<string[]>([]);
   const [saving, setSaving] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [check, setCheck] = useState<Check | undefined>();
+  const [saved, setSaved] = useState(false);
   const dirty = Object.keys(draft).length > 0 || clear.length > 0;
   const problem = useMemo(() => Object.entries(draft).map(([name, value]) => settingProblem(name, value.trim())).find(Boolean) ?? null, [draft]);
 
   const edit = (name: string, value: string) => {
+    setSaved(false);
     const saved = states[name]?.value ?? "";
     setDraft((current) => (!group.fields.find((field) => field.name === name)?.secret && value === saved ? without(current, name) : { ...current, [name]: value }));
     setClear((current) => current.filter((item) => item !== name));
@@ -212,6 +285,8 @@ function SettingsGroupPanel({ group, states, onSaved }: { group: SettingGroup; s
       onSaved(await sendJson<SettingsSnapshot>(SETTINGS_API, "PUT", { set, clear: [...clear, ...emptied] }));
       setDraft({});
       setClear([]);
+      setCheck(undefined);
+      setSaved(true);
     } catch (failure) {
       setError((failure as Error).message);
     } finally {
@@ -230,61 +305,60 @@ function SettingsGroupPanel({ group, states, onSaved }: { group: SettingGroup; s
   };
 
   return (
-    <section className="st-section" aria-labelledby={`st-${group.id}`}>
-      <div className="section-heading">
-        <div><span className="eyebrow">{group.eyebrow}</span><h2 id={`st-${group.id}`}>{group.title}</h2></div>
-        <div className="heading-actions">
-          {group.test && <button className="secondary-button" disabled={check?.state === "running" || Boolean(problem)} onClick={runCheck}><PlugZap size={16} /> {check?.state === "running" ? "Checking…" : "Test"}</button>}
-          <button className="secondary-button" disabled={!dirty || saving} onClick={() => { setDraft({}); setClear([]); setError(null); }}><RotateCcw size={16} /> Revert</button>
-          <button className="primary-button" disabled={!dirty || saving || Boolean(problem)} onClick={save}><Save size={16} /> {saving ? "Saving…" : "Save"}</button>
-        </div>
-      </div>
-      <p className="st-muted st-intro">{group.summary}</p>
-      {(error || problem) && <div className="st-banner danger" role="alert"><CircleAlert size={18} /><span>{error ?? problem}</span></div>}
+    <SettingsDialog title={group.title} onClose={onClose} busy={saving || check?.state === "running"} actions={<>
+      {group.test && <button className="st-action" disabled={saving || check?.state === "running" || clear.length > 0 || Boolean(problem)} onClick={runCheck}>{check?.state === "running" ? "Testing…" : "Test connection"}</button>}
+      <button className="primary-button" disabled={!dirty || saving || Boolean(problem)} onClick={save}>{saving ? "Saving…" : "Save"}</button>
+    </>}>
+      <p className="st-note">{group.summary}</p>
+      {(error || problem) && <p className="st-message error" role="alert">{error ?? problem}</p>}
+      {saved && <p className="st-message" role="status">Saved.</p>}
       <CheckResult check={check} />
-      <div className="st-fields">
-        {group.fields.map((field) => {
-          const state = states[field.name];
-          const cleared = clear.includes(field.name);
-          return (
-            <label key={field.name} className="st-field">
-              <span className="st-field-label">
-                {field.label}
-                {field.secret && <em className={cleared ? "warn" : state?.set ? "ok" : "warn"}><KeyRound size={13} />{cleared ? "Will be cleared" : state?.set ? "Set" : "Not set"}</em>}
-              </span>
-              {field.options ? (
-                <select value={draft[field.name] ?? state?.value ?? ""} onChange={(event) => edit(field.name, event.target.value)}>
-                  {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
-                </select>
-              ) : (
-                <span className="st-input-row">
-                  <input
-                    type={field.secret ? "password" : "text"}
-                    autoComplete="off"
-                    spellCheck={false}
-                    value={draft[field.name] ?? (field.secret ? "" : state?.value ?? "")}
-                    placeholder={field.secret ? (state?.set ? "Paste to replace" : "Paste key") : field.placeholder}
-                    onChange={(event) => edit(field.name, event.target.value)}
-                  />
-                  {field.secret && state?.set && !cleared && <button type="button" className="st-icon" aria-label={`Clear ${field.label}`} onClick={() => { setClear((current) => [...current, field.name]); setDraft((current) => without(current, field.name)); }}><Trash2 size={15} /></button>}
+        <div className="st-fields">
+          {group.fields.map((field) => {
+            const state = states[field.name];
+            const cleared = clear.includes(field.name);
+            return (
+              <label key={field.name} className="st-field">
+                <span className="st-field-label">
+                  {field.label}
+                  {field.secret && <em className={cleared ? "warn" : state?.set ? "ok" : "warn"}><KeyRound size={13} />{cleared ? "Will be cleared" : credentialLabel(state)}</em>}
                 </span>
-              )}
-              {field.help && <small>{field.help}</small>}
-            </label>
-          );
-        })}
-      </div>
-    </section>
+                {field.options ? (
+                  <SettingsSelect value={draft[field.name] ?? state?.value ?? ""} onChange={(event) => edit(field.name, event.target.value)}>
+                    {field.options.map((option) => <option key={option.value} value={option.value}>{option.label}</option>)}
+                  </SettingsSelect>
+                ) : (
+                  <span className="st-input-row">
+                    <input
+                      type={field.secret ? "password" : "text"}
+                      autoComplete="off"
+                      spellCheck={false}
+                      value={draft[field.name] ?? (field.secret ? "" : state?.value ?? "")}
+                      placeholder={field.secret ? (state?.set ? "Paste to replace" : "Paste key") : field.placeholder}
+                      onChange={(event) => edit(field.name, event.target.value)}
+                    />
+                    {field.secret && state?.set && state.source !== "environment" && !cleared && <button type="button" className="st-icon" aria-label={`Clear ${field.label}`} onClick={() => { setSaved(false); setClear(current => [...current, field.name]); setDraft(current => without(current, field.name)); }}><Trash2 size={15} /></button>}
+                  </span>
+                )}
+                {field.help && <small>{field.help}</small>}
+              </label>
+            );
+          })}
+        </div>
+    </SettingsDialog>
   );
 }
 
-function ModelsPanel({ appId, modelKeys, onKeysSaved, onModelsSaved }: { appId?: string | null; modelKeys: Record<string, SettingState>; onKeysSaved: (next: SettingsSnapshot) => void; onModelsSaved: () => void }) {
+function ModelsPanel({ appId, modelKeys, onKeysSaved, children }: { appId?: string | null; modelKeys: Record<string, SettingState>; onKeysSaved: (next: SettingsSnapshot) => void; children: ReactNode }) {
   const [snapshot, setSnapshot] = useState<ModelSnapshot | null>(null);
   const [draft, setDraft] = useState<ModelRegistry | null>(null);
   const [saveError, setSaveError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [checks, setChecks] = useState<Record<string, Check>>({});
-  const [keyDrafts, setKeyDrafts] = useState<Record<string, string>>({});
+  const [keyDraft, setKeyDraft] = useState("");
+  const [notice, setNotice] = useState("");
+  const [demoId, setDemoId] = useState("");
+  const [editor, setEditor] = useState<{ type: "provider"; id: string } | { type: "routing" } | null>(null);
 
   useEffect(() => {
     getJson<ModelSnapshot>(scopedApi(MODELS_API, appId)).then((next) => { setSnapshot(next); setDraft(next.registry); }).catch((error: Error) => setSaveError(error.message));
@@ -297,21 +371,38 @@ function ModelsPanel({ appId, modelKeys, onKeysSaved, onModelsSaved }: { appId?:
     return "error" in result ? result.error : null;
   }, [draft]);
 
-  if (!snapshot || !draft) return <section className="st-section"><p className="st-muted">{saveError ?? "Loading models…"}</p></section>;
+  if (!snapshot || !draft) return <section className="st-settings-section" aria-labelledby="st-models">
+    <div className="st-heading"><h2 id="st-models">API keys &amp; endpoints</h2></div>
+    <p className="st-note">{saveError ?? "Loading model endpoints…"}</p>
+    {appId ? children : <ul className="st-connections">{children}</ul>}
+  </section>;
 
-  const providers = Object.entries(draft.providers);
   const keySet = (name: string) => Boolean(modelKeys[name]?.set);
-  const update = (next: ModelRegistry) => { setDraft(next); setSaveError(null); };
+  const update = (next: ModelRegistry) => { setDraft(next); setSaveError(null); setNotice(""); };
+  const openEditor = (next: NonNullable<typeof editor>) => {
+    setDraft(snapshot.registry);
+    setEditor(next);
+    setKeyDraft("");
+    setSaveError(null);
+    setNotice("");
+    setChecks({});
+  };
+  const closeEditor = () => {
+    setEditor(null);
+    setKeyDraft("");
+    setDraft(snapshot.registry);
+  };
   const editProvider = (id: string, patch: Partial<ModelProvider>) => {
     update({ ...draft, providers: { ...draft.providers, [id]: { ...draft.providers[id], ...patch } } });
-    setChecks((current) => without(current, id));
+    setChecks(current => without(current, id));
   };
   const addProvider = () => {
-    let index = providers.length + 1;
-    while (draft.providers[`endpoint-${index}`]) index += 1;
+    let index = Object.keys(snapshot.registry.providers).length + 1;
+    while (snapshot.registry.providers[`endpoint-${index}`]) index += 1;
     const id = `endpoint-${index}`;
-    if (!PROVIDER_ID.test(id)) return;
-    update({ ...draft, providers: { ...draft.providers, [id]: { label: `Endpoint ${index}`, kind: "vllm", baseUrl: "http://127.0.0.1:8000/v1", model: "", apiKeyEnv: "", responsesApi: false, private: true } } });
+    openEditor({ type: "provider", id });
+    setDraft({ ...snapshot.registry, providers: { ...snapshot.registry.providers,
+      [id]: { label: `Endpoint ${index}`, kind: "vllm", baseUrl: "http://127.0.0.1:8000/v1", model: "", apiKeyEnv: "", responsesApi: false, private: true } } });
   };
   const removeProvider = (id: string) => {
     const useCases = Object.fromEntries(Object.entries(draft.useCases).map(([useCase, route]) => {
@@ -340,151 +431,146 @@ function ModelsPanel({ appId, modelKeys, onKeysSaved, onModelsSaved }: { appId?:
       setChecks((current) => ({ ...current, [id]: { state: "done", ok: false, text: "The studio could not run the check." } }));
     }
   };
+  const providerId = editor?.type === "provider" ? editor.id : "";
+  const provider = draft.providers[providerId];
+  const savedProvider = snapshot.registry.providers[providerId];
+  const check = checks[providerId];
+  const keyName = provider?.apiKeyEnv ?? "";
+  const newKey = keyName ? keyDraft.trim() : "";
+  const keyProblem = newKey ? settingProblem(keyName, newKey) : null;
+  const useCases = snapshot.useCases ?? MODEL_USE_CASES;
+  const useCase = useCases.find(item => item.id === demoId) ?? useCases[0];
+  const route = useCase ? chainFor(draft, useCase.id) : null;
+  const busy = saving || check?.state === "running";
+
   const save = async () => {
     setSaving(true);
     setSaveError(null);
+    setNotice("");
     try {
-      const routes = Object.fromEntries((snapshot.useCases ?? MODEL_USE_CASES).filter(item => JSON.stringify(snapshot.registry.useCases[item.id]) !== JSON.stringify(draft.useCases[item.id])).map(item => [item.id, draft.useCases[item.id] ?? null]));
-      const body = await sendJson<ModelSnapshot>(scopedApi(MODELS_API, appId), appId ? "PATCH" : "PUT", appId ? { revision: snapshot.revision, routes } : { revision: snapshot.revision, registry: draft });
-      setSnapshot(body);
-      setDraft(body.registry);
-      onModelsSaved();
+      if (dirty) {
+        const routes = Object.fromEntries(useCases.filter(item => JSON.stringify(snapshot.registry.useCases[item.id]) !== JSON.stringify(draft.useCases[item.id]))
+          .map(item => [item.id, draft.useCases[item.id] ?? null]));
+        const body = await sendJson<ModelSnapshot>(scopedApi(MODELS_API, appId), appId ? "PATCH" : "PUT",
+          appId ? { revision: snapshot.revision, routes } : { revision: snapshot.revision, registry: draft });
+        setSnapshot(body);
+        setDraft(body.registry);
+      }
+      if (newKey) {
+        onKeysSaved(await sendJson<SettingsSnapshot>(SETTINGS_API, "PUT", { set: { [keyName]: newKey } }));
+        setKeyDraft("");
+      }
+      if (providerId && !provider) setEditor(null);
+      else setNotice("Saved.");
     } catch (error) {
       setSaveError((error as Error).message);
     } finally {
       setSaving(false);
     }
   };
-  const saveKey = async (name: string) => {
-    try {
-      onKeysSaved(await sendJson<SettingsSnapshot>(SETTINGS_API, "PUT", { set: { [name]: keyDrafts[name] } }));
-      setKeyDrafts((current) => without(current, name));
-    } catch (error) {
-      setSaveError((error as Error).message);
-    }
-  };
+
+  const feedback = <>
+    {(saveError || keyProblem || (dirty && problem)) && <p className="st-message error" role="alert">{saveError || keyProblem || problem}</p>}
+    {notice && <p className="st-message" role="status">{notice}</p>}
+    <CheckResult check={check} />
+  </>;
 
   return (
-    <section className="st-section st-models" aria-labelledby="st-models">
-      <div className="section-heading">
-        <div><span className="eyebrow">MODELS</span><h2 id="st-models">Model backends</h2></div>
-        <div className="heading-actions">
-          <button className="secondary-button" disabled={saving} onClick={() => { getJson<ModelSnapshot>(scopedApi(MODELS_API, appId)).then(next => { setSnapshot(next); setDraft(next.registry); setSaveError(null); }).catch(error => setSaveError(error.message)); }}>Reload models</button>
-          <button className="secondary-button" disabled={!dirty || saving} onClick={() => { setDraft(snapshot.registry); setSaveError(null); }}><RotateCcw size={16} /> Revert</button>
-          <button className="primary-button" disabled={(!dirty && snapshot.saved) || saving || Boolean(problem)} onClick={save}><Save size={16} /> {saving ? "Saving…" : "Save models"}</button>
+    <section className="st-settings-section" aria-labelledby="st-models">
+      <div className="st-heading">
+        <h2 id="st-models">API keys &amp; endpoints</h2>
+        <div className="st-toolbar">
+          {(!appId || useCases.length > 0) && <button className="st-action" onClick={() => openEditor({ type: "routing" })}><SlidersHorizontal size={16} /> Model routing</button>}
+          {!appId && <button className="st-action" disabled={Object.keys(snapshot.registry.providers).length >= 8} onClick={addProvider}><Plus size={16} /> Add endpoint</button>}
         </div>
       </div>
-      <p className="st-muted st-intro">Every live use case tries its chain in order and uses the first backend that answers a health check, so one setting serves all demos: for example Sparky when it is up, otherwise OpenAI. Each response reports which model answered. Model routes apply on the next request. Apply saved credential changes to running stacks.</p>
+      {snapshot.problem && <p className="st-message error" role="alert">{snapshot.problem}. Studio is using its default model configuration.</p>}
+      {appId ? <div className="st-shared-link">{children}</div> : <ul className="st-connections" aria-label="Connections">
+        {Object.entries(snapshot.registry.providers).map(([id, item]) => {
+          const hasKey = keySet(item.apiKeyEnv);
+          const state = providerStatus(id);
+          const connected = state?.tone === "up";
+          const label = connected ? "Connected" : modelKeys[item.apiKeyEnv]?.source === "environment" ? "From environment"
+            : hasKey ? "Key set" : item.apiKeyEnv ? "Key needed" : "No key configured";
+          return <ConnectionRow key={id} title={item.label} description={item.baseUrl} icon={<Server size={17} />}
+            status={unconfigured[id] ? "Needs setup" : label} ready={connected} onEdit={() => openEditor({ type: "provider", id })} />;
+        })}
+        {children}
+      </ul>}
 
-      {snapshot.problem ? <div className="st-banner danger"><CircleAlert size={18} /><span>The saved file at <code>{snapshot.file}</code> was rejected ({snapshot.problem}). Services use the committed defaults until you save again.</span></div>
-        : !snapshot.saved ? <div className="st-banner"><CircleAlert size={18} /><span>Nothing saved yet, so every service uses the committed defaults in <code>{snapshot.defaultsFile ?? "config/studio-models.default.json"}</code>, shown below. Saving writes <code>{snapshot.file}</code>.</span></div>
-        : dirty ? <div className="st-banner"><CircleAlert size={18} /><span>Unsaved model changes.</span></div>
-        : null}
-      {(saveError || (dirty && problem)) && <div className="st-banner danger" role="alert"><CircleAlert size={18} /><span>{saveError ?? problem}</span></div>}
-
-      {appId && <p className="st-muted">Provider definitions and the default chain are shared. <Link href="/settings#st-models">Edit platform models</Link>.</p>}
-      <fieldset className="st-shared-config" disabled={Boolean(appId)}><h3 className="st-subhead">Default chain for all use cases</h3>
-      <ChainEditor label="Default chain" chain={draft.chain} providers={draft.providers} status={providerStatus} onChange={(chain) => update({ ...draft, chain })} /></fieldset>
-
-      <h3 className="st-subhead">Per use case</h3>
-      <div className="st-table" role="table" aria-label="Use case overrides">
-        <div className="st-row head st-route" role="row"><span role="columnheader">Use case</span><span role="columnheader">Model calls</span><span role="columnheader">Chain</span><span role="columnheader">Hosted models</span></div>
-        {(snapshot.useCases ?? MODEL_USE_CASES).map((useCase) => {
-          const current = chainFor(draft, useCase.id);
-          const policy = policyFor(draft, useCase.id);
-          const route = !dirty ? snapshot.routes?.[useCase.id] : undefined;
-          return (
-            <div className="st-row st-route" role="row" key={useCase.id} aria-label={useCase.title}>
-              <span role="cell"><strong>{useCase.title}</strong><small className="st-muted st-applies">{useCase.applies}</small></span>
-              <span role="cell">{useCase.calls}</span>
-              <span role="cell" className="st-route-chain">
-                {current.overridden
-                  ? <ChainEditor label={`${useCase.title} chain`} chain={current.ids} providers={draft.providers} status={providerStatus} compact onChange={(chain) => setUseCase(useCase.id, { chain })} />
-                  : <span className="st-chain-text">{current.providers.filter(({ id }) => !unconfigured[id]).map(({ id, provider }) => provider?.label ?? id).join(" → ") || "No backend"} <small className="st-muted">(default)</small></span>}
-                <button type="button" className="text-button" onClick={() => setUseCase(useCase.id, { chain: current.overridden ? undefined : [...draft.chain] }, true)}>{current.overridden ? "Use default chain" : "Customize"}</button>
-                {route && <small className={`st-answering ${route.active ? (route.fallback ? "fallback" : "up") : "down"}`}>{route.active ? `Answering now: ${draft.providers[route.active]?.label}${route.fallback ? " (fallback)" : ""}` : "No backend answering"}</small>}
-              </span>
-              <span role="cell">
-                <select aria-label={`${useCase.title} hosted models`} value={policy} onChange={(event) => setUseCase(useCase.id, { externalPolicy: event.target.value as ExternalPolicy })}>
-                  {(Object.keys(POLICY_LABEL) as ExternalPolicy[]).filter((value) => !(useCase.clientData && value === "allow")).map((value) => <option key={value} value={value}>{POLICY_LABEL[value]}</option>)}
-                </select>
-                {useCase.clientData && <small className="st-muted st-applies">Client data: a hosted model is used only after Cisco AI Defense (enforce) inspects the request; without AI Defense, the hosted model is refused and any sample fallback is labelled.</small>}
-              </span>
+      {editor?.type === "provider" && <SettingsDialog title={savedProvider ? `Edit ${savedProvider.label}` : "Add model endpoint"} onClose={closeEditor} busy={busy}
+        actions={<>
+          {provider && <button className="st-action" disabled={busy || Boolean(newKey)} onClick={() => runCheck(providerId)}>{check?.state === "running" ? "Testing…" : "Test connection"}</button>}
+          <button className="primary-button" disabled={busy || (!dirty && !newKey) || Boolean(problem || keyProblem)} onClick={save}>{saving ? "Saving…" : provider ? "Save" : "Remove endpoint"}</button>
+        </>}>
+        {feedback}
+        {provider ? <>
+          <div className="st-fields">
+            <label className="st-field"><span>Base URL</span><input value={provider.baseUrl} spellCheck={false} onChange={event => editProvider(providerId, { baseUrl: event.target.value })} /></label>
+            <label className="st-field"><span>Model</span><input value={provider.model} spellCheck={false} onChange={event => editProvider(providerId, { model: event.target.value })} /></label>
+            {keyName && <label className="st-field"><span className="st-field-label">API key <small>{credentialLabel(modelKeys[keyName])}</small></span>
+              <input type="password" autoComplete="off" spellCheck={false} aria-label={keySet(keyName) ? `Replace ${keyName}` : `Paste ${keyName}`}
+                value={keyDraft} placeholder={keySet(keyName) ? "Paste to replace" : "Paste key"}
+                onChange={event => { setKeyDraft(event.target.value); setNotice(""); setSaveError(null); setChecks({}); }} />
+              {newKey && <small>Save the API key before testing.</small>}
+            </label>}
+          </div>
+          <fieldset className="st-editor-options">
+            <legend>Endpoint settings</legend>
+            {unconfigured[providerId] && <p className="st-note">{unconfigured[providerId]}</p>}
+            <label className="st-field"><span>Name</span><input value={provider.label} onChange={event => editProvider(providerId, { label: event.target.value })} /></label>
+            <div className="st-two-fields">
+              <label className="st-field"><span>Type</span><SettingsSelect value={provider.kind} onChange={event => editProvider(providerId, { kind: event.target.value as ModelProvider["kind"] })}>
+                <option value="openai">OpenAI API</option><option value="vllm">OpenAI-compatible (vLLM)</option>
+              </SettingsSelect></label>
+              <label className="st-field"><span>Key variable</span><SettingsSelect value={keyName} onChange={event => { setKeyDraft(""); editProvider(providerId, { apiKeyEnv: event.target.value }); }}>
+                <option value="">None</option>{KEY_NAMES.map(name => <option key={name} value={name}>{name}</option>)}
+              </SettingsSelect></label>
             </div>
-          );
-        })}
-      </div>
+            <label className="st-check"><input type="checkbox" checked={provider.private} onChange={event => editProvider(providerId, { private: event.target.checked })} /> Private infrastructure under your control</label>
+            <label className="st-check"><input type="checkbox" checked={provider.responsesApi} onChange={event => editProvider(providerId, { responsesApi: event.target.checked })} /> Responses API with reasoning summaries for Interbank</label>
+            {provider.kind === "vllm" && loopback(provider.baseUrl) && <p className="st-note">Interbank connects through <code>host.docker.internal</code>. On Linux, vLLM must listen on the Docker bridge.</p>}
+          </fieldset>
+          {savedProvider && <button className="st-action st-remove" onClick={() => removeProvider(providerId)}
+            disabled={busy || Object.keys(draft.providers).length === 1 || (draft.chain.length === 1 && draft.chain[0] === providerId)}><Trash2 size={15} /> Remove endpoint</button>}
+        </> : <p className="st-note">Removing this endpoint also removes it from model routes.</p>}
+      </SettingsDialog>}
 
-      {!appId && <fieldset className="st-shared-config"><div className="st-subhead-row">
-        <h3 className="st-subhead">Providers</h3>
-        <button className="text-button" disabled={providers.length >= 8} onClick={addProvider}><Plus size={15} /> Add provider</button>
-      </div>
-      <div className="st-providers">
-        {providers.map(([id, provider]) => {
-          const check = checks[id];
-          const inDefault = draft.chain.includes(id);
-          const inUse = inDefault || Object.values(draft.useCases).some((route) => route.chain?.includes(id));
-          const keyName = provider.apiKeyEnv;
-          const status = providerStatus(id);
-          return (
-            <article className="st-provider" key={id} aria-label={provider.label}>
-              <header>
-                <span className={`st-kind ${provider.kind}`}>{KIND_LABEL[provider.kind]}</span>
-                <code>{id}</code>
-                {inUse && <span className="st-inuse">{inDefault ? "Default chain" : "In use"}</span>}
-                {status && <span className={`st-health ${status.tone}`}>{status.text}</span>}
-                <button className="st-icon" aria-label={`Remove ${provider.label}`} disabled={(inDefault && draft.chain.length === 1) || providers.length === 1} onClick={() => removeProvider(id)}><Trash2 size={16} /></button>
-              </header>
-              <label><span>Name</span><input value={provider.label} onChange={(event) => editProvider(id, { label: event.target.value })} /></label>
-              <label><span>Type</span>
-                <select value={provider.kind} onChange={(event) => editProvider(id, { kind: event.target.value as ModelProvider["kind"] })}>
-                  <option value="openai">OpenAI API</option>
-                  <option value="vllm">vLLM (OpenAI-compatible)</option>
-                </select>
-              </label>
-              <label className="wide"><span>Base URL</span><input value={provider.baseUrl} spellCheck={false} onChange={(event) => editProvider(id, { baseUrl: event.target.value })} /></label>
-              <label className="wide"><span>Model</span><input value={provider.model} spellCheck={false} onChange={(event) => editProvider(id, { model: event.target.value })} /></label>
-              <label><span>Key variable</span>
-                <select value={keyName} onChange={(event) => editProvider(id, { apiKeyEnv: event.target.value })}>
-                  <option value="">None</option>
-                  {KEY_NAMES.map((name) => <option key={name} value={name}>{name}</option>)}
-                </select>
-              </label>
-              <div className="st-key">{!keyName ? <span className="st-muted">No key sent</span> : keySet(keyName) ? <span><KeyRound size={15} /> Set</span> : <span className="warn"><KeyRound size={15} /> Not set</span>}</div>
-              {keyName && (
-                <label className="wide"><span>{keySet(keyName) ? `Replace ${keyName}` : `Paste ${keyName}`}</span>
-                  <span className="st-input-row">
-                    <input type="password" autoComplete="off" spellCheck={false} value={keyDrafts[keyName] ?? ""} placeholder="Saved to .env, never shown again" onChange={(event) => setKeyDrafts((current) => ({ ...current, [keyName]: event.target.value }))} />
-                    <button type="button" className="secondary-button" disabled={!keyDrafts[keyName]?.trim() || Boolean(settingProblem(keyName, keyDrafts[keyName]?.trim() ?? ""))} onClick={() => saveKey(keyName)}><Save size={15} /> Save key</button>
-                  </span>
-                </label>
-              )}
-              <label className="st-check wide">
-                <input type="checkbox" checked={provider.private} onChange={(event) => editProvider(id, { private: event.target.checked })} />
-                <span>Private: data stays on infrastructure you control (Sparky, a Cisco UCS node). Hosted providers trigger AI Defense pre-egress inspection for client data.</span>
-              </label>
-              <label className="st-check wide">
-                <input type="checkbox" checked={provider.responsesApi} onChange={(event) => editProvider(id, { responsesApi: event.target.checked })} />
-                <span>Responses API with reasoning summaries (interbank only; without it, interbank uses Chat Completions)</span>
-              </label>
-              {provider.kind === "vllm" && loopback(provider.baseUrl) && <p className="st-note wide">The interbank containers reach this host as <code>host.docker.internal</code>. On Linux, vLLM must also listen on the Docker bridge for interbank to use it.</p>}
-              <footer className="wide">
-                <button className="secondary-button" disabled={check?.state === "running"} onClick={() => runCheck(id)}><PlugZap size={16} /> {check?.state === "running" ? "Checking…" : "Test connection"}</button>
-                <CheckResult check={check} />
-              </footer>
-            </article>
-          );
-        })}
-      </div></fieldset>}
+      {editor?.type === "routing" && <SettingsDialog title="Model routing" onClose={closeEditor} busy={saving}
+        actions={<button className="primary-button" disabled={saving || !dirty || Boolean(problem)} onClick={save}>{saving ? "Saving…" : "Save"}</button>} wide>
+        {feedback}
+        <p className="st-note">Each demo uses the first available model in its chain.</p>
+        {!appId && <div className="st-route-block">
+          <h3>Default chain</h3>
+          <ChainEditor label="Default chain" chain={draft.chain} providers={draft.providers} status={providerStatus} onChange={chain => update({ ...draft, chain })} />
+        </div>}
+        {useCase && route && <div className="st-route-block">
+          <h3>Demo override</h3>
+          <label className="st-field"><span>Demo</span><SettingsSelect aria-label="Demo" value={useCase.id} onChange={event => setDemoId(event.target.value)}>
+            {useCases.map(item => <option key={item.id} value={item.id}>{item.title}</option>)}
+          </SettingsSelect></label>
+          {route.overridden
+            ? <ChainEditor label={`${useCase.title} chain`} chain={route.ids} providers={draft.providers} status={providerStatus} onChange={chain => setUseCase(useCase.id, { chain })} />
+            : <p className="st-note">Default chain · {route.providers.map(({ id, provider: item }) => item?.label ?? id).join(" → ")}</p>}
+          <button className="st-action" onClick={() => setUseCase(useCase.id, { chain: route.overridden ? undefined : [...draft.chain] }, true)}>
+            {route.overridden ? "Use default chain" : "Customize chain"}
+          </button>
+          <label className="st-field"><span>Hosted models</span>
+            <SettingsSelect aria-label={`${useCase.title} hosted models`} value={policyFor(draft, useCase.id)} onChange={event => setUseCase(useCase.id, { externalPolicy: event.target.value as ExternalPolicy })}>
+              {(Object.keys(POLICY_LABEL) as ExternalPolicy[]).filter(value => !useCase.clientData || value !== "allow").map(value => <option key={value} value={value}>{POLICY_LABEL[value]}</option>)}
+            </SettingsSelect>
+            {useCase.clientData && <small>Hosted models require Cisco AI Defense in enforce mode for client data.</small>}
+          </label>
+        </div>}
+      </SettingsDialog>}
     </section>
   );
 }
 
 type StatusFn = (id: string) => { tone: string; text: string } | null;
 
-/** An ordered list of providers: the first healthy one answers. */
-function ChainEditor({ label, chain, providers, status, onChange, compact = false }: {
-  label: string; chain: string[]; providers: Record<string, ModelProvider>; status: StatusFn; onChange: (chain: string[]) => void; compact?: boolean;
+function ChainEditor({ label, chain, providers, status, onChange }: {
+  label: string; chain: string[]; providers: Record<string, ModelProvider>; status: StatusFn; onChange: (chain: string[]) => void;
 }) {
   const move = (index: number, by: number) => {
     const next = [...chain];
@@ -492,29 +578,24 @@ function ChainEditor({ label, chain, providers, status, onChange, compact = fals
     onChange(next);
   };
   const available = Object.entries(providers).filter(([id]) => !chain.includes(id));
-  return (
-    <div className={`st-chain${compact ? " compact" : ""}`} role="list" aria-label={label}>
+  return <>
+    <ol className="st-chain" aria-label={label}>
       {chain.map((id, index) => {
         const provider = providers[id];
         const state = status(id);
-        return (
-          <div className={`st-chain-item ${state?.tone ?? ""}`} role="listitem" key={id} aria-label={`${index + 1}. ${provider?.label ?? id}`}>
-            <span className="st-chain-index">{index + 1}</span>
-            <span className="st-chain-copy"><strong><Cpu size={14} /> {provider?.label ?? id}</strong>{!compact && <small>{provider?.model}{provider?.private ? " · private" : " · hosted"}</small>}{state && <small className={`st-health ${state.tone}`}>{state.text}</small>}</span>
-            <span className="st-chain-actions">
-              <button type="button" className="st-icon plain" aria-label={`Move ${provider?.label ?? id} up in ${label}`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={14} /></button>
-              <button type="button" className="st-icon plain" aria-label={`Move ${provider?.label ?? id} down in ${label}`} disabled={index === chain.length - 1} onClick={() => move(index, 1)}><ArrowDown size={14} /></button>
-              <button type="button" className="st-icon" aria-label={`Remove ${provider?.label ?? id} from ${label}`} disabled={chain.length === 1} onClick={() => onChange(chain.filter((item) => item !== id))}><X size={14} /></button>
-            </span>
-          </div>
-        );
+        return <li className="st-chain-item" key={id}>
+          <span className="st-chain-index">{index + 1}</span>
+          <span className="st-chain-copy"><strong>{provider?.label ?? id}</strong>{state && <small>{state.text}</small>}</span>
+          <span className="st-chain-actions">
+            <button className="st-icon" type="button" aria-label={`Move ${provider?.label ?? id} up in ${label}`} disabled={index === 0} onClick={() => move(index, -1)}><ArrowUp size={15} /></button>
+            <button className="st-icon" type="button" aria-label={`Move ${provider?.label ?? id} down in ${label}`} disabled={index === chain.length - 1} onClick={() => move(index, 1)}><ArrowDown size={15} /></button>
+            <button className="st-icon" type="button" aria-label={`Remove ${provider?.label ?? id} from ${label}`} disabled={chain.length === 1} onClick={() => onChange(chain.filter(item => item !== id))}><X size={15} /></button>
+          </span>
+        </li>;
       })}
-      {available.length > 0 && (
-        <select className="st-chain-add" aria-label={`Add a backend to ${label}`} value="" onChange={(event) => { if (event.target.value) onChange([...chain, event.target.value]); }}>
-          <option value="">Add fallback…</option>
-          {available.map(([id, provider]) => <option key={id} value={id}>{provider.label}</option>)}
-        </select>
-      )}
-    </div>
-  );
+    </ol>
+    {available.length > 0 && <SettingsSelect className="st-chain-add" aria-label={`Add a backend to ${label}`} value="" onChange={event => onChange([...chain, event.target.value])}>
+      <option value="" disabled>Add fallback…</option>{available.map(([id, provider]) => <option key={id} value={id}>{provider.label}</option>)}
+    </SettingsSelect>}
+  </>;
 }

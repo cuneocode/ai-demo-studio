@@ -1,0 +1,9 @@
+{
+  "version": 1,
+  "source": "illustrative",
+  "actions": [
+    [{ "label": "Route to operations", "outcome": "Illustrative outcome: operations received the unresolved beneficiary and its source records." }],
+    [{ "label": "Confirm category", "outcome": "Illustrative outcome: the analyst confirmed the merchant category for downstream processing." }],
+    [{ "label": "Route purpose review", "outcome": "Illustrative outcome: operations received the transaction for purpose review." }]
+  ]
+}

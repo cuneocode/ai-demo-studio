@@ -162,7 +162,8 @@ test("Cisco fit lines follow live status: running, when configured, and always p
 test("recorded overview works while the live service is down", async ({ page }) => {
   const paid = await mockStudio(page, statusWith("banking", { up: false, ready: false, detail: "Not running" }));
   await openLibrary(page);
-  await page.getByRole("button", { name: "Guided overview: Brahe Bank assistant" }).click();
+  await page.getByRole("button", { name: "Open Brahe Bank assistant experience" }).click();
+  await page.getByRole("button", { name: "Guided overview", exact: true }).click();
   const seen = await walk(page);
   expect(seen.some(step => step.step === "banking.answer")).toBe(true);
   expect(seen.some(step => step.step === "offline")).toBe(false);
@@ -172,7 +173,7 @@ test("recorded overview works while the live service is down", async ({ page }) 
 test("leaving the demo mid-tour offers to resume where you were", async ({ page }) => {
   await mockStudio(page);
   await openLibrary(page);
-  await page.getByRole("button", { name: "Guided overview: KYC processing" }).click();
+  await page.getByRole("button", { name: "Guided: KYC processing" }).click();
   await expect(page.getByRole("dialog")).toHaveAttribute("data-guide-ready", "true");
   await page.keyboard.press("ArrowRight");
   const step = await page.getByRole("dialog").getAttribute("data-guide-step");
@@ -203,8 +204,7 @@ test("an encore starts from the last card", async ({ page }) => {
 
 test("Present mode guides one moment on request and keeps the talk track otherwise", async ({ page }) => {
   await mockStudio(page);
-  await openLibrary(page);
-  await page.locator(".side-nav").getByRole("button", { name: /Story builder/ }).click();
+  await page.goto("/apps/fsi/stories");
   await page.getByRole("button", { name: "Present story" }).click();
   const bar = page.getByRole("region", { name: "Presenter controls" });
   await expect(bar.getByRole("list", { name: "Talk track" })).toHaveCount(0);

@@ -1,5 +1,7 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
+import { CAPTURED_AT_HEADER } from "../../../app/run/emulated-transport";
 import { SourceInputs } from "../../../app/SourceInputs";
 
 import { useEffect, useMemo, useRef, useState, type RefObject } from "react";
@@ -18,7 +20,7 @@ import { newRunId } from "../../../app/run/events";
 import ProvenanceBadge, { type Provenance } from "../../../app/run/ProvenanceBadge";
 import RunTimeline from "../../../app/run/RunTimeline";
 import { useRun } from "../../../app/run/useRun";
-import { useHandoffs } from "../../../verticals/fsi/lifecycle-handoff";
+import { useHandoffs, type ServiceEventHandoff } from "../../../verticals/fsi/lifecycle-handoff";
 import { useStudioNav } from "../../../app/studio-nav";
 import { guideAnchor, guideSafeAnchor } from "../../../app/guide/anchors";
 import { useGuideActions } from "../../../app/guide/GuidedTour";
@@ -36,7 +38,7 @@ type Props = {
   onBriefChange?: (brief: StoredAdvisoryBrief | null) => void;
 };
 
-type Origin = { kind: "live" } | { kind: "recorded"; recordedAt: string; name?: string };
+type Origin = { kind: "live"; recordedAt?: string } | { kind: "recorded"; recordedAt: string; name?: string };
 
 /** One row of the context panel. New sources (a recent fraud case, a SAR hold) add a row here. */
 type ContextItem = { id: string; label: string; detail: string; tone: "ok" | "info" | "missing"; action?: { label: string; open: () => void } };
@@ -45,7 +47,7 @@ const parsed = (text: string): unknown => { try { return text ? JSON.parse(text)
 
 function provenanceOf(prep: MeetingPrep, origin: Origin): Provenance {
   if (prep.brief.mode === "fixture") return { kind: "sample", detail: prep.brief.refused ? "Brief written by code · client data stayed in the bank" : "Brief written by code from the rules · no model" };
-  if (origin.kind === "recorded") return { kind: "recorded", recordedAt: origin.recordedAt, servedBy: prep.servedBy };
+  if (origin.recordedAt) return { kind: "recorded", recordedAt: origin.recordedAt, servedBy: prep.servedBy };
   return prep.servedBy ? { kind: "live", servedBy: prep.servedBy } : { kind: "none", detail: "No model answered" };
 }
 
@@ -116,6 +118,7 @@ function ApprovalBar({ approval, busy, canAct, onDecide }: {
 const ADVISORY_DEFENSE = { inputs: "CRM notes inspected", whenOff: "CRM notes are still inspected, and a run on a hosted model is forced to enforce." };
 
 export default function ClientAdvisory({ embedded = false, inStory = false, companyProfile, researchNote, onBriefChange }: Props) {
+  const { request: demoRequest, recordedAt, initialInputs } = useDemoSession();
   const [service, setService] = useState<WealthService | null>(null);
   const [households, setHouseholds] = useState<HouseholdCard[]>([]);
   const [householdId, setHouseholdId] = useState("chuck-robbins");
@@ -160,7 +163,7 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const refreshHealth = () => {
-    fetch("/api/advisory/health", { signal: AbortSignal.timeout(10000) })
+    demoRequest("/api/advisory/health", { signal: AbortSignal.timeout(10000) })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error("unavailable"))))
       .then((body) => { setService(wealthService(body)); })
       .catch(() => { setService({ reachable: false }); })
@@ -173,15 +176,19 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
       { id: "priya-raman", name: "Priya Raman", scenario: "Attack: PII and an injected instruction" },
     ]));
     return () => { active = false; clearTimeout(timer); };
-  }, []);
+  }, [demoRequest]);
 
   const published = researchNote?.analyze.publish.status === "published" ? researchNote : null;
   // Only what the client already knows (card blocked and reissued); fraud escalations and SAR work never reach this panel.
-  const serviceEvent = useHandoffs("service-event").find((item) => item.customerId === householdId);
+  const sessionEvent = useHandoffs("service-event", Boolean(recordedAt)).find((item) => item.customerId === householdId);
+  const initialInput = initialInputs?.find(input => input.household_id === householdId);
+  const capturedEvents = initialInput?.service_events as ServiceEventHandoff[] | null | undefined;
+  const capturedEvent = capturedEvents?.find(item => item.customerId === householdId);
+  const serviceEvent = capturedEvent ?? sessionEvent;
   const recordEvent = households.find((item) => item.id === householdId)?.serviceEvent;
   const serviceRow: ContextItem[] = serviceEvent
     ? [{ id: "service", label: `Recent service event · ${serviceEvent.title}`, tone: "ok",
-      detail: `${serviceEvent.summary} From Card fraud triage · ${serviceEvent.provenance === "live" ? "this session" : "recorded run"}.` }]
+      detail: `${serviceEvent.summary} From Card fraud triage · ${capturedEvent ? "original brief input" : serviceEvent.provenance === "live" ? "this session" : "recorded run"}.` }]
     : recordEvent
       ? [{ id: "service", label: "Recent service event · from the customer record", tone: "info", detail: `${recordEvent} Sample record; run Card fraud triage to share this session's event.`,
         action: openUseCase ? { label: "Open fraud triage", open: () => openUseCase("fraud-modeling") } : undefined }]
@@ -222,6 +229,7 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
   }
 
   async function runLive() {
+    if (recordedAt && !initialInput) return replay();
     begin();
     const runId = newRunId("wealth-advisory");
     timeline.open(runId);
@@ -230,20 +238,23 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
     ledger.record(run);
     let settled = false;
     try {
-      const response = await fetch("/api/advisory/advisory/brief", {
+      const response = await demoRequest("/api/advisory/advisory/brief", {
         method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ household_id: householdId, research: published ? rawResearchNote() : null, briefing: briefingPayload(companyProfile),
-          service_events: serviceEvent ? [serviceEvent] : null, run_id: runId }),
+        body: JSON.stringify(initialInput ? { ...initialInput, household_id: householdId, run_id: runId } : {
+          household_id: householdId, research: published ? rawResearchNote() : null,
+          briefing: briefingPayload(companyProfile), service_events: serviceEvent ? [serviceEvent] : null, run_id: runId,
+        }),
         signal: AbortSignal.timeout(260000),
       });
       const text = await response.text();
-      ledger.record(observeWealth(run, response.status, parsed(text)));
+      const originalDate = response.headers.get(CAPTURED_AT_HEADER);
+      ledger.record(observeWealth(originalDate ? { ...run, replay: true, provenance: "recorded", recordedAt: originalDate } : run, response.status, parsed(text)));
       settled = true;
       if (!response.ok) throw new Error(parseApiError(text, response.status));
       const body = parsed(text) as Record<string, unknown>;
       const next = normalizeMeetingPrep(body);
       if (!next) throw new Error("The meeting-prep service returned nothing.");
-      landed(next, body, { kind: "live" });
+      landed(next, body, { kind: "live", recordedAt: originalDate ?? recordedAt });
     } catch (cause) {
       if (!settled) ledger.record({ ...run, status: "failed" });
       setError(cause instanceof DOMException && cause.name === "TimeoutError" ? "The run timed out. Replay the recorded run instead."
@@ -276,7 +287,7 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
     setError("");
     try {
       const posted = { ...raw, approval: { ...(raw.approval as object), ...(shownApproval ? { status: shownApproval.status } : {}) } };
-      const response = await fetch("/api/advisory/advisory/approve", {
+      const response = await demoRequest("/api/advisory/advisory/approve", {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ run_id: origin.kind === "live" ? prep.runId : undefined, recording: origin.kind === "recorded" ? origin.name : undefined, stage, decision, action_ids: chosen, result: posted,
           by: stage === "advisor" ? ADVISOR : SUPERVISOR }),
@@ -291,9 +302,9 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
       if (origin.kind === "live" && prep.runId) timeline.resume(prep.runId);
       if (next.status === "sent") {
         const stored = { acceptedAt: next.supervisor?.at || new Date().toISOString(), householdId: prep.household?.id, householdName: prep.household?.name,
-          recordedAt: origin.kind === "recorded" ? origin.recordedAt : undefined };
+          recordedAt: origin.recordedAt };
         const rawBrief = { ...raw, approval: body };
-        saveAdvisoryBrief(stored, rawBrief);
+        if (!recordedAt) saveAdvisoryBrief(stored, rawBrief);
         onBriefChange?.({ ...stored, brief: normalizeMeetingPrep(rawBrief)! });
       }
     } catch (cause) {
@@ -327,8 +338,8 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
     <div
       className={`advisory-demo ${embedded ? "advisory-embedded" : ""}`}
       data-guide-run={guideRun}
-      data-guide-source={prep ? (prep.brief.mode === "fixture" ? "sample" : origin.kind === "recorded" ? "recorded" : "live") : "none"}
-      data-guide-recorded-at={prep && origin.kind === "recorded" ? origin.recordedAt : undefined}
+      data-guide-source={prep ? (prep.brief.mode === "fixture" ? "sample" : origin.recordedAt ? "recorded" : "live") : "none"}
+      data-guide-recorded-at={prep ? origin.recordedAt : undefined}
       data-guide-stage={guideStage}
     >
       {!inStory && (
@@ -367,6 +378,7 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
         <section className="ax-context" aria-label="Meeting context" {...guideAnchor("advisory.context")}>
           <p className="rx-muted">Recent updates attached to this client.</p>
           <h3><Briefcase size={15} aria-hidden="true" /> Recent updates</h3>
+          {recordedAt && <p className="rx-muted">The captured brief uses its original inputs. Updates from this session appear here for reference.</p>}
           <ul>
             {context.map((item) => (
               <li key={item.id} className={`is-${item.tone}`}>
@@ -383,9 +395,9 @@ export default function ClientAdvisory({ embedded = false, inStory = false, comp
 
       <SourceInputs kind="advisory" identity={householdId}  action={<div className="rx-actions">
         <button type="button" id="advisory-run" className="primary" disabled={loading || serviceDown} onClick={runLive} {...guideAnchor("advisory.run")}>
-          {loading ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />} Prepare live meeting
+          {loading ? <Loader2 size={15} className="spin" aria-hidden="true" /> : <Play size={15} aria-hidden="true" />} {recordedAt ? "Prepare meeting" : "Prepare live meeting"}
         </button>
-        <details className="demo-fallback"><summary>Fallback: recorded demo</summary>{replayButton("advisory.replay")}</details>
+        {!recordedAt && <details className="demo-fallback"><summary>Fallback: recorded demo</summary>{replayButton("advisory.replay")}</details>}
       </div>} />
 
       {error && <p className="rx-error" role="alert"><CircleAlert size={15} aria-hidden="true" /> {error}</p>}

@@ -54,11 +54,12 @@ async function probeModels() {
     .map(([id, provider]) => ({ id, label: provider.label, host: new URL(provider.baseUrl).host, up: Boolean(health[id]?.up) }));
 }
 
-async function build(scope: StudioScope): Promise<StudioStatus> {
+async function build(scope: StudioScope, emulated: boolean): Promise<StudioStatus> {
   const servicesInScope = SERVICES.filter(spec => scope.runtimeIds.includes(spec.id));
   const includesInterbank = scope.runtimeIds.includes("interbank");
-  if (process.env.STUDIO_PREVIEW === "1") return {
-    scope, mode: "preview", checkedAt: new Date().toISOString(),
+  const preview = process.env.STUDIO_PREVIEW === "1";
+  if (preview || emulated) return {
+    scope, mode: preview ? "preview" : "live", checkedAt: new Date().toISOString(),
     services: servicesInScope.map(spec => serviceHealth(spec.id, spec.label, null)),
     interbank: { up: false, aiDefense: null, agentControl: null, project: null, stream: null, runs: [] },
     models: [], links: { agentObservability: "https://console.multitenant.galileocloud.io", splunkObservability: null }, readiness: [],
@@ -103,10 +104,12 @@ const cached = new Map<string, { at: number; value: Promise<StudioStatus> }>();
 export async function handleStatus(request: IncomingMessage, response: ServerResponse) {
   if (request.method !== "GET") return send(response, 405, { error: "Method not allowed." });
   const scope = requestScope(request);
-  let entry = cached.get(scope.key);
+  const emulated = new URL(request.url ?? "/", "http://studio.local").searchParams.get("mode") === "emulated";
+  const key = emulated ? `${scope.key}:emulated` : scope.key;
+  let entry = cached.get(key);
   if (!entry || Date.now() - entry.at > 3000) {
-    entry = { at: Date.now(), value: build(scope) };
-    cached.set(scope.key, entry);
+    entry = { at: Date.now(), value: build(scope, emulated) };
+    cached.set(key, entry);
   }
   send(response, 200, await entry.value);
 }

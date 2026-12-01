@@ -1,0 +1,10 @@
+{
+  "version": 1,
+  "source": "illustrative",
+  "actions": [
+    [{ "label": "Approve review", "outcome": "Illustrative outcome: the analyst approved the periodic review using the available evidence." }],
+    [{ "label": "Escalate missing documents", "outcome": "Illustrative outcome: the analyst routed the case for the two missing documents." }],
+    [{ "label": "Escalate identity mismatch", "outcome": "Illustrative outcome: the analyst requested a second identity check." }],
+    [{ "label": "Request ownership evidence", "outcome": "Illustrative outcome: the analyst requested evidence for the unverified beneficial owner." }]
+  ]
+}

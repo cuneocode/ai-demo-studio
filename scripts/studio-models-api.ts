@@ -7,13 +7,12 @@ import type { IncomingMessage, ServerResponse } from "node:http";
 import path from "node:path";
 import { KEY_NAMES, MODEL_USE_CASES, baseUrlProblem, chainFor, chainLabel, validateRegistry, type ModelProvider, type ModelRegistry } from "../app/studio-models.ts";
 import type { ModelState } from "../app/studio-settings.ts";
-import { ROOT, envValue } from "./studio-env.ts";
+import { ROOT, envValue, installationRoot } from "./studio-env.ts";
 import { fetchText, networkProblem, readJson, send, writeRefusal } from "./studio-http.ts";
 import { requestScope, requireGlobalScope, ScopeError, scopedUseCaseIds, type StudioScope } from "./studio-scope.ts";
-import { syncContainerModels } from "./studio-container-config.ts";
+import { modelRegistryFile, syncContainerModels } from "./studio-container-config.ts";
 
 export const STUDIO_MODELS_PATH = "/api/studio/models";
-const registryFile = () => process.env.STUDIO_MODELS_FILE ?? path.join(ROOT, ".studio", "models.json");
 const defaultsFile = () => process.env.STUDIO_MODELS_DEFAULT_FILE ?? path.join(ROOT, "config", "studio-models.default.json");
 
 /** Only allowlisted key variables are ever read, and keys never reach the browser. */
@@ -41,7 +40,7 @@ function defaults(): { registry: ModelRegistry; unconfigured: Record<string, str
 }
 
 export function loadRegistry(): { saved: boolean; problem: string | null; registry: ModelRegistry; unconfigured: Record<string, string> } {
-  const file = registryFile();
+  const file = modelRegistryFile();
   const fallback = defaults();
   if (!existsSync(file)) return { saved: false, problem: null, ...fallback };
   let parsed: ReturnType<typeof validateRegistry>;
@@ -103,7 +102,7 @@ async function snapshot(scope: StudioScope) {
   return {
     ...loaded,
     scope, revision: registryRevision(loaded.registry),
-    file: path.relative(ROOT, registryFile()) || registryFile(),
+    file: path.relative(installationRoot(), modelRegistryFile()) || modelRegistryFile(),
     defaultsFile: path.relative(ROOT, defaultsFile()),
     keys: Object.fromEntries(KEY_NAMES.map((name) => [name, Boolean(keyValue(name))])),
     useCases: MODEL_USE_CASES.filter(item => scope.useCaseIds.includes(item.id)),
@@ -132,7 +131,7 @@ export function mergeModelUpdate(input: unknown, current: ModelRegistry, scope: 
 async function save(input: unknown, scope: StudioScope, method: "PUT" | "PATCH") {
   const result = validateRegistry(mergeModelUpdate(input, loadRegistry().registry, scope, method));
   if ("error" in result) return { status: 422, body: { error: result.error } };
-  const file = registryFile();
+  const file = modelRegistryFile();
   mkdirSync(path.dirname(file), { recursive: true, mode: 0o700 });
   const temporary = `${file}.${process.pid}.tmp`;
   writeFileSync(temporary, `${JSON.stringify(result.registry, null, 2)}\n`, { mode: 0o644 });

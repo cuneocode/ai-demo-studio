@@ -8,6 +8,7 @@ import { useStudioNav } from "./studio-nav";
 import { guideAnchor } from "./guide/anchors";
 import type { ServedBy } from "./run/events";
 import ProvenanceBadge, { type Provenance } from "./run/ProvenanceBadge";
+import { useDemoSession } from "./run/EmulatedSession";
 import "./run-stats.css";
 
 export type RunStatus = "running" | "completed" | "blocked" | "failed" | "cached";
@@ -86,7 +87,8 @@ export function startRun(prefix: string, label: string): ObservedRun {
 /** Session ledger for one demo: lives in the demo, so it survives tab switches. */
 export function useRunLedger() {
   const { appId, demoId } = useStudioNav();
-  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", "run-ledger", demoId) : null;
+  const { recordedAt, captureKey } = useDemoSession();
+  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", captureKey ? `emulated-run-ledger:${captureKey}` : "run-ledger", demoId) : null;
   const [runs, setRuns] = useState<ObservedRun[]>([]);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -105,12 +107,15 @@ export function useRunLedger() {
   }, [sessionKey]);
   useEffect(() => { if (loaded && sessionKey) writeStored(sessionStorage, sessionKey, JSON.stringify(runs)); }, [runs, loaded, sessionKey]);
   const record = useCallback((run: ObservedRun) => setRuns((previous) => {
+    if (recordedAt && run.provenance !== "recorded") {
+      run = { ...run, replay: true, provenance: "recorded", recordedAt };
+    }
     const index = previous.findIndex((item) => item.id === run.id);
     if (index < 0) return [...previous, run].slice(-MAX_RUNS);
     const next = [...previous];
     next[index] = { ...next[index], ...run };
     return next;
-  }), []);
+  }), [recordedAt]);
   const discard = useCallback((id: string) => setRuns((previous) => previous.filter((run) => run.id !== id)), []);
   const reset = useCallback(() => setRuns((previous) => previous.filter((run) => run.status === "running")), []);
   return { runs, record, discard, reset };
@@ -340,6 +345,7 @@ export default function RunStats({ ledger, observability, defense, empty = "Stat
   empty?: string;
 }) {
   const { runs, reset } = ledger;
+  const { recordedAt } = useDemoSession();
   const last = runs.at(-1);
   const observePlanningRun = useContext(PlanningRunContext);
   useEffect(() => { observePlanningRun?.(last); }, [observePlanningRun, last]);
@@ -347,9 +353,9 @@ export default function RunStats({ ledger, observability, defense, empty = "Stat
   const duration = elapsed ?? last?.durationMs;
   const provenance = last ? runProvenance(last) : null;
   return (
-    <section className="run-stats" aria-label="Live run stats" data-runs={runs.length} {...guideAnchor("stats")}>
+    <section className="run-stats" aria-label={recordedAt ? "Emulated run stats" : "Live run stats"} data-runs={runs.length} {...guideAnchor("stats")}>
       <header className="run-stats-head">
-        <span className="run-stats-kicker">{last?.provenance === "recorded" ? "RUN STATS · RECORDED RUN" : last?.provenance === "sample" ? "RUN STATS · SAMPLE DATA" : "LIVE RUN STATS"}</span>
+        <span className="run-stats-kicker">{last?.provenance === "recorded" ? "RUN STATS · RECORDED RUN" : last?.provenance === "sample" ? "RUN STATS · SAMPLE DATA" : recordedAt ? "EMULATED RUN STATS" : "LIVE RUN STATS"}</span>
         <div className="run-stats-last" aria-live="polite">
           {last ? <>
             <span className={`run-stats-status status-${last.status}`}>{last.status === "running" && <Loader2 size={12} className="run-stats-spin" />}{last.replay && last.status === "running" ? "Replaying" : RUN_LABEL[last.status]}</span>

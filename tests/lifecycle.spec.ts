@@ -82,7 +82,7 @@ test("fraud escalation reaches the SAR inbox, and meeting prep sees only the rei
 
 test("Present mode steps through KYC, fraud, SAR, and meeting prep with a three-act talk track", async ({ page }) => {
   await freshStudio(page);
-  await page.locator(".side-nav").getByRole("button", { name: /Story builder/ }).click();
+  await page.goto("/apps/fsi/stories");
   await expect(page.locator(".outline-item strong")).toHaveText(["KYC processing", "Card fraud triage", "SAR investigation", "Advisor meeting prep"]);
   await page.getByRole("button", { name: "Present story" }).click();
 

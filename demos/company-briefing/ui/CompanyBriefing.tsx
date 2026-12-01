@@ -1,5 +1,7 @@
+/// <reference types="vite/client" />
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
 import { FormEvent, useEffect, useMemo, useRef, useState } from "react";
 import {
   Building2,
@@ -103,6 +105,7 @@ export default function CompanyBriefing({
   onProfileChange,
 }: CompanyBriefingProps) {
   const accepted = profile !== undefined ? profile : loadCompanyProfile();
+  const { request: demoRequest, recordedAt } = useDemoSession();
   const [health, setHealth] = useState<BriefingHealth | null>(null);
   const [query, setQuery] = useState("");
   const [file, setFile] = useState<File | null>(null);
@@ -121,16 +124,16 @@ export default function CompanyBriefing({
   const fileInput = useRef<HTMLInputElement>(null);
 
   useEffect(() => {
-    fetch("/api/briefing/health", { signal: AbortSignal.timeout(10000) })
+    demoRequest("/api/briefing/health", { signal: AbortSignal.timeout(10000) })
       .then((response) => response.ok ? response.json() : Promise.reject(new Error("Health check unavailable")))
       .then((body) => { setHealth(normalizeHealth(body)); setService({ reachable: true, security: body?.security, splunk: body?.splunk?.status }); })
       .catch(() => { setHealth({ ready: false, perimeter: "EDGAR + upload only", detail: "Briefing service unavailable" }); setService({ reachable: false }); });
-  }, []);
+  }, [demoRequest]);
 
   const displayed = draft || accepted?.briefing || null;
   const isAccepted = Boolean(accepted && !draft && displayed);
 
-  const canExtract = useMemo(() => Boolean(query.trim() || file), [query, file]);
+  const canExtract = useMemo(() => Boolean(recordedAt || query.trim() || file), [recordedAt, query, file]);
 
   function notify(next: StoredCompanyProfile | null) {
     onProfileChange?.(next);
@@ -158,7 +161,7 @@ export default function CompanyBriefing({
   }
 
   async function searchIssuers(term: string) {
-    const response = await fetch(`/api/briefing/search?q=${encodeURIComponent(term)}`, { signal: AbortSignal.timeout(15000) });
+    const response = await demoRequest(`/api/briefing/search?q=${encodeURIComponent(term)}`, { signal: AbortSignal.timeout(15000) });
     const text = await response.text();
     if (!response.ok) {
       const parsed = parseApiError(text, response.status);
@@ -185,7 +188,7 @@ export default function CompanyBriefing({
       if (options.cik) body.append("cik", options.cik);
       if (options.file) body.append("file", options.file);
       body.append("refresh", "true"); // Live extraction must not silently return a cached briefing.
-      const response = await fetch("/api/briefing/analyze", {
+      const response = await demoRequest("/api/briefing/analyze", {
         method: "POST",
         body,
         signal: AbortSignal.timeout(240000),
@@ -213,7 +216,7 @@ export default function CompanyBriefing({
       if (!briefing) throw new Error("The briefing service returned an empty extract.");
       const answered = payload as { cached?: boolean; served_by?: unknown; recorded_at?: string };
       setServedBy(answered.cached ? null : servedByFrom(answered.served_by) ?? null);
-      setReplay(answered.cached ? { recordedAt: answered.recorded_at ?? "", servedBy: servedByFrom(answered.served_by) ?? null } : null);
+      setReplay(answered.cached || recordedAt ? { recordedAt: recordedAt ?? answered.recorded_at ?? "", servedBy: servedByFrom(answered.served_by) ?? null } : null);
       setDraft(briefing);
     } catch (cause) {
       if (!settled) ledger.record({ ...run, status: "failed" });
@@ -228,6 +231,12 @@ export default function CompanyBriefing({
   }
 
   async function startExtract(event?: FormEvent, preset?: string, pinnedCik?: string) {
+    if (recordedAt) {
+      event?.preventDefault();
+      const { default: report } = await import("../../../fixtures/halcyon/annual-report-fy2025.html?raw");
+      await analyze({ file: new File([report], "annual-report-fy2025.html", { type: "text/html" }) });
+      return;
+    }
     event?.preventDefault();
     const term = (preset ?? query).trim();
     if (preset) setQuery(preset);
@@ -310,13 +319,13 @@ export default function CompanyBriefing({
       acceptedAt: new Date().toISOString(),
       briefing: displayed,
     };
-    saveCompanyProfile(next);
+    if (!recordedAt) saveCompanyProfile(next);
     setDraft(null);
     notify(next);
   }
 
   function clearCompany() {
-    clearCompanyProfile();
+    if (!recordedAt) clearCompanyProfile();
     setDraft(null);
     setQuery("");
     setFile(null);
@@ -326,9 +335,10 @@ export default function CompanyBriefing({
     notify(null);
   }
 
-  useGuideActions("company-briefing", { run: () => { void startExtract(); }, canRun: () => !loading && Boolean(query.trim() || file), replay: () => { void replayRecorded(); } });
+  useGuideActions("company-briefing", { run: () => { void startExtract(); }, canRun: () => !loading && Boolean(recordedAt || query.trim() || file), replay: () => { void replayRecorded(); } });
 
   function refreshBriefing() {
+    if (recordedAt) { void startExtract(); return; }
     const previous = lastRequest.current;
     const term = previous.query || query.trim() || displayed?.company.ticker || displayed?.company.name;
     analyze({
@@ -354,16 +364,17 @@ export default function CompanyBriefing({
       />
 
       <div className="briefing-layout">
-        <section className="demo-details"><h3>Run a live extract · company search or file upload</h3>
+        <section className="demo-details"><h3>{recordedAt ? "Review the captured filing extract" : "Run a live extract · company search or file upload"}</h3>
         <section className="briefing-card" {...guideAnchor("briefing.intake")}>
           <div className="briefing-kicker">
             <span><Building2 size={14} /> ISSUER INTAKE</span>
             <span className="briefing-perimeter">EDGAR + upload only</span>
           </div>
-          <h2>Find a company or upload a filing</h2>
-          <p className="briefing-lead">US-listed tickers resolve through EDGAR. An uploaded PDF, HTML, or TXT report is the document when both are present. Nothing is stored until you accept the extract.</p>
+          <h2>{recordedAt ? "Halcyon Interconnect annual report" : "Find a company or upload a filing"}</h2>
+          <p className="briefing-lead">{recordedAt ? "The captured extraction uses the bundled synthetic filing." : "US-listed tickers resolve through EDGAR. An uploaded PDF, HTML, or TXT report is the document when both are present. Nothing is stored until you accept the extract."}</p>
 
           <form className="briefing-intake" onSubmit={startExtract}>
+            {!recordedAt && <>
             <label className="briefing-search">
               <Building2 size={17} />
               <input
@@ -405,6 +416,7 @@ export default function CompanyBriefing({
                 <button type="button" aria-label="Remove upload" onClick={() => { setFile(null); if (fileInput.current) fileInput.current.value = ""; }}><X size={14} /></button>
               </div>
             )}
+            </>}
             <div className="briefing-actions">
               <button className="primary" disabled={loading || !canExtract} {...guideAnchor("briefing.extract")}>
                 {loading ? <><Loader2 size={15} className="spin" /> Extracting…</> : <><Sparkles size={15} /> Extract briefing</>}
@@ -417,13 +429,13 @@ export default function CompanyBriefing({
           </form>
         </section></section>
 
-        <details className="demo-fallback"><summary>Fallback: recorded extract</summary>
+        {!recordedAt && <details className="demo-fallback"><summary>Fallback: recorded extract</summary>
               {recordings.length > 0 && (
                 <button data-demo-replay id="briefing-replay" {...guideAnchor("briefing.replay")} type="button" className="secondary" disabled={loading} onClick={replayRecorded} title={`${recordings[0].title} · recorded ${new Date(recordings[0].recorded_at).toLocaleDateString()}`}>
                   <History size={15} /> Replay recording
                 </button>
               )}
-        </details>
+        </details>}
         {error && (
           <div className="briefing-error">
             <CircleAlert size={14} />

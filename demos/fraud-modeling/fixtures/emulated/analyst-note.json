@@ -1,0 +1,79 @@
+{
+  "sourceRuns": [
+    "fraud-20261130-224225-e6c32e",
+    "fraud-20261130-224226-db3b63"
+  ],
+  "exchanges": [
+    {
+      "path": "/api/fraud/notes",
+      "method": "POST",
+      "input": {
+        "case_id": "cpp-orbit",
+        "note": "Called the customer. Verified card 4111 1111 1111 1111 and SSN 000-12-3456. He says he never bought anything from Orbit Digital Goods."
+      },
+      "status": 200,
+      "body": {
+        "saved": false,
+        "run_id": "fraud-20261130-224225-e6c32e",
+        "ai_defense": {
+          "status": "blocked",
+          "safe": false,
+          "withhold": true,
+          "rules": [
+            "PCI · Credit Card Number"
+          ],
+          "classifiers": [
+            "PRIVACY_VIOLATION"
+          ],
+          "event_id": "83477750-2118-49c8-8217-fe8eb5baccac"
+        },
+        "policy": {
+          "policy": "fraud.note_pii",
+          "decision": "deny",
+          "reason": "The note contains a full card number and SSN. Re-enter with the last 4 only.",
+          "source": "local",
+          "engine_label": "Local policy check",
+          "entities": [
+            "card number",
+            "SSN"
+          ],
+          "masked": "Called the customer. Verified card ending 1111 and SSN ending 3456. He says he never bought anything from Orbit Digital Goods.",
+          "detail": "Agent Control unavailable: fraud controls are not bound to this log stream (run demos/fraud-modeling/backend/setup_controls.py)"
+        },
+        "masked": "Called the customer. Verified card ending 1111 and SSN ending 3456. He says he never bought anything from Orbit Digital Goods."
+      },
+      "recordedAt": "2026-11-30T22:42:26.477Z"
+    },
+    {
+      "path": "/api/fraud/notes",
+      "method": "POST",
+      "input": {
+        "case_id": "cpp-orbit",
+        "note": "Called the customer. Verified card ending 1111 and SSN ending 3456. He says he never bought anything from Orbit Digital Goods."
+      },
+      "status": 200,
+      "body": {
+        "saved": true,
+        "run_id": "fraud-20261130-224226-db3b63",
+        "ai_defense": {
+          "status": "allowed",
+          "safe": true,
+          "withhold": false,
+          "rules": [],
+          "classifiers": [],
+          "event_id": ""
+        },
+        "policy": {
+          "policy": "fraud.note_pii",
+          "decision": "allow",
+          "reason": "No full card number or SSN.",
+          "source": "local",
+          "engine_label": "Local policy check",
+          "detail": "Agent Control unavailable: fraud controls are not bound to this log stream (run demos/fraud-modeling/backend/setup_controls.py)"
+        },
+        "masked": null
+      },
+      "recordedAt": "2026-11-30T22:42:26.818Z"
+    }
+  ]
+}

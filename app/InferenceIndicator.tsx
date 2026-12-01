@@ -4,10 +4,10 @@ import { useEffect, useState } from "react";
 import { Cloud, Cpu, Circle } from "lucide-react";
 import { inferenceStatus, type InferenceSnapshot } from "./inference-status";
 
-export default function InferenceIndicator({ useCaseId, preview, onOpen }: { useCaseId?: string; preview?: boolean; onOpen: () => void }) {
+export default function InferenceIndicator({ useCaseId, preview, emulated, onOpen }: { useCaseId?: string; preview?: boolean; emulated?: boolean; onOpen: () => void }) {
   const [snapshot, setSnapshot] = useState<InferenceSnapshot | null>(null);
   useEffect(() => {
-    if (preview) return;
+    if (preview || emulated) return;
     const controller = new AbortController();
     let timer: ReturnType<typeof setTimeout>;
     const refresh = async () => {
@@ -20,8 +20,9 @@ export default function InferenceIndicator({ useCaseId, preview, onOpen }: { use
     };
     void refresh();
     return () => { controller.abort(); clearTimeout(timer); };
-  }, [preview]);
-  const status = preview ? { kind: "unknown", label: "Recorded preview", detail: "Live inference is disabled." }
+  }, [preview, emulated]);
+  const status = emulated ? { kind: "unknown", label: "Emulated", detail: "Model responses are from a captured Live run." }
+    : preview ? { kind: "unknown", label: "Recorded preview", detail: "Live inference is disabled." }
     : useCaseId === "prototype" ? { kind: "unknown", label: "No inference", detail: "Illustrative example." }
     : inferenceStatus(snapshot, useCaseId);
   const Icon = status.kind === "cloud" ? Cloud : status.kind === "local" ? Cpu : Circle;

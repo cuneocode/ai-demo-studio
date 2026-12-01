@@ -39,6 +39,32 @@ demos/<demo-id>/
     compose.yaml
 ```
 
+### Emulated workflow
+
+Every new demo ships an Emulated scenario with its catalog registration. Keep
+the manifest and reviewed captures under `demos/<demo-id>/fixtures/emulated/`.
+Reference compatible recordings and inputs already in the package. Put any
+adapter next to the workspace code. Register its loader in the
+[emulation registry](../app/studio/emulated-workspaces.tsx) and use the shared
+[request client](../app/run/emulated-transport.ts) from the existing UI.
+
+1. In normal Studio, run the chosen synthetic scenario in Live. Use the real
+   service and make the supported decisions. Cover the built-in scenarios,
+   including security checks, refusals, and review steps exposed in the workspace.
+2. Explicitly export only the selected runs. Keep the inputs, responses,
+   source evidence, event order, and outcomes needed for the UI. Record the
+   source run, source revision, and capture date. Remove credentials and private
+   links during review. Keep raw capture logs outside Git.
+3. Use the same workspace actions and response parsing in both modes. Match
+   each outcome to its captured input and pending action. Direct uncaptured
+   inputs to Live. For proposed workflows, verify the illustrative actions in
+   Studio and label their evidence.
+4. Complete the scenario in actual Studio preview. Compare visible stages,
+   evidence, and terminal results with the selected source run. Check for zero
+   live demo API or integration requests in Emulated mode. Verify that **Guided**
+   opens Emulated and that switching modes retains the workspace state. Refresh
+   affected captures when the Live contract changes.
+
 Illustrative demos have no runtime, backend, or Compose stack. Research and
 Advisory share `services/wealth/`. Interbank keeps its upstream multi-container
 implementation inside its package’s `backend/`. Use package paths for imports,

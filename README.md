@@ -91,21 +91,23 @@ npm run studio:containers -- logs sar
 npm run studio:containers -- stop sar briefing
 ```
 
-Closing Studio leaves containers running. Stop them through **Services** or the
+Closing Studio leaves containers running. Stop them through **Demo services** or the
 CLI. Stop preserves volumes and existing Interbank evidence. Each installation owns
-separate Compose projects through `.studio/installation.json`. Preserve that file
-when moving an installation. API ports remain fixed, so stop another checkout's
-conflicting services before starting the same demo here.
+separate Compose projects through `.studio/installation.json`. Linked Git
+worktrees use the primary checkout’s installation by default. Set
+`STUDIO_INSTALLATION_ROOT="$PWD"` when launching a worktree as a separate
+installation. API ports remain fixed across installations.
 
 ## Shared configuration
 
-Studio saves credentials to ignored root `.env` with mode 0600 and model routing
-to ignored `.studio/models.json`. Keys remain write-only in the browser. The
+Studio reads credentials from the installation’s ignored `.env` and the environment
+inherited at launch. It saves credentials to `.env` with mode 0600 and model
+routing to ignored `.studio/models.json`. Keys remain write-only in the browser. The
 operator supplies scoped runtime environment files, read-only model configuration,
 and trusted CA certificates under ignored `.studio/runtime/`. Images contain no
 workstation credentials or saved runs.
 
-**Apply to running stacks** applies credential changes without starting stopped
+**Apply connection changes** applies credential changes without starting stopped
 use cases. Model-route changes are reflected in running containers on the next
 request. Host-loopback model URLs are translated to `host.docker.internal` inside
 containers. See [configuration](docs/CONFIGURATION.md) and
@@ -169,8 +171,12 @@ npm ci
 npm run studio:preview
 ```
 
-Live execution and container controls are disabled in preview. Open explicit
-recorded fallbacks. To run a production build locally:
+Live execution and container controls are disabled in preview. Financial
+Services demos open in **Emulated** mode. Executable FSI demos reuse selected
+Live runs and show their original evidence. KYC and Transaction Intelligence
+offer labelled illustrative workflows. **Guided** on an FSI library card opens
+the demo in Emulated. In normal Studio, use the **Live / Emulated** switch in
+the workspace. To run a production build locally:
 
 ```sh
 npm run build
@@ -194,13 +200,16 @@ controls require a separate deployment design; Cloudflare bindings remain empty.
 | Stack starts but is blocked | Inspect readiness, configuration, and Logs; running containers and live integration readiness are distinct |
 | Hosted controls unavailable | Check the effective Agent Control URL, credentials, project/stream and existing bindings before registering policies; use the intended tenant endpoint explicitly |
 | Port occupied | Stop the conflicting external process or stack; Studio preserves services it does not own |
-| Credential change has no effect | Save, then Apply to running stacks or Restart the selected stack |
+| Credential change has no effect | Save, then select Apply connection changes under Demo services |
 | Model unreachable inside Docker | Check the selected URL; host loopback is translated automatically; remote hosts must be reachable from Docker |
 | GPU scorer unavailable | Configure `FRAUD_SCORE_URL` to a reachable NVIDIA scorer or use labelled sample/recorded scores |
 | Corporate TLS failure | Set `EXTRA_CA_FILE` to the public corporate CA bundle before building/starting; Studio also exports system trust roots |
 | Browser test cannot launch | Run `npx playwright install chromium`; `CHROME_PATH` is an optional override |
 
 ## Add your own demo
+
+Include Emulated with every new demo. Keep scenario data and selected Live
+captures in the demo package and verify the workflow in running Studio preview.
 
 Read [AGENTS.md](AGENTS.md), [CONTRIBUTING.md](CONTRIBUTING.md), and the
 [use-case authoring guide](docs/ADDING_USE_CASES.md) before adding a demo. The guide

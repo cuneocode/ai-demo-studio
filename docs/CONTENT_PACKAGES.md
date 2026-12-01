@@ -1,5 +1,8 @@
 # JSON presentation packages
 
+Variants bound to an installed demo use that demo's Emulated workflow and
+package-owned captures. An external workspace has its own hosting requirements.
+
 Studio loads optional presentation packages inside its existing shell. Bundled
 TypeScript packages remain the authoring source for installed demos. JSON supplies
 catalog entries, presentation copy, guides, and approved workspace references.

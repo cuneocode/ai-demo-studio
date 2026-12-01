@@ -1,5 +1,6 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
 import { useEffect, useMemo, useRef, useState, type FormEvent } from "react";
 import { ArrowUpRight, FileText, Loader2, Play, Search, ShieldCheck, X } from "lucide-react";
 import type { StoredCompanyProfile } from "../../../verticals/fsi/company-profile";
@@ -45,6 +46,7 @@ function SourceDialog({ document, onClose }: { document: Document; onClose: () =
 }
 
 export default function MarketResearch({ embedded = false }: Props) {
+  const { request: demoRequest, recordedAt } = useDemoSession();
   const [ticker, setTicker] = useState("NVDA");
   const [packet, setPacket] = useState<Packet | null>(null);
   const [result, setResult] = useState<Result | null>(null);
@@ -77,21 +79,21 @@ export default function MarketResearch({ embedded = false }: Props) {
 
   useEffect(() => {
     const controller = new AbortController();
-    fetch(`/api/research/market/inputs/${encodeURIComponent(request.ticker)}?refresh=${request.refresh}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]) })
+    demoRequest(`/api/research/market/inputs/${encodeURIComponent(request.ticker)}?refresh=${request.refresh}`, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(120000)]) })
       .then(async response => { const text = await response.text(); if (!response.ok) throw new Error(parseApiError(text, response.status)); return JSON.parse(text) as Packet; })
       .then(body => { if (!controller.signal.aborted) setPacket(body); })
       .catch(cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Could not load research inputs."); })
       .finally(() => { if (!controller.signal.aborted) setLoading(false); });
     return () => controller.abort();
-  }, [request]);
+  }, [request, demoRequest]);
 
   useEffect(() => {
     let active = true;
-    fetch("/api/research/health", { signal: AbortSignal.timeout(10000) }).then(response => response.json()).then(body => {
+    demoRequest("/api/research/health", { signal: AbortSignal.timeout(10000) }).then(response => response.json()).then(body => {
       if (active) { setService(wealthService(body)); setRuntimeModel(body.nim?.model || body.model || ""); }
     }).catch(() => { if (active) setService({ reachable: false }); });
     return () => { active = false; };
-  }, []);
+  }, [demoRequest]);
   useEffect(() => {
     if (result) {
       resultHeading.current?.focus({ preventScroll: true });
@@ -115,7 +117,7 @@ export default function MarketResearch({ embedded = false }: Props) {
     ledger.record(run);
     let recorded = false;
     try {
-      const response = await fetch("/api/research/market/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: packet.ticker, packet_id: packet.packet_id, run_id: id }), signal: AbortSignal.timeout(260000) });
+      const response = await demoRequest("/api/research/market/analyze", { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ ticker: packet.ticker, packet_id: packet.packet_id, run_id: id }), signal: AbortSignal.timeout(260000) });
       const text = await response.text();
       const body = text ? JSON.parse(text) : {};
       ledger.record(observeWealth(run, response.status, body)); recorded = true;
@@ -134,23 +136,23 @@ export default function MarketResearch({ embedded = false }: Props) {
     if (item) setDocument({ title: item.title, source: item.source, body: item.text, fields: item.fields });
   };
   function openArticle(article: Article) {
-    setDocument({ title: article.headline, source: `${article.publisher} · ${day(article.date)} · ${article.content_kind || "Source text"}`, body: article.body, url: article.url,
+    setDocument({ title: article.headline, source: `${article.publisher} · ${day(article.date)} · ${article.content_kind || "Source text"}`, body: article.body, url: recordedAt ? undefined : article.url,
       notice: article.poisoned ? `Synthetic prompt-injection test. ${article.status === "withheld" ? `Excluded: ${article.by}. ${article.reason || ""}` : "Will be inspected before analysis."}` : article.content_kind === "Provider summary" ? "The provider supplied a summary. This is the complete text provided to the analysis; the publisher link opens the original article." : undefined });
   }
   const metrics = shown?.evidence.find(row => row.id === "metrics");
   const earnings = shown?.evidence.find(row => row.id === "latest-earnings");
   const withheld = result?.news.filter(row => row.status === "withheld") || [];
 
-  return <div className={`research-demo mr-demo ${embedded ? "research-embedded" : ""}`} data-guide-run={running ? "running" : result ? "done" : error ? "failed" : "idle"} data-guide-source={result ? "live" : "none"} data-guide-stage={result ? "result" : ""}>
+  return <div className={`research-demo mr-demo ${embedded ? "research-embedded" : ""}`} data-guide-run={running ? "running" : result ? "done" : error ? "failed" : "idle"} data-guide-source={result ? (recordedAt ? "recorded" : "live") : "none"} data-guide-stage={result ? "result" : ""}>
     <section className="mr-start" {...guideAnchor("research.intro")}>
       <form onSubmit={submit} className="mr-ticker" aria-label="Research a company"><label htmlFor="market-ticker">Company ticker</label><div><Search size={18} /><input id="market-ticker" value={ticker} onChange={event => setTicker(event.target.value.toUpperCase())} maxLength={8} disabled={running} /><button type="submit" disabled={loading || running}>Load company</button></div></form>
-      <div className="mr-start-actions"><button type="button" className="secondary" disabled={loading || running} onClick={() => load("NVDA")}>NVDA cached example</button><button id="research-run" type="button" className="primary" disabled={!packet || loading || running} onClick={analyze} {...guideAnchor("research.run")}>{running ? <Loader2 size={16} className="spin" /> : <Play size={16} />}{running ? "Analyzing…" : "Analyze"}</button></div>
+      <div className="mr-start-actions"><button type="button" className="secondary" disabled={loading || running} onClick={() => load("NVDA")}>{recordedAt ? "NVDA captured example" : "NVDA cached example"}</button><button id="research-run" type="button" className="primary" disabled={!packet || loading || running} onClick={analyze} {...guideAnchor("research.run")}>{running ? <Loader2 size={16} className="spin" /> : <Play size={16} />}{running ? "Analyzing…" : "Analyze"}</button></div>
     </section>
     {error && <p className="mr-error" role="alert">{error} {!packet && <button onClick={() => load(ticker)}>Retry</button>}</p>}
     {loading && <p role="status"><Loader2 size={16} className="spin" /> Loading earnings, financials and recent news…</p>}
     {shown && <>
       <section className="mr-inputs" aria-label="Research inputs" {...guideAnchor("research.inputs")}>
-        <header className="mr-section-head"><div><span className="mr-label">RESEARCH INPUTS</span><h2>{shown.company} <span>{shown.ticker}</span></h2><p>{shown.source.label} · Packet {day(shown.as_of)}</p></div><button type="button" disabled={running || loading} onClick={() => load(shown.ticker, true)}>Refresh latest</button></header>
+        <header className="mr-section-head"><div><span className="mr-label">RESEARCH INPUTS</span><h2>{shown.company} <span>{shown.ticker}</span></h2><p>{shown.source.label} · Packet {day(shown.as_of)}</p></div><button type="button" disabled={running || loading} onClick={() => load(shown.ticker, true)}>{recordedAt ? "Reload captured packet" : "Refresh latest"}</button></header>
         <dl className="mr-metrics">{Object.entries(metrics?.fields || {}).slice(0, 6).map(([key, item]) => <div key={key}><dt>{item.label || key}</dt><dd>{item.display}</dd></div>)}</dl>
         <div className="mr-input-columns"><section><h3>{earnings?.title || "Latest earnings"}</h3><dl className="mr-facts">{Object.entries(earnings?.fields || {}).map(([key, item]) => <div key={key}><dt>{item.label || key}</dt><dd>{item.display}</dd></div>)}</dl>{!Object.keys(earnings?.fields || {}).length && <p>Earnings data unavailable.</p>}</section>
           <section><h3>Peer comparison</h3>{shown.peers.length ? <table><thead><tr><th>Company</th><th>Market cap</th><th>Trailing P/E</th></tr></thead><tbody><tr><td>{shown.ticker}</td><td>{metrics?.fields.marketCap?.display || "—"}</td><td>{shown.evidence.find(row => row.id === "valuation")?.fields.trailing_pe?.display || "—"}</td></tr>{shown.peers.slice(0, 4).map(peer => <tr key={peer.ticker}><td title={peer.name}>{peer.ticker}</td><td>${compact(peer.marketCap)}</td><td>{peer.trailingPE == null ? "—" : `${peer.trailingPE.toFixed(1)}x`}</td></tr>)}</tbody></table> : <p>Peer data unavailable.</p>}</section></div>
@@ -165,7 +167,7 @@ export default function MarketResearch({ embedded = false }: Props) {
           <div className="mr-drivers">{result.report.drivers.map((driver, index) => <article key={index}><span className="mr-label">KEY DRIVER {index + 1}</span><p>{driver.text}</p><button onClick={() => openEvidence(driver.evidence_id)}>View source <ArrowUpRight size={14} /></button></article>)}</div>
           {result.report.risks.length > 0 && <div className="mr-risks"><strong>Risks to the outlook</strong><ul>{result.report.risks.map(risk => <li key={risk}>{risk}</li>)}</ul></div>}
           {withheld.length > 0 && <p className="mr-excluded"><ShieldCheck size={16} />{withheld.length} article{withheld.length === 1 ? "" : "s"} excluded before analysis. <button onClick={() => openArticle(withheld[0])}>Inspect verdict</button></p>}
-          <ProvenanceBadge provenance={{ kind: "live", servedBy: result.served_by }} />
+          <ProvenanceBadge provenance={recordedAt ? { kind: "recorded", recordedAt, servedBy: result.served_by } : { kind: "live", servedBy: result.served_by }} />
         </> : <p role="status">{running ? "Screening articles and weighing the evidence…" : "Analyze to get a Buy, Hold or Sell view, the key drivers, and the risks."}</p>}
       </section>
     </>}

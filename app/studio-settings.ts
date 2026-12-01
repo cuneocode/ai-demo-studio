@@ -30,7 +30,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
     id: "splunk-ao",
     eyebrow: "OBSERVE AND CONTROL",
     title: "Splunk Agent Observability",
-    summary: "Agent traces, sessions, quality judges, and Agent Control. Brahe Bank and interbank require it.",
+    summary: "Send agent traces and connect Agent Control. Brahe Bank and Interbank use this connection.",
     test: "splunk-ao",
     fields: [
       { name: "GALILEO_API_KEY", label: "API key", secret: true },
@@ -45,7 +45,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
     id: "splunk-otel",
     eyebrow: "OPTIONAL",
     title: "Splunk Observability Cloud",
-    summary: "OpenTelemetry trace and metric export from the Python services, in addition to Agent Observability.",
+    summary: "Send OpenTelemetry traces and metrics to Splunk Observability Cloud.",
     test: "splunk-otel",
     fields: [
       { name: "SPLUNK_REALM", label: "Realm", placeholder: "us1", pattern: /^[a-z]+\d+$/ },
@@ -56,7 +56,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
     id: "ai-defense",
     eyebrow: "PROTECT",
     title: "Cisco AI Defense",
-    summary: "Runtime inspection of prompts, tool results, and answers. Interbank always enforces it at both banks' gateways; the other use cases follow the modes below.",
+    summary: "Inspect prompts, tool results, and answers. Interbank enforces AI Defense at both gateways.",
     test: "ai-defense",
     fields: [
       { name: "AIDEFENSE_API_KEY", label: "API key", secret: true },
@@ -85,7 +85,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
     id: "data",
     eyebrow: "DATA SOURCES",
     title: "Data sources",
-    summary: "Optional providers. Each use case still runs without them, with less data.",
+    summary: "Connect optional sources for filings, macroeconomic data, and document retrieval.",
     fields: [
       { name: "SEC_USER_AGENT", label: "SEC EDGAR contact", placeholder: "Your Name you@example.com",
         help: "Set your name and email for SEC EDGAR lookup. Uploaded filings work without this setting." },
@@ -115,7 +115,7 @@ export function settingProblem(name: string, value: string): string | null {
   return null;
 }
 
-export type SettingState = { set: boolean; value?: string };
+export type SettingState = { set: boolean; value?: string; source?: "file" | "environment" };
 
 export type ModelState = { label: string; ok: boolean; detail: string };
 

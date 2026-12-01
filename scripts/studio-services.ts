@@ -5,7 +5,7 @@ import { mkdirSync, readFileSync, statfsSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { createConnection } from "node:net";
 import { runtimes, useCasePackages, type RuntimeSpec } from "../config/use-cases.ts";
-import { ROOT, envValue, readEnvFile, shellEnv } from "./studio-env.ts";
+import { envValue, installationRoot, readEnvFile, shellEnv } from "./studio-env.ts";
 import { installationNamespace } from "./studio-installation.ts";
 import type { StudioScope } from "./studio-scope.ts";
 import { fetchText } from "./studio-http.ts";
@@ -40,7 +40,7 @@ const redact = (value: string) => logRedactor()(value);
 function execute(args: string[], job?: Job, timeout = 1_800_000): Promise<string> {
   return new Promise((resolve, reject) => {
     const child = spawn(process.env.STUDIO_DOCKER_BIN || "docker", args, {
-      cwd: ROOT, env: { ...shellEnv(), STUDIO_RUNTIME_DIR: runtimeDirectory(), LAB_UID: String(process.getuid?.() ?? 10001), LAB_GID: String(process.getgid?.() ?? 10001), COMPOSE_BAKE: "false", COMPOSE_PARALLEL_LIMIT: "1" },
+      cwd: installationRoot(), env: { ...shellEnv(), STUDIO_RUNTIME_DIR: runtimeDirectory(), LAB_UID: String(process.getuid?.() ?? 10001), LAB_GID: String(process.getgid?.() ?? 10001), COMPOSE_BAKE: "false", COMPOSE_PARALLEL_LIMIT: "1" },
       stdio: ["ignore", "pipe", "pipe"],
     });
     let output = "";
@@ -64,7 +64,10 @@ function execute(args: string[], job?: Job, timeout = 1_800_000): Promise<string
   });
 }
 
-export const composeArgs = (spec: RuntimeSpec, args: string[]) => ["compose", "--project-name", projectName(spec), "--project-directory", path.dirname(path.join(ROOT, spec.compose)), "--file", path.join(ROOT, spec.compose), ...args];
+export const composeArgs = (spec: RuntimeSpec, args: string[]) => {
+  const file = path.join(installationRoot(), spec.compose);
+  return ["compose", "--project-name", projectName(spec), "--project-directory", path.dirname(file), "--file", file, ...args];
+};
 const compose = (spec: RuntimeSpec, args: string[], job?: Job) => execute(composeArgs(spec, args), job, ["ps", "logs", "config"].includes(args[0]) ? 10_000 : 1_800_000);
 
 function hashes(spec: RuntimeSpec) {
@@ -119,7 +122,7 @@ async function prepare(spec: RuntimeSpec, job?: Job, initialize = true, build = 
   // The Python services share one image. Build it once before the helper runs.
   if (build) await compose(spec, ["build", "bank-a-agent"], job);
   if (initialize) {
-    const storage = path.join(ROOT, spec.source);
+    const storage = path.join(installationRoot(), spec.source);
     mkdirSync(path.join(storage, ".runtime"), { recursive: true, mode: 0o700 });
     for (const relative of ["runs", "telemetry/bank-a", "telemetry/bank-b"]) mkdirSync(path.join(storage, "evidence", relative), { recursive: true });
     await compose(spec, ["run", "--rm", "--no-deps", "setup"], job);
@@ -137,15 +140,22 @@ export async function perform(spec: RuntimeSpec, operation: Operation, job?: Job
 async function performNow(spec: RuntimeSpec, operation: Operation, job?: Job, componentId?: string, built?: Set<string>) {
   if (process.env.STUDIO_PREVIEW === "1") throw new Error("Container controls are disabled in recorded preview.");
   await execute(["info", "--format", "{{.ServerVersion}}"], undefined, 10_000);
-  if (operation === "prepare") {
-    const owned = await containers(spec);
-    if (owned.some(container => container.Service === spec.service && container.State === "running") && (await health(spec)).ready) {
+  if (operation === "prepare" || operation === "start" || operation === "restart" || operation === "controls") {
+    const api = (await containers(spec)).filter(container => container.Service === spec.service);
+    const running = api.some(container => container.State === "running");
+    if (operation === "prepare" && running && (await health(spec)).ready) {
       job?.log.push("Already ready. Kept existing containers and saved runs.");
+      return;
+    }
+    if (!running && await portInUse(spec.port)) throw new Error(`Port ${spec.port} is used by a service outside this stack. Stop that service before starting this package.`);
+    if ((operation === "prepare" || operation === "start") && !running && api.some(container => container.State === "exited") && pending(spec)?.length === 0) {
+      await compose(spec, ["up", "--detach", "--no-build", "--no-recreate", "--pull", "never", "--wait", "--wait-timeout", "240"], job);
+      if (!(await health(spec)).up) throw new Error("Containers started, but the application API is not responding.");
       return;
     }
   }
   if (operation !== "stop" && operation !== "stop-component") {
-    const disk = statfsSync(ROOT);
+    const disk = statfsSync(installationRoot());
     const available = disk.bavail * disk.bsize / 1024 ** 3;
     const minimum = Number(process.env.STUDIO_MIN_FREE_GB ?? 15);
     if (available < minimum) throw new Error(`Free disk space is ${available.toFixed(1)} GB. Container operations require at least ${minimum} GB free; allow 30 GB for the full suite.`);
@@ -156,11 +166,6 @@ async function performNow(spec: RuntimeSpec, operation: Operation, job?: Job, co
     if (!component) throw new Error("Choose a registered component.");
     await compose(spec, ["--profile", component.profile, "stop", "--timeout", "25", ...component.services], job);
     return;
-  }
-  if (operation === "prepare" || operation === "start" || operation === "restart" || operation === "controls") {
-    const owned = await containers(spec);
-    const ownsApi = owned.some(container => container.Service === spec.service && container.State === "running");
-    if (!ownsApi && await portInUse(spec.port)) throw new Error(`Port ${spec.port} is used by a service outside this stack. Stop that service before starting this package.`);
   }
   const reuseBuild = built?.has(spec.buildIdentity) ?? false;
   if (operation === "build" && reuseBuild) { job?.log.push(`Reusing the prepared image ${spec.buildIdentity}.`); return; }

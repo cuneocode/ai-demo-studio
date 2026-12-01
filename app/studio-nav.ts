@@ -19,6 +19,7 @@ export type StudioNav = {
   /** Cached demos keep running while their interaction surface is inactive. */
   active?: boolean;
   preview?: boolean;
+  emulated?: boolean;
   openSettings?: (section?: string) => void;
   links?: StudioStatus["links"] | null;
   /** Opens another use case by id, e.g. the fraud demo handing a case to "sar-support". */

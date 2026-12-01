@@ -1,5 +1,6 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
   ArrowLeft, ArrowRight, Bot, CircleAlert, CircleGauge, FastForward, FileWarning, Gavel, History, Loader2, Network, NotebookPen,
@@ -46,6 +47,7 @@ function scoreProvenance(backend?: string, recordedAt?: string | null): Provenan
 
 export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: FraudDemoProps) {
   const nav = useStudioNav();
+  const { request: demoRequest, recordedAt, initialInputs } = useDemoSession();
   const [health, setHealth] = useState<FraudHealth | null>(null);
   const [healthFailed, setHealthFailed] = useState(false);
   const [scenarios, setScenarios] = useState<Scenario[]>([]);
@@ -70,12 +72,12 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
   const runLive = steps.run?.status === "running" && !replay;
 
   useEffect(() => {
-    const get = (path: string) => fetch(path === "scenarios" || path === "cases" ? `/api/studio/examples/fraud/${path}` : `${API}/${path}`, { signal: AbortSignal.timeout(12000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(path))));
+    const get = (path: string) => demoRequest(path === "scenarios" || path === "cases" ? `/api/studio/examples/fraud/${path}` : `${API}/${path}`, { signal: AbortSignal.timeout(12000) }).then((r) => (r.ok ? r.json() : Promise.reject(new Error(path))));
     get("health").then(setHealth).catch(() => setHealthFailed(true));
     get("scenarios").then((body) => { setScenarios(body.scenarios ?? []); setMule(body.illustrative?.mule ?? ""); }).catch(() => undefined);
-    fetch(`${API}/cases`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok ? r.json() : Promise.reject()).catch(() => get("cases")).then((body) => setCases(body.cases ?? [])).catch(() => undefined);
+    demoRequest(`${API}/cases`, { signal: AbortSignal.timeout(2000) }).then((r) => r.ok ? r.json() : Promise.reject()).catch(() => get("cases")).then((body) => setCases(body.cases ?? [])).catch(() => undefined);
     get("model-card").then(setCard).catch(() => undefined);
-  }, []);
+  }, [demoRequest]);
 
   const scenario = scenarios.find((item) => item.id === scenarioId);
   const recordingFor = (id: string) => {
@@ -100,8 +102,8 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
   useEffect(() => {
     if (!serviceEvent || sharedRef.current === sharedKey) return;
     sharedRef.current = sharedKey;
-    saveHandoff(serviceEvent);
-  }, [serviceEvent, sharedKey]);
+    saveHandoff(serviceEvent, Boolean(recordedAt));
+  }, [serviceEvent, sharedKey, recordedAt]);
 
   // The stats row follows the run's own counts: investigation first, then the disposition.
   useEffect(() => {
@@ -143,7 +145,14 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
     setStarting(true);
     setScenarioId(id);
     try {
-      const response = await fetch(`${API}/runs`, {
+      if (initialInputs && !initialInputs.some(input => input.scenario === id)) {
+        const recording = recordings.filter(item => item.scenario === id);
+        const match = recording.find(item => item.served_by) ?? recording[0];
+        if (!match) throw new Error("The recording for this scenario is unavailable.");
+        await replayRecording(match.name);
+        return;
+      }
+      const response = await demoRequest(`${API}/runs`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ scenario: id, label: `Triage · ${id}`, input: { score_queue: true } }), signal: AbortSignal.timeout(15000),
       });
@@ -167,11 +176,14 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
     setError("");
     const note = state.notes.filter((item) => item.data.tool === "add_note" && item.data.saved).at(-1)?.body ?? undefined;
     try {
-      const response = await fetch(`${API}/runs/${encodeURIComponent(steps.runId)}/decision`, {
+      const response = await demoRequest(`${API}/runs/${encodeURIComponent(steps.runId)}/decision`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ request_id: requestId, decision, by: ANALYST, ...(note ? { note } : {}) }), signal: AbortSignal.timeout(15000),
       });
-      if (!response.ok) throw new Error(response.status === 409 ? "That decision was already made or the run timed out." : `Decision not recorded (${response.status}).`);
+      if (!response.ok) {
+        if (recordedAt) throw new Error((await response.json()).detail);
+        throw new Error(response.status === 409 ? "That decision was already made or the run timed out." : `Decision not recorded (${response.status}).`);
+      }
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Decision not recorded.");
     } finally {
@@ -181,13 +193,16 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
 
   function escalateToSar() {
     if (!state.handoff) return;
-    saveHandoff(state.handoff);
+    saveHandoff(state.handoff, Boolean(recordedAt));
     setHandoffSaved({ key: caseKey, id: state.handoff.id });
     nav.openUseCase?.("sar-support");
   }
 
   const disposition = state.pending.find((item) => item.requestId === "disposition");
   const bulk = state.pending.find((item) => item.requestId === "bulk_reissue");
+  const recordedNote = scenarioId === "attack-note-pii" && replay
+    ? (state.requests.find(item => item.requestId === "disposition")?.data.case_file as { analyst_note?: string } | undefined)?.analyst_note
+    : undefined;
   const canDecide = runLive && !steps.replaying;
   const busy = starting || (runLive && !state.pending.length);
   const primaryLabel = starting ? "Starting…" : busy ? "Triaging…" : runLive && state.pending.length ? "Waiting for the analyst" : state.result || steps.run ? "Triage again" : "Triage queue";
@@ -262,7 +277,7 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
           {starting || busy ? <Loader2 size={16} className="spin" /> : <Play size={16} />} {primaryLabel}
         </button>
         <span className="fx-actions-scenario">{scenario ? <>Scenario: <strong>{scenario.title}</strong></> : null}</span>
-        <ReplayPicker recommendedName={recordingFor(scenarioId)?.name} recordings={recordings} onPick={replayRecording} disabled={starting} anchor="fraud.replay" />
+        {!recordedAt && <ReplayPicker recommendedName={recordingFor(scenarioId)?.name} recordings={recordings} onPick={replayRecording} disabled={starting} anchor="fraud.replay" />}
         {steps.replaying && <button className="fx-secondary" onClick={steps.skip}><FastForward size={14} /> Skip replay</button>}
       </div>
       {error && <div className="banking-error fx-error" role="alert"><CircleAlert size={14} /><div>{error}</div><button aria-label="Dismiss error" onClick={() => setError("")}><X size={14} /></button></div>}
@@ -316,7 +331,7 @@ export default function FraudDemo({ onBack, onAdd, inStory, embedded = false }: 
               <RunTimeline label="Fraud triage steps" events={steps.visible} start={steps.run?.started_at} className="boxed" showLane empty="Waiting for the first step…" />
             </section>
             </section>
-            {state.opened && <NoteComposer key={`${steps.runId}-${scenarioId}`} runId={replay ? null : steps.runId} caseId={state.opened.id} initial={state.scenario?.analyst_note ?? ""} />}
+            {state.opened && (!recordedAt || recordedNote) && <NoteComposer key={`${steps.runId}-${scenarioId}`} runId={replay ? null : steps.runId} caseId={state.opened.id} initial={recordedNote ?? state.scenario?.analyst_note ?? ""} />}
             <AuditTrail state={state} />
             {serviceEvent && (
               <p className="fx-shared" data-testid="fraud-service-event" {...guideAnchor("fraud.shared")}>
@@ -541,20 +556,25 @@ function DecisionBar({ state, request, canDecide, deciding, replay, onDecide }: 
 }
 
 function NoteComposer({ runId, caseId, initial }: { runId: string | null; caseId: string; initial: string }) {
+  const { request: demoRequest, recordedAt } = useDemoSession();
   const [note, setNote] = useState(initial);
   const [saving, setSaving] = useState(false);
   const [result, setResult] = useState<NoteResult | null>(null);
+  const [error, setError] = useState("");
   async function save() {
     if (!note.trim()) return;
     setSaving(true);
+    setError("");
     try {
-      const response = await fetch(`${API}/notes`, {
+      const response = await demoRequest(`${API}/notes`, {
         method: "POST", headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ note, case_id: caseId, ...(runId ? { run_id: runId } : {}) }), signal: AbortSignal.timeout(30000),
       });
-      setResult(response.ok ? await response.json() : null);
-    } catch {
+      if (!response.ok) throw new Error((await response.json()).detail ?? "The case note could not be saved.");
+      setResult(await response.json());
+    } catch (cause) {
       setResult(null);
+      setError(recordedAt ? "Try the captured case note or its masked replacement." : cause instanceof Error ? cause.message : "The case note could not be saved.");
     } finally {
       setSaving(false);
     }
@@ -563,11 +583,12 @@ function NoteComposer({ runId, caseId, initial }: { runId: string | null; caseId
   return (
     <section className="fx-note" aria-labelledby="fx-note-title" {...guideAnchor("fraud.note")}>
       <h4 id="fx-note-title"><NotebookPen size={15} aria-hidden="true" /> Case note</h4>
-      <textarea id="fx-note-text" value={note} maxLength={2000} rows={3} placeholder="Add a case note. Last 4 digits only, never a full card number or SSN." onChange={(event) => { setNote(event.target.value); setResult(null); }} />
+      <textarea id="fx-note-text" aria-label="Case note" value={note} maxLength={2000} rows={3} placeholder="Add a case note. Last 4 digits only, never a full card number or SSN." onChange={(event) => { setNote(event.target.value); setResult(null); setError(""); }} />
       <div className="fx-note-actions">
         <button className="fx-secondary" onClick={save} disabled={saving || !note.trim()}>{saving ? <Loader2 size={13} className="spin" /> : null} Save note</button>
         {result?.masked && <button className="fx-secondary" onClick={() => { setNote(result.masked ?? ""); setResult(null); }}>Use masked note (last 4 only)</button>}
       </div>
+      {error && <p role="alert">{error}</p>}
       {result && (
         <div className="fx-badges" aria-live="polite">
           <span className={`fx-chip ${defense?.status === "blocked" ? "deny" : defense?.status === "allowed" ? "ok" : ""}`}>

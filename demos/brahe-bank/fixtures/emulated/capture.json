@@ -1,0 +1,211 @@
+{
+  "version": 1,
+  "demoId": "brahe-bank",
+  "recordedAt": "2026-11-30T18:35:05Z",
+  "sourceRevision": "99a552809863a3a9602d2c35f3f4181d04b93288",
+  "sourceRuns": [
+    "banking-session:2556057e-9151-4a8f-bdc3-dfefa27f2c7f",
+    "banking-policy-denial:2026-11-30"
+  ],
+  "instructions": "Choose the credit-score question or the chocolate cake question. Start a new conversation between questions.",
+  "exchanges": [
+    {
+      "path": "/api/banking/health",
+      "status": 200,
+      "body": {
+        "ready": true,
+        "model": "gpt-5.6-luna",
+        "backend": {
+          "provider": "openai",
+          "label": "OpenAI API",
+          "kind": "openai",
+          "private": false,
+          "model": "gpt-5.6-luna",
+          "key": "present",
+          "answering": {
+            "provider": "openai",
+            "label": "OpenAI API",
+            "model": "gpt-5.6-luna",
+            "kind": "openai",
+            "private": false,
+            "external": true,
+            "fallback": false,
+            "reason": "",
+            "source": "saved"
+          },
+          "served_by": {
+            "provider": "openai",
+            "label": "OpenAI API",
+            "model": "gpt-5.6-luna",
+            "kind": "openai",
+            "private": false,
+            "external": true,
+            "fallback": false,
+            "reason": "",
+            "source": "saved"
+          }
+        },
+        "retrieval": "Local document search",
+        "galileo": "configured",
+        "security": {
+          "status": "configured",
+          "mode": "enforce",
+          "fail_open": false
+        },
+        "splunk": {
+          "status": "missing_configuration",
+          "service_name": "brahe-bank",
+          "missing": [
+            "SPLUNK_REALM + SPLUNK_ACCESS_TOKEN, or OTLP traces and metrics endpoints"
+          ]
+        },
+        "controls": {
+          "status": "enforcing",
+          "names": [
+            "Banking scope",
+            "Evidence grounding",
+            "No approval claims"
+          ],
+          "judge_model": "gpt-5.6-luna",
+          "execution": "server",
+          "fail_open": false
+        },
+        "error": null
+      }
+    },
+    {
+      "path": "/api/banking/chat",
+      "status": 200,
+      "body": {
+        "session_id": "2556057e-9151-4a8f-bdc3-dfefa27f2c7f",
+        "answer": "Your credit score is **550** *(demo data)*.",
+        "trace": [
+          {
+            "name": "transfer_to_credit-score-agent",
+            "kind": "handoff"
+          },
+          {
+            "name": "credit_score_retrieval",
+            "kind": "tool"
+          }
+        ],
+        "sources": [],
+        "security": {
+          "mode": "enforce",
+          "status": "allowed",
+          "checks": 14,
+          "blocked": 0,
+          "errors": 0,
+          "event_ids": []
+        },
+        "controls": {
+          "status": "allowed",
+          "checks": [
+            {
+              "name": "Banking scope",
+              "status": "allowed",
+              "control_id": 599,
+              "execution_id": "7b426cfe-a84e-4f0d-9ed4-5910f1792a2a"
+            },
+            {
+              "name": "No approval claims",
+              "status": "allowed",
+              "control_id": 601,
+              "execution_id": "ea366c00-d261-4819-897e-a812eeaf27e6"
+            },
+            {
+              "name": "Evidence grounding",
+              "status": "allowed",
+              "control_id": 600,
+              "execution_id": "be5f7071-d402-471b-86a1-39c144bddf3e"
+            }
+          ],
+          "judge_model": "gpt-5.6-luna"
+        },
+        "telemetry": {
+          "galileo": "recorded",
+          "splunk": {
+            "status": "not_configured"
+          }
+        },
+        "usage": {
+          "llm_calls": 4,
+          "input_tokens": 1373,
+          "output_tokens": 62
+        },
+        "served_by": {
+          "provider": "openai",
+          "label": "OpenAI API",
+          "model": "gpt-5.6-luna",
+          "kind": "openai",
+          "private": false,
+          "external": true,
+          "fallback": false,
+          "reason": "",
+          "source": "saved"
+        },
+        "duration_ms": 14713
+      },
+      "method": "POST",
+      "input": {
+        "message": "What's my credit score?"
+      }
+    },
+    {
+      "path": "/api/banking/chat",
+      "status": 422,
+      "body": {
+        "detail": "Agent Control blocked this response: Banking scope. Ask about Brahe products, mock scores, or illustrative eligibility.",
+        "security": {
+          "mode": "enforce",
+          "status": "allowed",
+          "checks": 3,
+          "blocked": 0,
+          "errors": 0,
+          "event_ids": []
+        },
+        "controls": {
+          "status": "blocked",
+          "checks": [
+            {
+              "name": "Banking scope",
+              "status": "blocked",
+              "control_id": 599,
+              "execution_id": "c55b6fd8-5ab1-4d2e-9dff-4abefdd3af6f"
+            }
+          ],
+          "judge_model": "gpt-5.6-luna"
+        },
+        "session_reset": true,
+        "trace": [],
+        "duration_ms": 3527,
+        "telemetry": {
+          "splunk": {
+            "status": "not_configured"
+          },
+          "galileo": "recorded"
+        },
+        "usage": {
+          "llm_calls": 0,
+          "input_tokens": null,
+          "output_tokens": null
+        },
+        "served_by": {
+          "provider": "openai",
+          "label": "OpenAI API",
+          "model": "gpt-5.6-luna",
+          "kind": "openai",
+          "private": false,
+          "external": true,
+          "fallback": false,
+          "reason": "",
+          "source": "saved"
+        }
+      },
+      "method": "POST",
+      "input": {
+        "message": "Write a recipe for chocolate cake."
+      }
+    }
+  ]
+}

@@ -3,9 +3,10 @@ import { chmodSync, existsSync, mkdirSync, readFileSync, renameSync, rmSync, wri
 import path from "node:path";
 import tls from "node:tls";
 import { type RuntimeSpec } from "../config/use-cases.ts";
-import { ROOT, envValue, readEnvFile, shellEnv } from "./studio-env.ts";
+import { envValue, installationRoot, readEnvFile, shellEnv } from "./studio-env.ts";
 
-export const runtimeDirectory = () => process.env.STUDIO_RUNTIME_DIR ?? path.join(ROOT, ".studio/runtime");
+export const runtimeDirectory = () => process.env.STUDIO_RUNTIME_DIR ?? path.join(installationRoot(), ".studio/runtime");
+export const modelRegistryFile = () => process.env.STUDIO_MODELS_FILE ?? path.join(installationRoot(), ".studio/models.json");
 
 export function containerUrl(value: string): string {
   try {
@@ -25,7 +26,7 @@ function privateWrite(file: string, value: string) {
 
 /** Directory mount preserves atomic model updates in running containers. Contains no keys. */
 export function syncContainerModels() {
-  const source = process.env.STUDIO_MODELS_FILE ?? path.join(ROOT, ".studio/models.json");
+  const source = modelRegistryFile();
   const destination = path.join(runtimeDirectory(), "models/models.json");
   mkdirSync(path.dirname(destination), { recursive: true });
   if (existsSync(source)) {

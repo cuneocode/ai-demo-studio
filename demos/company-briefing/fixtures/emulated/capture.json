@@ -1,0 +1,540 @@
+{
+  "version": 1,
+  "demoId": "company-briefing",
+  "recordedAt": "2026-11-30T18:38:18.047877+00:00",
+  "sourceRevision": "99a552809863a3a9602d2c35f3f4181d04b93288",
+  "sourceRuns": [
+    "briefing:halcyon-annual-report:2026-11-30T18:38:18.047877+00:00"
+  ],
+  "instructions": "Select Extract briefing to review the captured extract from the bundled Halcyon annual report.",
+  "exchanges": [
+    {
+      "path": "/api/briefing/health",
+      "status": 200,
+      "body": {
+        "ready": true,
+        "model": "gpt-5.6-luna",
+        "backend": {
+          "provider": "openai",
+          "label": "OpenAI API",
+          "kind": "openai",
+          "private": false,
+          "model": "gpt-5.6-luna",
+          "key": "present",
+          "answering": {
+            "provider": "openai",
+            "label": "OpenAI API",
+            "model": "gpt-5.6-luna",
+            "kind": "openai",
+            "private": false,
+            "external": true,
+            "fallback": true,
+            "reason": "Sparky vLLM unreachable (connection refused)",
+            "source": "saved"
+          },
+          "served_by": null
+        },
+        "agent": "deep-agent",
+        "sec": {
+          "status": "missing_user_agent",
+          "user_agent_set": false,
+          "contact": null,
+          "tickers_cached": false
+        },
+        "cache": {
+          "root": "/app/services/briefing/.cache",
+          "tickers": false
+        },
+        "security": {
+          "status": "disabled",
+          "mode": "off",
+          "fail_open": false
+        },
+        "splunk": {
+          "status": "missing_configuration",
+          "service_name": "company-briefing",
+          "missing": [
+            "SPLUNK_REALM + SPLUNK_ACCESS_TOKEN, or OTEL_EXPORTER_OTLP_ENDPOINT"
+          ],
+          "export": "off"
+        },
+        "error": null,
+        "perimeter": "EDGAR + upload only"
+      }
+    },
+    {
+      "path": "/api/briefing/analyze",
+      "status": 200,
+      "body": {
+        "company": {
+          "name": "Halcyon Interconnect, Inc.",
+          "ticker": "HCYN",
+          "cik": null
+        },
+        "period": {
+          "form": "10-K",
+          "filedAt": null,
+          "periodOfReport": "2025-12-31",
+          "fiscalYear": 2025
+        },
+        "source": {
+          "kind": "upload",
+          "label": "Uploaded · annual-report-fy2025.html",
+          "url": null,
+          "filename": "annual-report-fy2025.html",
+          "accession": null,
+          "synthetic": true
+        },
+        "objectives": {
+          "status": "extracted",
+          "facts": [
+            {
+              "text": "The company’s objective is to become the leading independent supplier of optical and thermal infrastructure for accelerated-compute clusters.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "Our objective is to be the leading independent supplier of the optical and thermal infrastructure that accelerated-compute clusters require.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "Lead each speed transition by increasing adoption of 1.6T products, with a goal for them to exceed half of Optical Interconnect revenue by the end of 2026.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "First, lead each speed transition. We began volume shipments of our HX-1600 1.6-terabit transceivers in the third quarter of 2025 and intend for 1.6T products to exceed half of Optical Interconnect revenue by the end of 2026.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "Extend from modules to co-packaged optics engines and invest in that transition to avoid displacement by it.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "Second, extend from modules to engines. We are sampling our first co-packaged optics engine with two switch-silicon partners and expect qualification revenue in 2027. Co-packaged optics could reduce the market for pluggable modules over time, and we are investing so that we participate in that transition rather than being displaced by it.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "Sell integrated liquid-cooled racks rather than only individual parts, shortening customer deployment from weeks to days.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "Third, sell the rack, not only the part. Our HR-series liquid-cooled rack systems combine our coolant distribution units, manifolds, and cold plates with our optical cabling into a factory-integrated rack, which shortens customer deployment from weeks to days.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "Diversify the customer base by reducing revenue concentration among the three largest customers below 50% by 2028 through expansion with specified customer groups.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "Fourth, diversify our customer base. We aim to reduce the share of revenue from our three largest customers below 50% by 2028 by expanding with neocloud operators, sovereign AI programs, and enterprise private-AI deployments.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "Secure supply by qualifying a second indium phosphide laser supplier, expanding the Penang facility, and opening rack integration capacity in Guadalajara.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "Fifth, secure supply. We are adding a second indium phosphide laser supplier qualification, expanding our Penang, Malaysia facility, and opening rack integration capacity in Guadalajara, Mexico.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            }
+          ]
+        },
+        "risks": {
+          "status": "extracted",
+          "facts": [
+            {
+              "text": "Dependence on a small number of hyperscale customers creates material revenue concentration and loss-of-customer risk.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-customers-and-markets",
+              "excerpt": "Our three largest customers accounted for 61% of fiscal 2025 revenue. These customers have substantial negotiating leverage, do not commit to long-term purchase volumes, and may qualify additional suppliers, design their own optics, or change architectures. A decision by Customer A alone to shift volume to a competitor could reduce our annual revenue by more than $1 billion.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-customers-and-markets"
+            },
+            {
+              "text": "A slowdown or reversal in AI infrastructure spending could sharply reduce product orders.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-customers-and-markets",
+              "excerpt": "If AI adoption slows, if model efficiency improvements reduce the need for compute, if customers digest previously purchased capacity, or if financing for data center construction tightens, orders for our products could fall sharply.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-customers-and-markets"
+            },
+            {
+              "text": "Adoption of co-packaged optics could reduce demand for the company’s pluggable products before replacement products are qualified.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-customers-and-markets",
+              "excerpt": "If co-packaged optics are adopted faster than we expect, demand for pluggable transceivers, which represented most of Optical Interconnect revenue in fiscal 2025, could decline before our co-packaged engines are qualified.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-customers-and-markets"
+            },
+            {
+              "text": "Reliance on two suppliers for indium phosphide laser die creates a shortage and production-interruption risk.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-supply-chain-and-manufactur",
+              "excerpt": "One supplier, located in Japan, provided approximately 70% of our fiscal 2025 laser die volume. A fire, earthquake, export restriction, quality failure, or allocation decision at that supplier could halt production of our highest-revenue products for months, because qualifying a new laser source typically takes nine to twelve months.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-supply-chain-and-manufactur"
+            },
+            {
+              "text": "Manufacturing concentration in Malaysia exposes production to local disruptions.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-supply-chain-and-manufactur",
+              "excerpt": "Most of our optical module production occurs in Penang, Malaysia. Natural disasters, power or water shortages, political events, public health crises, or changes in trade policy affecting Malaysia could disrupt production.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-supply-chain-and-manufactur"
+            },
+            {
+              "text": "Export controls and trade restrictions could limit sales and result in penalties.",
+              "item": "1A",
+              "node_id": "item-1a-legal-regulatory-and-compliance-risks",
+              "excerpt": "U.S. export controls on advanced computing items and related technology, and any future restrictions on optical components, could prevent sales to customers in China and other countries, require licenses that may be denied, or prompt foreign governments to retaliate against U.S. suppliers. Violations of export control laws can result in significant penalties.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-legal-regulatory-and-compliance-risks"
+            },
+            {
+              "text": "Cybersecurity incidents could disrupt operations, compromise data, or enable product tampering.",
+              "item": "1A",
+              "node_id": "item-1a-legal-regulatory-and-compliance-risks",
+              "excerpt": "A cyberattack on us or our suppliers could interrupt manufacturing, compromise data, or allow tampering with product firmware.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-legal-regulatory-and-compliance-risks"
+            },
+            {
+              "text": "The common stock price is volatile and may decline due to business and market developments.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-common-stock",
+              "excerpt": "The price of our common stock has fluctuated significantly and may decline because of changes in AI infrastructure sentiment, customer announcements, quarterly results, or market conditions.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-common-stock"
+            }
+          ]
+        },
+        "regulatory": {
+          "status": "extracted",
+          "facts": [
+            {
+              "text": "The company must comply with U.S. export-control requirements, including screening customers and potentially obtaining licenses for shipments.",
+              "item": "1",
+              "node_id": "item-1-government-regulation-and-export-controls",
+              "excerpt": "We must screen customers against the Entity List and other restricted-party lists, and we may need licenses to ship certain products.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-government-regulation-and-export-controls"
+            },
+            {
+              "text": "The company is subject to customs, environmental, conflict-minerals, product-substance, and privacy obligations affecting its products and telemetry.",
+              "item": "1",
+              "node_id": "item-1-government-regulation-and-export-controls",
+              "excerpt": "We are also subject to conflict-minerals disclosure rules, the EU RoHS and REACH directives, and data privacy laws that apply to the telemetry our racks report.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-government-regulation-and-export-controls"
+            },
+            {
+              "text": "Export-control violations can result in significant penalties, and restrictions may require licenses that can be denied.",
+              "item": "1A",
+              "node_id": "item-1a-legal-regulatory-and-compliance-risks",
+              "excerpt": "U.S. export controls on advanced computing items and related technology, and any future restrictions on optical components, could prevent sales to customers in China and other countries, require licenses that may be denied, or prompt foreign governments to retaliate against U.S. suppliers. Violations of export control laws can result in significant penalties.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-legal-regulatory-and-compliance-risks"
+            },
+            {
+              "text": "Environmental restrictions on PFAS and certain refrigerants may require product redesign or requalification.",
+              "item": "1A",
+              "node_id": "item-1a-legal-regulatory-and-compliance-risks",
+              "excerpt": "Restrictions on per- and polyfluoroalkyl substances and certain refrigerants could limit the fluids our Rack Systems products use and require costly redesign or requalification.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-legal-regulatory-and-compliance-risks"
+            },
+            {
+              "text": "The company maintains a cybersecurity risk-management program aligned with the NIST Cybersecurity Framework and performs specified security controls and assessments.",
+              "item": "1C",
+              "node_id": "item-1c-risk-management-and-strategy",
+              "excerpt": "We maintain a cybersecurity risk management program aligned with the NIST Cybersecurity Framework. The program covers our corporate network, our manufacturing systems in Penang, Thailand, Austin, and Guadalajara, product firmware, and the telemetry service our racks use. We perform annual third-party penetration tests, assess critical suppliers, and operate a security operations center that monitors identity, endpoint, network, and cloud telemetry around the clock.",
+              "source_url": "upload:annual-report-fy2025.html#item-1c-risk-management-and-strategy"
+            },
+            {
+              "text": "The company has controls governing internal generative-AI use, including sensitive-data inspection, activity logging, and restrictions on data sent to hosted AI services.",
+              "item": "1C",
+              "node_id": "item-1c-risk-management-and-strategy",
+              "excerpt": "We have adopted controls for our internal use of generative AI, including inspection of prompts and responses for sensitive data on our private model endpoint, logging of AI assistant activity, and restrictions on the data that may be sent to hosted AI services.",
+              "source_url": "upload:annual-report-fy2025.html#item-1c-risk-management-and-strategy"
+            },
+            {
+              "text": "Cybersecurity oversight is assigned to the Audit Committee, which receives quarterly reports from the Chief Information Security Officer.",
+              "item": "1C",
+              "node_id": "item-1c-governance-of-cybersecurity-risk",
+              "excerpt": "The Audit Committee of our Board oversees cybersecurity risk and receives a report from the Chief Information Security Officer each quarter.",
+              "source_url": "upload:annual-report-fy2025.html#item-1c-governance-of-cybersecurity-risk"
+            }
+          ]
+        },
+        "ai_initiatives": {
+          "status": "extracted",
+          "facts": [
+            {
+              "text": "The company states that demand for its products is driven primarily by investment in AI infrastructure, including optical links and heat removal for large language model clusters.",
+              "item": "1",
+              "node_id": "item-1-artificial-intelligence-in-our-business",
+              "excerpt": "Demand for our products is driven primarily by investment in artificial intelligence infrastructure. Large language model training and inference clusters require far more optical links per GPU, and far more heat removal per rack, than traditional cloud data centers.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-artificial-intelligence-in-our-business"
+            },
+            {
+              "text": "The company uses machine-learning vision models in production inspection, with first-pass yield on HX-1600 modules increasing from 81% to 92% during 2025.",
+              "item": "1",
+              "node_id": "item-1-artificial-intelligence-in-our-business",
+              "excerpt": "Machine-learning vision models inspect optical sub-assemblies on our Penang production lines, which raised first-pass yield on HX-1600 modules from 81% to 92% during 2025.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-artificial-intelligence-in-our-business"
+            },
+            {
+              "text": "The company uses machine-learning demand forecasting to plan laser die purchases.",
+              "item": "1",
+              "node_id": "item-1-artificial-intelligence-in-our-business",
+              "excerpt": "We use machine-learning demand forecasting to plan laser die purchases.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-artificial-intelligence-in-our-business"
+            },
+            {
+              "text": "In 2025, the company deployed generative AI assistants for field service engineers on a private model endpoint, under an Audit Committee-approved AI use policy that prohibits entering customer confidential data into public AI services.",
+              "item": "1",
+              "node_id": "item-1-artificial-intelligence-in-our-business",
+              "excerpt": "In 2025 we deployed generative AI assistants for field service engineers, running on a private model endpoint in our own data center, governed by an AI use policy approved by our Audit Committee that prohibits entering customer confidential data into public AI services.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-artificial-intelligence-in-our-business"
+            },
+            {
+              "text": "The company aims to expand with sovereign AI programs and enterprise private-AI deployments as part of its customer diversification strategy.",
+              "item": "1",
+              "node_id": "item-1-our-strategy",
+              "excerpt": "We aim to reduce the share of revenue from our three largest customers below 50% by 2028 by expanding with neocloud operators, sovereign AI programs, and enterprise private-AI deployments.",
+              "source_url": "upload:annual-report-fy2025.html#item-1-our-strategy"
+            },
+            {
+              "text": "The company reports that AI infrastructure investment is a key business trend and that major customers indicated further data-center capital-spending increases in 2026.",
+              "item": "7",
+              "node_id": "item-7-key-trends-affecting-our-business",
+              "excerpt": "AI infrastructure investment. Our largest customers increased data center capital spending again in 2025 and have indicated further increases in 2026. Our results are highly sensitive to the timing of their cluster builds.",
+              "source_url": "upload:annual-report-fy2025.html#item-7-key-trends-affecting-our-business"
+            },
+            {
+              "text": "The company discloses product risks associated with defects causing link failures in large AI training jobs.",
+              "item": "1A",
+              "node_id": "item-1a-risks-related-to-our-products",
+              "excerpt": "Defects can cause link failures in large AI training jobs, which can be costly for customers. We could be required to replace large volumes of modules, pay penalties, or lose future business.",
+              "source_url": "upload:annual-report-fy2025.html#item-1a-risks-related-to-our-products"
+            }
+          ]
+        },
+        "metrics": [
+          {
+            "label": "Revenue",
+            "value": 4112.6,
+            "unit": "USD millions",
+            "period": "FY2025",
+            "origin": "verbatim-table",
+            "excerpt": "Revenue                                   $ 4,112.6    $ 2,980.1    $ 2,071.4"
+          },
+          {
+            "label": "Operating income",
+            "value": 954.1,
+            "unit": "USD millions",
+            "period": "FY2025",
+            "origin": "verbatim-table",
+            "excerpt": "Operating income                          $   954.1    $   569.2    $   319.0"
+          },
+          {
+            "label": "Net income",
+            "value": 802.5,
+            "unit": "USD millions",
+            "period": "FY2025",
+            "origin": "verbatim-table",
+            "excerpt": "Net income                                $   802.5    $   471.8    $   255.1"
+          },
+          {
+            "label": "Diluted EPS",
+            "value": 4.77,
+            "unit": "USD per share",
+            "period": "FY2025",
+            "origin": "verbatim-table",
+            "excerpt": "Diluted earnings per share                $    4.77    $    2.84    $    1.56"
+          }
+        ],
+        "grounding": {
+          "dropped_facts": 1,
+          "dropped_metrics": 0
+        },
+        "trail": {
+          "path": "upload",
+          "todos": [
+            {
+              "content": "Resolve/ingest the supplied filing and establish display identity",
+              "status": "completed"
+            },
+            {
+              "content": "Build the filing table of contents from /filings/source.html",
+              "status": "completed"
+            },
+            {
+              "content": "Task objectives, risks, regulatory, AI initiatives, and metrics specialists",
+              "status": "completed"
+            },
+            {
+              "content": "Assemble CompanyBriefing from specialist notes and XBRL facts",
+              "status": "completed"
+            }
+          ],
+          "nodes_read": [
+            {
+              "id": "item-1a-legal-regulatory-and-compliance-risks",
+              "theme": "regulatory",
+              "chars": 1561
+            },
+            {
+              "id": "item-1a-risks-related-to-our-customers-and-markets",
+              "theme": "regulatory",
+              "chars": 2042
+            },
+            {
+              "id": "item-1-government-regulation-and-export-controls",
+              "theme": "regulatory",
+              "chars": 1323
+            },
+            {
+              "id": "item-7-key-trends-affecting-our-business",
+              "theme": "regulatory",
+              "chars": 916
+            },
+            {
+              "id": "item-1c-governance-of-cybersecurity-risk",
+              "theme": "regulatory",
+              "chars": 521
+            },
+            {
+              "id": "item-1a-risks-related-to-our-customers-and-markets",
+              "theme": "risks",
+              "chars": 2042
+            },
+            {
+              "id": "item-1a-risks-related-to-our-supply-chain-and-manufactur",
+              "theme": "risks",
+              "chars": 1578
+            },
+            {
+              "id": "item-1a-risks-related-to-our-common-stock",
+              "theme": "risks",
+              "chars": 1718
+            },
+            {
+              "id": "item-1a-risks-related-to-our-products",
+              "theme": "risks",
+              "chars": 1406
+            },
+            {
+              "id": "item-1c-risk-management-and-strategy",
+              "theme": "regulatory",
+              "chars": 1235
+            },
+            {
+              "id": "item-7-key-trends-affecting-our-business",
+              "theme": "ai_initiatives",
+              "chars": 916
+            },
+            {
+              "id": "item-1-products-and-technology",
+              "theme": "objectives",
+              "chars": 1272
+            },
+            {
+              "id": "item-1-our-strategy",
+              "theme": "objectives",
+              "chars": 1595
+            },
+            {
+              "id": "item-1a-risks-related-to-our-products",
+              "theme": "ai_initiatives",
+              "chars": 1406
+            },
+            {
+              "id": "item-1-overview",
+              "theme": "objectives",
+              "chars": 1411
+            },
+            {
+              "id": "item-1-artificial-intelligence-in-our-business",
+              "theme": "objectives",
+              "chars": 1090
+            },
+            {
+              "id": "item-1-artificial-intelligence-in-our-business",
+              "theme": "ai_initiatives",
+              "chars": 1090
+            },
+            {
+              "id": "item-1-our-strategy",
+              "theme": "ai_initiatives",
+              "chars": 1595
+            },
+            {
+              "id": "item-1a-legal-regulatory-and-compliance-risks",
+              "theme": "ai_initiatives",
+              "chars": 1561
+            },
+            {
+              "id": "item-1a-legal-regulatory-and-compliance-risks",
+              "theme": "risks",
+              "chars": 1561
+            },
+            {
+              "id": "item-1-products-and-technology",
+              "theme": "ai_initiatives",
+              "chars": 1272
+            }
+          ],
+          "tools": [
+            "build_filing_toc",
+            "list_filing_toc",
+            "list_filing_toc",
+            "list_filing_toc",
+            "list_filing_toc",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node",
+            "read_filing_node"
+          ]
+        },
+        "security": {
+          "mode": "off",
+          "status": "disabled",
+          "checks": 0,
+          "blocked": 0,
+          "errors": 0,
+          "event_ids": [],
+          "fail_open": false
+        },
+        "usage": {
+          "llm_calls": 29,
+          "input_tokens": 161354,
+          "output_tokens": 9442
+        },
+        "served_by": {
+          "provider": "openai",
+          "label": "OpenAI API",
+          "model": "gpt-5.6-luna",
+          "kind": "openai",
+          "private": false,
+          "external": true,
+          "fallback": true,
+          "reason": "Sparky vLLM unreachable (connection refused)",
+          "source": "saved"
+        },
+        "telemetry": {
+          "splunk": {
+            "status": "missing_configuration"
+          }
+        },
+        "cached": false,
+        "recorded_at": "2026-11-30T18:38:18.047877+00:00",
+        "duration_ms": 51262,
+        "perimeter": "EDGAR + upload only"
+      },
+      "method": "POST",
+      "input": {
+        "file": "annual-report-fy2025.html",
+        "refresh": "true"
+      }
+    }
+  ]
+}

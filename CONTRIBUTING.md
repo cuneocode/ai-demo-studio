@@ -81,6 +81,13 @@ and current checkout failures.
 
 ## Adding or changing a demo
 
+Ship Emulated with every new demo. Put reviewed fixtures in
+`demos/<demo-id>/fixtures/emulated/` and keep the adapter with the workspace.
+Capture selected Live runs in Studio using the demo's synthetic inputs. Replay
+the built-in scenarios, security checks, and supported decisions through the
+same controls. Verify them in Studio preview with live demo services
+unavailable. The library’s **Guided** action opens Emulated.
+
 Read the [AI Demo Studio source map](docs/AI_DEMO_STUDIO.md). Choose the owning
 industry app and stable demo/runtime IDs. `demos/<demo-id>/` owns UI, workspace
 copy, narrative, presenter notes, tours, and dedicated backend/deployment files.

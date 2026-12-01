@@ -4,6 +4,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useStudioNav } from "../studio-nav";
 import { appStorageKey, readStored, writeStored, removeStored } from "../studio/storage.ts";
 import { replayDelay, type RunEvent, type RunInfo, type RunPage } from "./events";
+import { useDemoSession } from "./EmulatedSession";
 
 export type RunMode = "live" | "replay" | "recorded";
 
@@ -30,7 +31,8 @@ export function useRun<R extends RunInfo = RunInfo, E extends RunEvent = RunEven
   demoId, pageUrl, interval = 1000, pace = "recorded", onSettled, lostContact = "Lost contact with the service.",
 }: UseRunOptions) {
   const { appId, preview } = useStudioNav();
-  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", "run-reference", demoId) : null;
+  const { request, captureKey } = useDemoSession();
+  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", captureKey ? `emulated-run-reference:${captureKey}` : "run-reference", demoId) : null;
   const [restored, setRestored] = useState(false);
   const [runId, setRunId] = useState<string | null>(null);
   const [mode, setMode] = useState<RunMode>("live");
@@ -50,7 +52,7 @@ export function useRun<R extends RunInfo = RunInfo, E extends RunEvent = RunEven
     let timer: ReturnType<typeof setTimeout>;
     const poll = async () => {
       try {
-        const response = await fetch(urlRef.current(runId, total), { signal: AbortSignal.timeout(10000) });
+        const response = await request(urlRef.current(runId, total), { signal: AbortSignal.timeout(10000) });
         // Attach mode: the POST may not have opened the run yet.
         if (response.status === 404 && total === 0 && misses < 10) { misses += 1; if (live) timer = setTimeout(poll, 300); return; }
         if (!response.ok) throw new Error(String(response.status));
@@ -74,7 +76,7 @@ export function useRun<R extends RunInfo = RunInfo, E extends RunEvent = RunEven
     };
     poll();
     return () => { live = false; clearTimeout(timer); };
-  }, [runId, polling, follow, interval, lostContact]);
+  }, [runId, polling, follow, interval, lostContact, request]);
 
   useEffect(() => {
     if (shown === null || shown >= events.length) return;
@@ -97,12 +99,12 @@ export function useRun<R extends RunInfo = RunInfo, E extends RunEvent = RunEven
   }, [sessionKey]);
 
   useEffect(() => {
-    if (!sessionKey || preview) return;
+    if (!sessionKey || (preview && !captureKey)) return;
     const id = readStored(sessionStorage, sessionKey);
     if (!id || !/^[A-Za-z0-9][A-Za-z0-9._:-]{0,160}$/.test(id)) return;
     const frame = requestAnimationFrame(() => { setRestored(true); open(id); });
     return () => cancelAnimationFrame(frame);
-  }, [sessionKey, preview, open]);
+  }, [sessionKey, preview, captureKey, open]);
 
   /** Poll a live run again (e.g. after a decision appended events), keeping what is on screen. */
   const resume = useCallback((id: string) => {

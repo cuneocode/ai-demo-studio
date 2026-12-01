@@ -65,10 +65,10 @@ for (const app of apps.filter(app => !app.catalog.length)) {
     await expect(page.getByRole('heading', { name: 'Recent interbank investigations' })).toHaveCount(0);
     await page.locator('.side-nav').getByRole('button', { name: 'Studio settings', exact: true }).click();
     await expect(page.getByRole('heading', { name: `${app.name} settings` })).toBeVisible();
-    await expect(page.getByText('This app has no executable demos yet.')).toBeVisible();
-    await expect(page.getByRole('table', { name: 'Use case overrides' }).getByRole('row')).toHaveCount(1);
-    await expect(page.getByRole('button', { name: 'Apply to running stacks' })).toBeDisabled();
-    await expect(page.getByRole('link', { name: 'platform settings', exact: true })).toHaveAttribute('href', '/settings');
+    await expect(page.getByText('This library has no live services.')).toBeVisible();
+    await expect(page.getByRole('button', { name: 'Model routing' })).toHaveCount(0);
+    await expect(page.getByRole('button', { name: /^Apply .* change/ })).toHaveCount(0);
+    await expect(page.getByRole('link', { name: 'Manage shared keys and endpoints' })).toHaveAttribute('href', '/settings#st-models');
     expect(mutations).toEqual([]);
     expect(errors).toEqual([]);
   });

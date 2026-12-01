@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { ArrowLeft, Download, Maximize2, Minimize2, Minus, Plus } from "lucide-react";
 import { guideAnchor } from "../../guide/anchors.ts";
 import { useTheme } from "../../theme.ts";
@@ -78,13 +78,12 @@ export default function DrawioExplorer({ catalog, pages, asset, title }: { catal
     setLayers(state => enabled ? state.filter(item => item !== layer) : [...state, layer]);
   }
 
-  useEffect(() => { renderCanvas(); }, [renderCanvas]);
   useEffect(() => {
     const resize = () => { if (frameRef.current?.offsetWidth && frameRef.current?.offsetHeight) post({ type: "fit" }); };
     window.addEventListener("resize", resize);
     return () => window.removeEventListener("resize", resize);
   }, [post]);
-  useEffect(() => {
+  useLayoutEffect(() => {
     const receive = (event: MessageEvent) => {
       if (event.source !== frameRef.current?.contentWindow || event.origin !== window.location.origin || event.data?.channel !== channel) return;
       const data = event.data;
@@ -99,9 +98,19 @@ export default function DrawioExplorer({ catalog, pages, asset, title }: { catal
     return () => window.removeEventListener("message", receive);
   }, [renderCanvas, configKey, select, inspect, back]);
   useEffect(() => {
-    const timer = window.setTimeout(() => { if (readyConfig !== configKey) setError(true); }, 12000);
-    return () => window.clearTimeout(timer);
-  }, [configKey, readyConfig, retry]);
+    if (error || readyConfig === configKey) return;
+    // The iframe can miss messages during navigation. The viewer deduplicates renders by configKey.
+    renderCanvas();
+    const retryTimer = window.setInterval(renderCanvas, 250);
+    const deadline = window.setTimeout(() => {
+      window.clearInterval(retryTimer);
+      setError(true);
+    }, 12000);
+    return () => {
+      window.clearInterval(retryTimer);
+      window.clearTimeout(deadline);
+    };
+  }, [configKey, error, readyConfig, renderCanvas, retry]);
   useEffect(() => {
     if (!fullScreen) return;
     const original = document.body.style.overflow;

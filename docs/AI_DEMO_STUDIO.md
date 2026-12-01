@@ -2,6 +2,11 @@
 
 ## Application model
 
+Emulated scenarios are owned by their demo package under
+`demos/<demo-id>/fixtures/emulated/`. Executable demos replay selected Live
+captures through the existing workspace. The catalog and playback layer are
+shared. See the [authoring guide](ADDING_USE_CASES.md#emulated-workflow).
+
 See [validation results](AI_DEMO_STUDIO_QA.md) for browser coverage, observed live
 execution, image builds, and planner integration validation.
 

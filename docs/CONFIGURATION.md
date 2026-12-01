@@ -17,7 +17,7 @@ setup. Each engineer configures their own accounts and endpoints.
 The host settings layer reads root `.env` first and falls back to shell values.
 The operator creates private, scoped environment files under `.studio/runtime/`.
 Compose loads these at container creation. Save credential changes, then choose
-**Apply to running stacks** or Restart the selected stack. Model-route updates are
+**Apply connection changes** under Demo services. Model-route updates are
 mirrored into a dedicated read-only directory and reloaded on the next request.
 Host-loopback integration URLs are translated to `host.docker.internal`.
 
@@ -131,7 +131,7 @@ npm run interbank:controls
 
 Run only the commands for the demos you plan to present. The scripts bind policies
 to the configured stream and refuse to overwrite differing definitions. Use
-**Apply to running stacks** after registration. Interbank Start prepares local
+**Apply connection changes** when Demo services shows pending credential changes. Interbank Start prepares local
 configuration and PKI; hosted control registration remains a separate action.
 
 ## Check readiness and delivery

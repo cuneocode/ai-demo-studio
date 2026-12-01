@@ -2,9 +2,28 @@
 import { chmodSync, existsSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 import { fileURLToPath } from "node:url";
+import { SETTING_FIELDS } from "../app/studio-settings.ts";
 
 export const ROOT = fileURLToPath(new URL("../", import.meta.url));
-export const envFile = () => process.env.STUDIO_ENV_FILE ?? path.join(ROOT, ".env");
+
+function primaryCheckout(root: string): string {
+  try {
+    const gitLink = /^gitdir: (.+)$/m.exec(readFileSync(path.join(root, ".git"), "utf8"));
+    if (!gitLink) return root;
+    const worktreeGit = path.resolve(root, gitLink[1].trim());
+    const commonGit = path.resolve(worktreeGit, readFileSync(path.join(worktreeGit, "commondir"), "utf8").trim());
+    return path.basename(commonGit) === ".git" ? path.dirname(commonGit) + path.sep : root;
+  } catch { return root; }
+}
+
+const primaryRoot = primaryCheckout(ROOT);
+/** Linked checkouts share the primary checkout's local installation. */
+export function installationRoot(root = ROOT): string {
+  const override = process.env.STUDIO_INSTALLATION_ROOT;
+  return override ? path.resolve(root, override) + path.sep : root === ROOT ? primaryRoot : primaryCheckout(root);
+}
+
+export const envFile = () => process.env.STUDIO_ENV_FILE ?? path.join(installationRoot(), ".env");
 
 const LINE = /^\s*(?:export\s+)?([A-Za-z_][A-Za-z0-9_]*)\s*=\s*(.*)$/;
 const HEADER = "# Added by Studio settings";
@@ -27,21 +46,22 @@ export function readEnvFile(): Map<string, string> {
 }
 
 /**
- * The environment the studio started with, without values copied in from .env
- * (Vite loads it into process.env and never unloads keys removed later).
+ * Snapshot the launch environment before the Vite plugin loads its dotenv files.
  */
 export function shellEnv(): NodeJS.ProcessEnv {
   const store = globalThis as typeof globalThis & { __studioShellEnv?: NodeJS.ProcessEnv };
-  if (!store.__studioShellEnv) {
-    const file = readEnvFile();
-    store.__studioShellEnv = Object.fromEntries(Object.entries(process.env).filter(([name, value]) => file.get(name) !== value)) as NodeJS.ProcessEnv;
-  }
-  return store.__studioShellEnv;
+  return store.__studioShellEnv ??= { ...process.env };
 }
 
-/** The file wins; anything else comes from the shell the studio started in. */
+/** An empty credential placeholder can use a key inherited at launch. */
+export function envEntry(name: string, file = readEnvFile(), environment = shellEnv()) {
+  const local = file.get(name);
+  if (local !== undefined && (!SETTING_FIELDS[name]?.secret || local.trim())) return { value: local, source: "file" } as const;
+  return { value: environment[name] ?? "", source: "environment" } as const;
+}
+
 export function envValue(name: string): string {
-  return readEnvFile().get(name) ?? shellEnv()[name] ?? "";
+  return envEntry(name).value;
 }
 
 const format = (value: string) => (/^[A-Za-z0-9_./:@+=,-]*$/.test(value) ? value : `"${value}"`);

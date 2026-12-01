@@ -1,6 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { mkdirSync, mkdtempSync, readFileSync, existsSync, rmSync, writeFileSync } from 'node:fs';
+import { spawnSync } from 'node:child_process';
 import path from 'node:path';
 import { tmpdir } from 'node:os';
 import http from 'node:http';
@@ -11,6 +12,7 @@ import { MODEL_USE_CASES, validateRegistry } from '../app/studio-models.ts';
 import { parseStudioRoute, studioPath } from '../app/studio/route.ts';
 import { appStorageKey, readStored, writeStored, removeStored } from '../app/studio/storage.ts';
 import { installationNamespace } from '../scripts/studio-installation.ts';
+import { ROOT, installationRoot } from '../scripts/studio-env.ts';
 import { resolveScope, requestScope, scopedRuntimeIds } from '../scripts/studio-scope.ts';
 import { registryRevision, mergeModelUpdate } from '../scripts/studio-models-api.ts';
 import { selectRuntimes } from '../scripts/studio-selection.ts';
@@ -140,6 +142,44 @@ test('installation adoption preserves the original Docker namespace across check
     assert.equal(installationNamespace('/moved/checkout', file), adopted);
     writeFileSync(file, '{"version":1,"namespace":"invalid;command"}');
     assert.throws(() => installationNamespace('/moved/checkout', file), /Invalid/);
+  } finally { rmSync(directory, { recursive: true, force: true }); }
+});
+
+test('linked worktrees use the primary installation with an explicit isolation override', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'studio-linked-'));
+  const previous = process.env.STUDIO_INSTALLATION_ROOT;
+  try {
+    delete process.env.STUDIO_INSTALLATION_ROOT;
+    const primary = path.join(directory, 'studio');
+    const checkout = path.join(directory, 'linked');
+    const metadata = path.join(primary, '.git', 'worktrees', 'linked');
+    mkdirSync(metadata, { recursive: true });
+    mkdirSync(checkout);
+    writeFileSync(path.join(checkout, '.git'), `gitdir: ${metadata}\n`);
+    writeFileSync(path.join(metadata, 'commondir'), '../..\n');
+    assert.equal(installationRoot(checkout), primary + path.sep);
+    assert.equal(installationRoot(primary), primary);
+    process.env.STUDIO_INSTALLATION_ROOT = '.';
+    assert.equal(installationRoot(checkout), checkout + path.sep);
+  } finally {
+    if (previous === undefined) delete process.env.STUDIO_INSTALLATION_ROOT; else process.env.STUDIO_INSTALLATION_ROOT = previous;
+    rmSync(directory, { recursive: true, force: true });
+  }
+});
+
+test('settings detect existing file and inherited keys without returning their values', () => {
+  const directory = mkdtempSync(path.join(tmpdir(), 'studio-credentials-'));
+  try {
+    const file = path.join(directory, '.env');
+    writeFileSync(file, 'OPENAI_API_KEY=studio-test-file-secret\nGALILEO_API_KEY=\n');
+    const result = spawnSync(process.execPath, ['--input-type=module', '-e', `
+      import { settingsSnapshot } from './scripts/studio-settings-api.ts';
+      const { OPENAI_API_KEY, GALILEO_API_KEY } = settingsSnapshot().settings;
+      console.log(JSON.stringify({ OPENAI_API_KEY, GALILEO_API_KEY }));
+    `], { cwd: ROOT, env: { STUDIO_ENV_FILE: file, STUDIO_INSTALLATION_ROOT: directory,
+      OPENAI_API_KEY: 'studio-test-overridden-secret', GALILEO_API_KEY: 'studio-test-inherited-secret' }, encoding: 'utf8' });
+    assert.equal(result.status, 0, result.stderr);
+    assert.deepEqual(JSON.parse(result.stdout), { OPENAI_API_KEY: { set: true, source: 'file' }, GALILEO_API_KEY: { set: true, source: 'environment' } });
   } finally { rmSync(directory, { recursive: true, force: true }); }
 });
 

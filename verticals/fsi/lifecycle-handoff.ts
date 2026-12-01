@@ -1,6 +1,6 @@
 "use client";
 
-import { readStored, writeStored, storageKey } from "../../app/studio/storage.ts";
+import { appStorageKey, readStored, writeStored, storageKey } from "../../app/studio/storage.ts";
 
 import { useMemo, useSyncExternalStore } from "react";
 
@@ -49,6 +49,7 @@ type HandoffOf<K extends HandoffKind> = Extract<LifecycleHandoff, { kind: K }>;
 
 export const HANDOFF_STORAGE_KEY = "fsi-studio.handoffs";
 export const HANDOFF_EVENT = "fsi-studio:handoffs";
+const EMULATED_HANDOFF_KEY = appStorageKey("fsi", "emulated-handoffs");
 
 function storage(): Storage | null {
   try {
@@ -76,21 +77,21 @@ function parse(raw: string | null): LifecycleHandoff[] {
   }
 }
 
-function readAll(): LifecycleHandoff[] {
-  return parse(readStored(storage(), HANDOFF_STORAGE_KEY));
+function readAll(emulated = false): LifecycleHandoff[] {
+  return parse(readStored(storage(), emulated ? EMULATED_HANDOFF_KEY : HANDOFF_STORAGE_KEY));
 }
 
-function writeAll(items: LifecycleHandoff[]) {
+function writeAll(items: LifecycleHandoff[], emulated = false) {
   const store = storage();
   if (!store) return;
-  writeStored(store, HANDOFF_STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
+  writeStored(store, emulated ? EMULATED_HANDOFF_KEY : HANDOFF_STORAGE_KEY, JSON.stringify(items.slice(0, 50)));
   window.dispatchEvent(new CustomEvent(HANDOFF_EVENT));
 }
 
 /** Saves (or replaces by id) a handoff; newest first. */
-export function saveHandoff<T extends LifecycleHandoff>(handoff: T): T {
-  const items = readAll().filter((item) => item.id !== handoff.id);
-  writeAll([handoff, ...items]);
+export function saveHandoff<T extends LifecycleHandoff>(handoff: T, emulated = false): T {
+  const items = readAll(emulated).filter((item) => item.id !== handoff.id);
+  writeAll([handoff, ...items], emulated);
   return handoff;
 }
 
@@ -105,7 +106,7 @@ export function clearHandoff(id: string) {
 
 function subscribe(onChange: () => void) {
   const onStorage = (event: StorageEvent) => {
-    if (event.key === null || (event.key === HANDOFF_STORAGE_KEY || event.key === storageKey(HANDOFF_STORAGE_KEY))) onChange();
+    if (event.key === null || event.key === EMULATED_HANDOFF_KEY || event.key === HANDOFF_STORAGE_KEY || event.key === storageKey(HANDOFF_STORAGE_KEY)) onChange();
   };
   window.addEventListener("storage", onStorage);
   window.addEventListener(HANDOFF_EVENT, onChange);
@@ -116,10 +117,11 @@ function subscribe(onChange: () => void) {
 }
 
 const rawSnapshot = () => storage()?.getItem(HANDOFF_STORAGE_KEY) ?? "";
+const emulatedSnapshot = () => readStored(storage(), EMULATED_HANDOFF_KEY) ?? "";
 const serverSnapshot = () => "";
 
-export function useHandoffs<K extends HandoffKind>(kind?: K): HandoffOf<K>[] {
-  const raw = useSyncExternalStore(subscribe, rawSnapshot, serverSnapshot);
+export function useHandoffs<K extends HandoffKind>(kind?: K, emulated = false): HandoffOf<K>[] {
+  const raw = useSyncExternalStore(subscribe, emulated ? emulatedSnapshot : rawSnapshot, serverSnapshot);
   return useMemo(() => {
     const items = parse(raw);
     return (kind ? items.filter((item) => item.kind === kind) : items) as HandoffOf<K>[];

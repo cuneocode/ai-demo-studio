@@ -9,6 +9,7 @@ import { kycTour } from "../../../demos/kyc-processing/tours.ts";
 import { LIFECYCLE_TOUR_ID, lifecycleTour } from "../../../verticals/fsi/tours.ts";
 import { researchTour } from "../../../demos/market-research/tours.ts";
 import { sarInjectionTour, sarTour } from "../../../demos/sar-support/tours.ts";
+import { transactionTour } from "../../../demos/transaction-llm/tours.ts";
 
 export { LIFECYCLE_TOUR_ID };
 
@@ -52,6 +53,7 @@ const ALL: Tour[] = [
   finish(bankingScopeTour),
   finish(briefingTour),
   finish(kycTour),
+  finish(transactionTour),
   finish(lifecycleTour),
 ];
 

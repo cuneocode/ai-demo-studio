@@ -1,5 +1,6 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
 import { useEffect, useState } from "react";
 import { Activity, Gauge, Search, Server, ShieldCheck } from "lucide-react";
 
@@ -18,18 +19,19 @@ const readable = (value?: string) => value ? value.replaceAll("_", " ") : "Not v
 const controlStatus = (value?: string) => value === "enforcing" ? "Enforcing" : value === "unavailable" ? "Unavailable" : value === "not_configured" ? "Not configured" : "Not reported";
 
 export default function BankingRuntimeDetails({ health }: { health: BankingHealth | null }) {
+  const { request: demoRequest } = useDemoSession();
   const [stream, setStream] = useState<Observability | null>(null);
   const [checking, setChecking] = useState(true);
   useEffect(() => {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), 9000);
-    fetch("/api/banking/observability", { signal: controller.signal })
+    demoRequest("/api/banking/observability", { signal: controller.signal })
       .then((response) => response.ok ? response.json() : Promise.reject())
       .then(setStream)
       .catch(() => { /* Read failure means unknown, never no evaluators. */ })
       .finally(() => { clearTimeout(timeout); setChecking(false); });
     return () => { clearTimeout(timeout); controller.abort(); };
-  }, []);
+  }, [demoRequest]);
   const tracing = stream?.tracing.status;
   const evaluation = stream?.evaluators;
   const security = health?.security;

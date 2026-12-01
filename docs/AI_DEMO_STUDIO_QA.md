@@ -260,3 +260,52 @@ A standalone import of the patched `@vercel/og` Node entry exposed an upstream
 HarfBuzz WASM packaging failure. Studio uses its static share image, and no
 application code imports `next/og`; dynamic Open Graph generation remains
 blocked in standalone Node use of that wrapper.
+
+## FSI Emulated workflows, November 30, 2026
+
+Selected cases were run in normal Studio through the existing FSI services.
+The package captures contain the responses and events from those runs, with
+source provenance and links to the inputs used by each workflow.
+
+| Demo | Selected source and outcomes |
+| --- | --- |
+| Brahe Bank assistant | Synthetic credit score 550, the original AI Defense block before Agent Controls ran, and the Agent Control refusal to the chocolate cake question |
+| Card fraud triage | Compromised merchant escalated to investigations. Clean control was marked as a false positive. Other presets use their corresponding archived triage. The captured case note can be blocked, masked, and saved. |
+| Company briefing | Fresh extraction of the bundled Halcyon annual report, followed by acceptance in Studio |
+| Market research | NVDA report with its exact dated input packet. The restricted issuer returned HTTP 409. |
+| Advisor meeting prep | Chuck approval and rejection, a full Okafor approval, and Priya’s archived brief with captured approval responses |
+| SAR investigation | Money-mule filing and QA return, home-sale closure, structuring filing, and the archived document-screening investigation |
+| Interbank settlement investigation | Completed TRD-847 investigation and a blocked kickoff after local demo token renewal |
+| KYC processing | Illustrative analyst decisions exercised in Studio |
+| Transaction intelligence | Illustrative operations routing exercised in Studio |
+
+The Live services reported their provider and integration outcomes in the
+captured payloads. The preview replays that evidence locally. The lifecycle
+can pass its case and customer context between workspaces. SAR and Advisory
+show their captured results with the inputs from the selected original runs.
+This preserves the difference between the current presenter session and the
+original capture.
+
+The built preview ran without a credential file, with an unavailable Docker
+socket and an operating-system network profile that permitted loopback
+connections. A non-loopback connection was denied. The FSI browser checks
+blocked and counted external and live demo API requests. All nine workflows
+completed with zero such requests. Checks also covered the 390-pixel library
+in both themes, SAR restoration after refresh, and Banking returning from
+Architecture with its result intact. The guided FSI lifecycle also reached
+its recap in the built preview after the Fraud, SAR, and Advisory decisions.
+Twelve preview browser tests passed. The Live-only mode switch runs in the
+normal Studio suite.
+
+In the Codex built-in browser, the production preview exposed all nine
+Emulated entries. It reproduced the Banking scope refusal and Advisory
+rejection and carried the Fraud referral into the linked SAR case. Normal
+Studio retained an unsent Live Banking draft through an Emulated session.
+Six focused normal-mode browser regressions, the production build, 268 Node
+tests, TypeScript, and lint passed.
+
+The library now exposes one **Guided** action per FSI card. Browser checks
+covered the separation from the primary action at 390 and 1280 pixels in
+both themes. In normal Studio, the **Live / Emulated** switch retained the
+Live draft, and Banking’s Guided entry opened directly in Emulated. Advisory
+review and the SAR home-sale closure completed with live demo APIs blocked.

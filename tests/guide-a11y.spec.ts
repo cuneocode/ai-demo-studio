@@ -4,7 +4,7 @@ import { mockStudio, openLibrary } from "./guide-helpers";
 test("the card is a labelled dialog, announces each step, and starts with focus on its title", async ({ page }) => {
   await mockStudio(page);
   await openLibrary(page);
-  await page.getByRole("button", { name: "Guided overview: Card fraud triage" }).click();
+  await page.getByRole("button", { name: "Guided: Card fraud triage" }).click();
   const card = page.getByRole("dialog");
   await expect(card).toHaveAttribute("data-guide-ready", "true");
   await expect(card).toHaveAttribute("aria-modal", "false");

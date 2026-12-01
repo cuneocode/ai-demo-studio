@@ -51,6 +51,7 @@ test('operator scopes configuration, preserves stopped data, and refuses unregis
   chmodSync(executable, 0o755);
   process.env.STUDIO_DOCKER_BIN = executable;
   process.env.STUDIO_MIN_FREE_GB = '0';
+  process.env.STUDIO_INSTALLATION_ROOT = ROOT;
   process.env.STUDIO_ENV_FILE = path.join(directory, '.env');
   process.env.STUDIO_RUNTIME_DIR = path.join(directory, 'runtime');
   process.env.STUDIO_MODELS_FILE = path.join(directory, 'models.json');
@@ -93,6 +94,12 @@ test('operator scopes configuration, preserves stopped data, and refuses unregis
     for (const directory of ['.runtime', 'evidence/runs', 'evidence/telemetry/bank-a', 'evidence/telemetry/bank-b']) {
       assert.ok(existsSync(path.join(backend, directory)));
     }
+    await new Promise(resolve => server.close(resolve));
+    writeFileSync(owned, JSON.stringify([{ State: 'exited', Labels: 'com.docker.compose.service=demo' }]));
+    process.env.STUDIO_MIN_FREE_GB = '99999';
+    await assert.rejects(perform(interbank, 'start'), /application API is not responding/);
+    const resume = readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse).at(-1);
+    assert.deepEqual(resume, composeArgs(interbank, ['up', '--detach', '--no-build', '--no-recreate', '--pull', 'never', '--wait', '--wait-timeout', '240']));
   } finally {
     await new Promise(resolve => server.close(resolve));
     for (const key of Object.keys(process.env)) if (!(key in previous)) delete process.env[key];

@@ -15,6 +15,7 @@ import "./guide.css";
 
 type Host = { caseId: string; tab: GuideTab; selectTab: (tab: GuideTab) => void };
 export type GuideActions = {
+  emulated?: boolean;
   /** Starts the same real request as the demo’s live control, only after a user click. */
   run?: (arg?: string) => void;
   canRun?: () => boolean;
@@ -25,11 +26,11 @@ export type GuideActions = {
   selectScenario?: (id: string) => void;
 };
 
-type Active = { tourId: string; index: number; cut: boolean; offline: boolean; pendingResume: boolean };
+type Active = { tourId: string; index: number; cut: boolean; offline: boolean; pendingResume: boolean; emulated?: boolean };
 
 type GuideContextValue = {
   active: Active | null;
-  start: (tourId: string, options?: { stepId?: string; cut?: boolean; resume?: boolean }) => void;
+  start: (tourId: string, options?: { stepId?: string; cut?: boolean; resume?: boolean; emulated?: boolean }) => void;
   exit: () => void;
   tourFor: (caseId: string) => Tour | null;
   saved: GuidePosition | null;
@@ -73,18 +74,19 @@ export function useGuideHost(caseId: string, tab: GuideTab, selectTab: (tab: Gui
 
 /** Demos register the same functions their own controls call. */
 export function useGuideActions(caseId: string, actions: GuideActions) {
-  const { active } = useStudioNav();
+  const { active, emulated } = useStudioNav();
   const guide = useContext(GuideControlContext);
   const register = guide?.registerActions;
   const ref = useRef(actions);
   useLayoutEffect(() => { ref.current = actions; });
   useEffect(() => active === false ? undefined : register?.(caseId, {
+    emulated,
     run: (arg) => ref.current.run?.(arg),
     canRun: () => Boolean(ref.current.canRun?.()),
     replay: (arg) => ref.current.replay?.(arg),
     skipReplay: () => ref.current.skipReplay?.(),
     selectScenario: (id) => ref.current.selectScenario?.(id),
-  }), [register, caseId, active]);
+  }), [register, caseId, active, emulated]);
 }
 
 const typing = (target: EventTarget | null) =>
@@ -100,7 +102,7 @@ function stepsOf(tour: Tour, active: Pick<Active, "cut" | "offline">): Step[] {
 export function GuidedTourProvider({ children, currentCase, openCase, presenting, paused, status, onPresenterNext, onControl }: {
   children: ReactNode;
   currentCase: string | null;
-  openCase: (id: string) => void;
+  openCase: (id: string, emulated?: boolean) => void;
   presenting: boolean;
   paused: boolean;
   status: StudioStatus | null;
@@ -146,7 +148,7 @@ export function GuidedTourProvider({ children, currentCase, openCase, presenting
     return () => { if (actionsRef.current.get(caseId) === actions) actionsRef.current.delete(caseId); };
   }, []);
 
-  const start = useCallback((tourId: string, options: { stepId?: string; cut?: boolean; resume?: boolean } = {}) => {
+  const start = useCallback((tourId: string, options: { stepId?: string; cut?: boolean; resume?: boolean; emulated?: boolean } = {}) => {
     const tour = TOURS[tourId];
     if (!tour) return;
     const context: ConditionContext = { root: null, status: statusRef.current };
@@ -156,7 +158,7 @@ export function GuidedTourProvider({ children, currentCase, openCase, presenting
     if (!returnFocus.current) returnFocus.current = document.activeElement instanceof HTMLElement ? document.activeElement : null;
     direction.current = 1;
     setToast(null);
-    setActive({ tourId, index: Math.max(0, found), cut: Boolean(options.cut), offline, pendingResume: Boolean(options.stepId) && found > 0 });
+    setActive({ tourId, index: Math.max(0, found), cut: Boolean(options.cut), offline, pendingResume: Boolean(options.stepId) && found > 0, emulated: options.emulated });
   }, []);
 
   const exit = useCallback((keepPosition = false) => {
@@ -409,7 +411,7 @@ function GuideOverlay({ tour, steps, active, getHost, hostVersion, getActions, o
   getHost: () => Host | null;
   hostVersion: number;
   getActions: (caseId: string) => GuideActions | undefined;
-  openCase: (id: string) => void;
+  openCase: (id: string, emulated?: boolean) => void;
   presenting: boolean;
   paused: boolean;
   status: StudioStatus | null;
@@ -475,7 +477,7 @@ function GuideOverlay({ tour, steps, active, getHost, hostVersion, getActions, o
       // A handoff into the next step's case is the provider's to advance, not a reason to go back.
       const following = list[current.index + 1];
       const handoff = Boolean(currentHost && following && (following.case ?? currentTour.useCaseId) === currentHost.caseId);
-      if (!state.caseRequested && !handoff) { state.caseRequested = true; openCase(wantCase); }
+      if (!state.caseRequested && !handoff) { state.caseRequested = true; openCase(wantCase, current.index === 0 && current.emulated); }
       publish(pending(rawStep));
       return;
     }
@@ -734,7 +736,8 @@ function GuideOverlay({ tour, steps, active, getHost, hostVersion, getActions, o
   const source = caseId === "kyc-processing" || caseId === "transaction-llm" ? "Illustrative prototype · no live service" : sourceLine(tour, shown);
   const fits = prefs.showCiscoFit ? shown?.fits ?? [] : [];
   const canReplay = Boolean(step.replay && actions_?.replay);
-  const canRun = status?.mode !== "preview" && Boolean(actions_?.canRun?.());
+  const emulated = Boolean(actions_?.emulated);
+  const canRun = (emulated || status?.mode !== "preview") && Boolean(actions_?.canRun?.());
   const replaying = shown?.run === "running" && shown.source === "recorded";
   const waitTooLong = waiting && (shown?.elapsed ?? 0) * 1000 >= patience;
   const nextLabel = last ? (active.cut && presenting ? "Next moment" : "Finish") : waiting && step.kind === "act" ? (confirmSkip ? "Skip anyway" : "Skip") : waiting ? "Skip ahead" : "Next";
@@ -774,7 +777,7 @@ function GuideOverlay({ tour, steps, active, getHost, hostVersion, getActions, o
         <button type="button" className="guide-strip-more" aria-expanded={false} onClick={() => setStripOpen(true)}>Show details</button>
       ) : (
         <div id="guide-card-body" className="guide-body">
-          <p>{shown ? step.body : "Opening the example and checking its state."}</p>
+          <p>{shown ? (emulated && step.replay ? "Use the demo’s existing workflow to review the selected Live capture and its original evidence." : step.body) : "Opening the example and checking its state."}</p>
           {shown?.missing ? <p className="guide-note">This part of the page isn&apos;t showing in this run. Continue to the next step.</p> : null}
           {shown?.offscreen ? <p className="guide-note">{shown.offscreen === "below" ? "↓ Also highlighted below" : "↑ Also highlighted above"}</p> : null}
           {fits.map((fit) => (
@@ -806,9 +809,9 @@ function GuideOverlay({ tour, steps, active, getHost, hostVersion, getActions, o
             <div className="guide-actions">
               {canReplay && waiting && shown?.run !== "running" && shown?.run !== "starting" ? (
                 <>
-                  <button type="button" className="primary" disabled={!canRun} onClick={() => { if (canRun) actions_?.run?.(step.replay?.arg); }}>Run live</button>
-                  {!canRun && <p className="guide-note">Live execution is unavailable or needs input. Check the highlighted controls and service settings, or explicitly choose a fallback.</p>}
-                  <details className="demo-fallback"><summary>Fallback: recorded run</summary><p>No new model call or trace. The result keeps its original date and provenance.</p><button type="button" onClick={() => actions_?.replay?.(step.replay?.arg)}>{step.replay?.label ?? "Replay the recorded run"}</button></details>
+                  <button type="button" className="primary" disabled={!canRun} onClick={() => { if (canRun) actions_?.run?.(step.replay?.arg); }}>{emulated ? "Run Emulated" : "Run live"}</button>
+                  {!canRun && <p className="guide-note">{emulated ? "Select the captured input shown in the workspace." : "Live execution is unavailable or needs input. Check the highlighted controls and service settings, or explicitly choose a fallback."}</p>}
+                  {!emulated && <details className="demo-fallback"><summary>Fallback: recorded run</summary><p>No new model call or trace. The result keeps its original date and provenance.</p><button type="button" onClick={() => actions_?.replay?.(step.replay?.arg)}>{step.replay?.label ?? "Replay the recorded run"}</button></details>}
                 </>
               ) : null}
               {replaying && actions_?.skipReplay ? <button type="button" onClick={() => actions_?.skipReplay?.()}>Skip to the end of the replay</button> : null}

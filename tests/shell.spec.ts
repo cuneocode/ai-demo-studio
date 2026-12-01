@@ -1,6 +1,7 @@
 import { readFileSync } from "node:fs";
 import { expect, test, type Page } from "@playwright/test";
 import type { StudioStatus } from "../app/studio-status.ts";
+import { appForDemo } from "../config/apps.ts";
 import { useCasePackages } from "../config/use-cases.ts";
 import { mockPlanner } from "./planner-fixture";
 
@@ -116,7 +117,11 @@ test("Cmd-K searches use cases and pages, and library filters narrow the grid", 
 
 test("the story is reordered, scored from live readiness, and presented full screen", async ({ page }) => {
   await open(page);
-  await page.locator(".side-nav").getByRole("button", { name: /Story builder/ }).click();
+  await expect(page.getByText("Featured demo narrative", { exact: false })).toHaveCount(0);
+  await expect(page.getByRole("button", { name: "Start guided story" })).toBeVisible();
+  await expect(page.locator(".side-nav").getByRole("button", { name: "Story builder, in development" })).toBeDisabled();
+  await page.goto("/apps/fsi/stories");
+  await expect(page.getByText("In development", { exact: true }).last()).toBeVisible();
   await expect(page.locator(".outline-item strong")).toHaveText(["KYC processing", "Card fraud triage", "SAR investigation", "Advisor meeting prep"]);
   await expect(page.locator(".story-score strong")).toHaveText("25%");
   await expect(page.locator(".story-outline")).toContainText("Needs OPENAI_API_KEY");
@@ -157,10 +162,11 @@ test("prototype queue rows select the workbench item", async ({ page }) => {
   await open(page);
   await page.locator(".side-nav").getByRole("button", { name: "Use case library" }).click();
   const card = page.getByRole("button", { name: /Open KYC processing/ });
-  await expect(card.locator(".stage-label")).toHaveText("Planned");
-  await expect(card.locator(".card-dev-overlay")).toHaveText("Planned");
+  const tile = page.getByRole("article").filter({ has: card });
+  await expect(tile.locator(".stage-label")).toHaveText("Planned");
+  await expect(tile.locator(".card-dev-overlay")).toHaveText("Planned");
   await card.click();
-  await expect(page.locator(".live-status-chip")).toContainText("Planned");
+  await expect(page.locator(".live-status-chip")).toContainText("Emulated");
   await expect(page.locator(".case-metrics small")).toHaveText([/Illustrative$/, /Illustrative$/, /Illustrative$/]);
   await expect(page.locator(".workbench-body h3")).toHaveText("Chuck Robbins (fictional demo profile)");
   await page.getByRole("row", { name: /Avery Chen/ }).click();
@@ -180,9 +186,8 @@ test("prototype queue rows select the workbench item", async ({ page }) => {
 
 test("capacity planning is the third view for every use case", async ({ page }) => {
   await open(page);
-  await page.locator(".side-nav").getByRole("button", { name: "Use case library" }).click();
-  for (const { title } of useCasePackages) {
-    await page.locator(".library-grid").getByRole("button", { name: `Open ${title} experience` }).click();
+  for (const { id, title } of useCasePackages) {
+    await page.goto(`/apps/${appForDemo(id)!.id}/demos/${id}`);
     const tabs = page.getByRole("tablist", { name: `${title} views` });
     await expect(tabs.getByRole("tab")).toHaveText(["Use case demo", "Architecture", "Capacity planning"]);
     await expect(page.locator("ai-infrastructure-planner")).toHaveCount(0);
@@ -196,7 +201,6 @@ test("capacity planning is the third view for every use case", async ({ page }) 
     await expect(page.locator("#case-panel-demo")).toBeHidden();
     await expect(page.locator("#case-panel-architecture")).toBeHidden();
     await expect(page.getByTestId("architecture-explorer")).toHaveCount(0);
-    await page.getByRole("button", { name: "Back to library" }).click();
   }
 });
 

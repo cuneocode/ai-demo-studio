@@ -2,7 +2,7 @@ import { expect, test } from "@playwright/test";
 import { useCasePackages } from "../config/use-cases";
 import type { RuntimeRow } from "../app/runtime-contract";
 
-test("operator starts and stops independent demo stacks and keeps illustrative modules explicit", async ({ page }) => {
+test("operator starts and stops independent demo stacks from a single list", async ({ page }) => {
   const rows: RuntimeRow[] = useCasePackages.flatMap(item => item.runtime ? [{
     id: item.runtime.id, label: item.title, port: item.runtime.port, up: item.runtime.id === "research",
     managed: item.runtime.id === "research", ready: true, installed: true, install: "", pending: [],
@@ -31,17 +31,21 @@ test("operator starts and stops independent demo stacks and keeps illustrative m
   await page.locator(".side-nav").getByRole("button", { name: "Studio settings" }).click();
   const advisory = page.getByRole("row", { name: "Advisor meeting prep stack", exact: true });
   const research = page.getByRole("row", { name: "Market research stack", exact: true });
-  await expect(research).toContainText("ready");
+  await expect(research).toContainText("Running");
   await advisory.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(advisory).toContainText("ready");
+  await expect(advisory).toContainText("Running");
   await advisory.getByRole("button", { name: "Stop", exact: true }).click();
-  await expect(advisory).toContainText("stopped");
-  await expect(research).toContainText("ready");
-  await expect(page.getByText("KYC processing: illustrative module", { exact: false })).toBeVisible();
-  await expect(page.getByText("Transaction intelligence: illustrative module", { exact: false })).toBeVisible();
-  expect(actions).toEqual([{ action: "start", ids: ["advisory"] }, { action: "stop", ids: ["advisory"] }]);
+  await expect(advisory).toContainText("Stopped");
+  await expect(research).toContainText("Running");
+  await advisory.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Start selected (1)" }).click();
+  await expect(advisory).toContainText("Running");
+  await page.getByRole("button", { name: "Stop selected (1)" }).click();
+  await expect(advisory).toContainText("Stopped");
+  await expect(page.locator(".st-page summary")).toHaveCount(0);
+  expect(actions).toEqual(["start", "stop", "prepare", "stop"].map(action => ({ action, ids: ["advisory"] })));
   await page.reload({ waitUntil: "networkidle" });
   await page.locator(".side-nav").getByRole("button", { name: "Studio settings" }).click();
-  await expect(page.getByRole("row", { name: "Market research stack", exact: true })).toContainText("ready");
-  await expect(page.getByRole("row", { name: "Advisor meeting prep stack", exact: true })).toContainText("stopped");
+  await expect(page.getByRole("row", { name: "Market research stack", exact: true })).toContainText("Running");
+  await expect(page.getByRole("row", { name: "Advisor meeting prep stack", exact: true })).toContainText("Stopped");
 });

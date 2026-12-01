@@ -42,15 +42,19 @@ lockfile, embed shared run/model libraries, and run as uid 10001. Runtime source
 is packaged in the image.
 The host needs Node and Docker; Python environments are optional developer tools.
 
-Start builds and brings up the selected project, waits for container health, then
-checks its application API. A successful process start can still show blocked
+Start resumes existing stopped containers when their configuration is current.
+For a new or changed stack it builds and brings up the selected project. Studio
+checks container health and the application API. A successful process start can still show blocked
 integration readiness. Stop includes optional component profiles and preserves
 containers' persistent volumes. Restart recreates the selected stack. Closing the
 Studio process leaves stacks running. Failed operations expose bounded, redacted
 logs and can be retried. Docker operations target only registered project names.
 External processes on an occupied API port are preserved and reported as conflicts.
 
-Named data volumes use the installation namespace and runtime. The ignored
+Named data volumes use the installation namespace and runtime. Linked Git worktrees
+use the primary checkout’s configuration, Compose files, and runtime data. Set
+`STUDIO_INSTALLATION_ROOT="$PWD"` to run a separate installation from a worktree.
+The ignored
 `.studio/installation.json` adopts the previous checkout namespace and preserves
 it when the installation moves. Retain that file and existing image/project/data
 identities during upgrades. Existing source-mode caches remain untouched. To

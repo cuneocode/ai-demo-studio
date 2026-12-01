@@ -56,7 +56,7 @@ export function ServiceBell({ status, onOpenSettings }: { status: StudioStatus |
 }
 
 /** Help: what this machine still needs, how to start everything, and shortcuts. */
-export function HelpDrawer({ status, onClose, onOpenSettings }: { status: StudioStatus | null; onClose: () => void; onOpenSettings: () => void }) {
+export function HelpDrawer({ status, guidedStory, onClose, onOpenSettings }: { status: StudioStatus | null; guidedStory: boolean; onClose: () => void; onOpenSettings: () => void }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => { if (event.key === "Escape") onClose(); };
     document.addEventListener("keydown", onKey);
@@ -88,7 +88,7 @@ export function HelpDrawer({ status, onClose, onOpenSettings }: { status: Studio
           <dl className="shell-commands">
             <dt><code>npm run studio:install</code></dt><dd>Installs all five Python environments, including SAR.</dd>
             <dt><code>npm run dev:studio</code></dt><dd>The studio plus the Python services, which Studio settings can then restart.</dd>
-            <dt><code>npm run interbank:up</code></dt><dd>The interbank lab in Docker; Studio settings can rebuild it.</dd>
+            <dt><code>npm run interbank:up</code></dt><dd>Start the Interbank lab in Docker.</dd>
           </dl>
         </section>
         <section><h3>Last-resort fallback</h3><p className="shell-muted">If live execution is unavailable, explicitly select a recorded fallback in the demo. For a machine without live services, <code>npm run studio:preview</code> starts a recording-only preview with live calls disabled.</p></section>
@@ -96,7 +96,7 @@ export function HelpDrawer({ status, onClose, onOpenSettings }: { status: Studio
           <h3>Present</h3>
           <dl className="shell-commands">
             <dt><kbd>⌘ K</kbd> / <kbd>Ctrl K</kbd></dt><dd>Search use cases and pages.</dd>
-            <dt>Story builder → <strong>Present story</strong></dt><dd>Full screen, one moment at a time. <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Esc</kbd> exits.</dd>
+            {guidedStory ? <><dt>Overview → <strong>Start guided story</strong></dt><dd>Walk through the client lifecycle one demo at a time.</dd></> : <><dt>Story builder → <strong>Present story</strong></dt><dd>Full screen, one moment at a time. <kbd>←</kbd> <kbd>→</kbd> step, <kbd>Esc</kbd> exits.</dd></>}
             <dt><strong>Guided tour</strong> · <kbd>G</kbd></dt><dd>A spotlight walks through the open demo on a recorded run, labelled as such. <kbd>→</kbd> or <kbd>Enter</kbd> next, <kbd>←</kbd> back, <kbd>Home</kbd> first step, <kbd>Esc</kbd> exits. In Present mode, <strong>Guide this moment</strong> plays the moment&apos;s short cut.</dd>
             <dt>Controls and Telemetry</dt><dd>Live AI Defense, Agent Control, and tracing status for each use case.</dd>
           </dl>

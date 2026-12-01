@@ -2,6 +2,7 @@
 
 import { guideAnchor } from "./guide/anchors";
 import { useEffect, useState, type ReactNode } from "react";
+import { useDemoSession } from "./run/EmulatedSession";
 
 const dollars = (value: number) => new Intl.NumberFormat("en-US", { style: "currency", currency: "USD", maximumFractionDigits: Number.isInteger(value) ? 0 : 2 }).format(value);
 type RecordItem = { id: string; title: string; text: string; source?: string; kind?: string };
@@ -57,17 +58,18 @@ export function SourceInputs({ kind, identity, scenario, action }: { action?: Re
   return <InputPacket key={url} kind={kind} url={url} action={action} />;
 }
 function InputPacket({ kind, url, action }: { action?: ReactNode; kind: InputKind; url: string }) {
+  const { request, recordedAt } = useDemoSession();
   const [data, setData] = useState<CaseData | ClientData | ResearchData | null>(null);
   const [error, setError] = useState("");
   const [attempt, setAttempt] = useState(0);
   useEffect(() => {
     const controller = new AbortController();
-    fetch(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) })
-      .then(async response => { if (!response.ok) throw new Error("Source records could not be loaded. Check the demo service in Studio settings, then retry."); return response.json(); })
+    request(url, { signal: AbortSignal.any([controller.signal, AbortSignal.timeout(45000)]) })
+      .then(async response => { if (!response.ok) throw new Error(recordedAt ? "Source records are available for the captured case listed above." : "Source records could not be loaded. Check the demo service in Studio settings, then retry."); return response.json(); })
       .then(body => { if (!controller.signal.aborted) setData(body); })
       .catch(cause => { if (!controller.signal.aborted) setError(cause instanceof Error ? cause.message : "Source records unavailable."); });
     return () => controller.abort();
-  }, [url, attempt]);
+  }, [url, attempt, request, recordedAt]);
   return <section className="source-inputs" aria-label="Source data before AI" {...guideAnchor(kind === "sar" ? "sar.inputs" : kind === "advisory" ? "advisory.inputs" : "research.inputs")}>
     <header><div><h3>{kind === "sar" ? "Case file" : kind === "advisory" ? "Client record" : "Research materials"}</h3></div>{action}</header>
     {!data && !error && <p role="status">Loading source records…</p>}

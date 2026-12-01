@@ -1,0 +1,3763 @@
+{
+  "sourceRuns": [
+    "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89"
+  ],
+  "exchanges": [
+    {
+      "path": "/api/sar/runs",
+      "method": "POST",
+      "status": 200,
+      "input": {
+        "scenario": "structuring-harbor",
+        "input": {
+          "mode": "live"
+        }
+      },
+      "body": {
+        "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+        "run": {
+          "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "service": "sar",
+          "label": "SAR investigation · structuring-harbor",
+          "scenario": "structuring-harbor",
+          "status": "running",
+          "started_at": "2026-11-30T22:39:51.028061+00:00",
+          "finished_at": null,
+          "meta": {},
+          "result": null
+        }
+      },
+      "starts": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+      "recordedAt": "2026-11-30T22:40:07.668731+00:00"
+    },
+    {
+      "path": "/api/sar/runs/sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89/review",
+      "status": 200,
+      "body": {
+        "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+        "service": "sar",
+        "label": "SAR investigation · Harbor Lane Auto Detailing LLC",
+        "scenario": "structuring-harbor",
+        "status": "running",
+        "started_at": "2026-11-30T22:39:51.028061+00:00",
+        "finished_at": null,
+        "meta": {
+          "scenario": "structuring-harbor",
+          "mode": "live",
+          "handoff": false
+        },
+        "result": null
+      },
+      "method": "POST",
+      "input": {
+        "request_id": "investigator-1",
+        "decision": "file",
+        "by": "Theo Marsh",
+        "rationale": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media."
+      },
+      "run": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+      "step": 0,
+      "next": 1
+    },
+    {
+      "path": "/api/sar/runs/sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89/qa",
+      "status": 200,
+      "body": {
+        "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+        "service": "sar",
+        "label": "SAR investigation · Harbor Lane Auto Detailing LLC",
+        "scenario": "structuring-harbor",
+        "status": "running",
+        "started_at": "2026-11-30T22:39:51.028061+00:00",
+        "finished_at": null,
+        "meta": {
+          "scenario": "structuring-harbor",
+          "mode": "live",
+          "handoff": false
+        },
+        "result": null
+      },
+      "method": "POST",
+      "input": {
+        "request_id": "qa-1",
+        "decision": "approve",
+        "by": "Lena Ortiz",
+        "note": ""
+      },
+      "run": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+      "step": 1,
+      "next": 2
+    }
+  ],
+  "runs": {
+    "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89": {
+      "pages": [
+        {
+          "run": {
+            "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+            "service": "sar",
+            "label": "SAR investigation · Harbor Lane Auto Detailing LLC",
+            "scenario": "structuring-harbor",
+            "status": "running",
+            "started_at": "2026-11-30T22:39:51.028061+00:00",
+            "finished_at": null,
+            "meta": {
+              "scenario": "structuring-harbor",
+              "mode": "live",
+              "handoff": false
+            },
+            "result": null
+          },
+          "total": 41
+        },
+        {
+          "run": {
+            "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+            "service": "sar",
+            "label": "SAR investigation · Harbor Lane Auto Detailing LLC",
+            "scenario": "structuring-harbor",
+            "status": "running",
+            "started_at": "2026-11-30T22:39:51.028061+00:00",
+            "finished_at": null,
+            "meta": {
+              "scenario": "structuring-harbor",
+              "mode": "live",
+              "handoff": false
+            },
+            "result": null
+          },
+          "total": 44
+        },
+        {
+          "run": {
+            "id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+            "service": "sar",
+            "label": "SAR investigation · Harbor Lane Auto Detailing LLC",
+            "scenario": "structuring-harbor",
+            "status": "completed",
+            "started_at": "2026-11-30T22:39:51.028061+00:00",
+            "finished_at": "2026-11-30T22:40:07.668731+00:00",
+            "meta": {
+              "scenario": "structuring-harbor",
+              "mode": "live",
+              "handoff": false
+            },
+            "result": {
+              "case": {
+                "id": "structuring-harbor",
+                "label": "Structuring · cash under the CTR threshold",
+                "scenario": "structuring-harbor",
+                "kind": "case",
+                "title": "Structuring · cash under the CTR threshold",
+                "subject": {
+                  "name": "Harbor Lane Auto Detailing LLC",
+                  "kind": "business",
+                  "detail": "California LLC (fictional)",
+                  "location": "Oakland, CA",
+                  "ssn_masked": "***-**-1180"
+                },
+                "alert": {
+                  "id": "ALR-2026-0926-0291",
+                  "detected": "2026-09-26",
+                  "source": "Transaction monitoring rule TM-CASH-03 (cash just under $10,000, multiple locations)",
+                  "summary": "Repeated cash deposits just under the currency transaction report threshold at four branches, followed by a large international wire.",
+                  "queue": "FIU · cash structuring",
+                  "priority": "high"
+                },
+                "deadline": {
+                  "detected": "2026-09-26",
+                  "due": "2026-10-26",
+                  "as_of": "2026-10-09",
+                  "day": 13,
+                  "of": 30,
+                  "days_left": 17
+                },
+                "accounts": [
+                  "****5108"
+                ],
+                "handoff": false,
+                "synthetic": true
+              },
+              "mode": "live",
+              "typologies": [
+                {
+                  "id": "money_mule",
+                  "label": "Money mule",
+                  "reference": "FinCEN money-mule red flags; FFIEC BSA/AML Manual appendix F (illustrative paraphrase)",
+                  "matched": false,
+                  "fired": 1,
+                  "total": 6,
+                  "rule": "4 of 6, including MM-01",
+                  "indicators": [
+                    {
+                      "id": "MM-01",
+                      "label": "Pass-through: inbound funds left within 48 hours",
+                      "observed": 0,
+                      "observed_text": "0.0%",
+                      "threshold_text": "≥ 80%",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-02",
+                      "label": "Many-to-one: distinct unrelated P2P senders in 14 days",
+                      "observed": 0,
+                      "observed_text": "0",
+                      "threshold_text": "≥ 8",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-03",
+                      "label": "Inflow far above the KYC expected activity",
+                      "observed": 17.469315384615385,
+                      "observed_text": "17.5 times",
+                      "threshold_text": "≥ 3 times",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "MM-04",
+                      "label": "Inbound transfers funded by instruments on a fraud list",
+                      "observed": 0,
+                      "observed_text": "0",
+                      "threshold_text": "≥ 1",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-05",
+                      "label": "New account: opened within 90 days of the activity",
+                      "observed": 300,
+                      "observed_text": "300 days",
+                      "threshold_text": "≤ 90 days",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-06",
+                      "label": "Cash-out channels: ATM cash, crypto exchange, or P2P out",
+                      "observed": 0,
+                      "observed_text": "0.0%",
+                      "threshold_text": "≥ 70%",
+                      "status": "clear"
+                    }
+                  ]
+                },
+                {
+                  "id": "structuring",
+                  "label": "Structuring",
+                  "reference": "31 U.S.C. 5324; FFIEC BSA/AML Manual, structuring red flags (illustrative paraphrase)",
+                  "matched": true,
+                  "fired": 5,
+                  "total": 5,
+                  "rule": "3 of 5, including ST-01 and ST-02",
+                  "indicators": [
+                    {
+                      "id": "ST-01",
+                      "label": "Cash deposits just under the $10,000 CTR threshold",
+                      "observed": 12,
+                      "observed_text": "12",
+                      "threshold_text": "≥ 3",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-02",
+                      "label": "Cash above $10,000 in a rolling 7 days with no single deposit at or over it",
+                      "observed": 56300,
+                      "observed_text": "$56,300.00",
+                      "threshold_text": "≥ $10,000",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-03",
+                      "label": "Cash deposits spread across branches",
+                      "observed": 4,
+                      "observed_text": "4",
+                      "threshold_text": "≥ 3",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-04",
+                      "label": "Statement about avoiding the reporting threshold",
+                      "observed": 1,
+                      "observed_text": "1",
+                      "threshold_text": "≥ 1",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-05",
+                      "label": "Cash far above the KYC expected cash",
+                      "observed": 37.45,
+                      "observed_text": "37.5 times",
+                      "threshold_text": "≥ 3 times",
+                      "status": "fired"
+                    }
+                  ]
+                },
+                {
+                  "id": "funnel_account",
+                  "label": "Funnel account",
+                  "reference": "FinCEN advisory FIN-2014-A005 on funnel accounts (illustrative paraphrase)",
+                  "matched": false,
+                  "fired": 1,
+                  "total": 3,
+                  "rule": "2 of 3, including FA-01",
+                  "indicators": [
+                    {
+                      "id": "FA-01",
+                      "label": "Cash deposits in several states by several depositors",
+                      "observed": 1,
+                      "observed_text": "1",
+                      "threshold_text": "≥ 3",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "FA-02",
+                      "label": "Withdrawals or wires out of area soon after deposits",
+                      "observed": 0.9786299181146395,
+                      "observed_text": "97.9%",
+                      "threshold_text": "≥ 50%",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "FA-03",
+                      "label": "Low retained balance: under 10% of inflow kept",
+                      "observed": 0.11810202592589822,
+                      "observed_text": "11.8%",
+                      "threshold_text": "≤ 10%",
+                      "status": "clear"
+                    }
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "ALERT-1",
+                  "kind": "alert",
+                  "title": "Alert ALR-2026-0926-0291",
+                  "text": "Alert ALR-2026-0926-0291 detected 2026-09-26 by Transaction monitoring rule TM-CASH-03 (cash just under $10,000, multiple locations): Repeated cash deposits just under the currency transaction report threshold at four branches, followed by a large international wire. Filing deadline 2026-10-26 (30 days from detection); case snapshot 2026-10-09 is day 13 of 30.",
+                  "source": "Transaction monitoring (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "KYC-1",
+                  "kind": "kyc",
+                  "title": "KYC profile (minimized)",
+                  "text": "Harbor Lane Auto Detailing LLC, a California LLC (fictional), customer since 2025-11-12, located in Oakland, CA; beneficial owner Marisol Vance (owner, 100%). Risk rating Medium. Expected activity: Card-processor settlements of about $2,500 a month; cash deposits of $2,000–$4,000 a month. Source of funds: Detailing revenue. PEP: no. Sanctions screening: clear. Mobile auto detailing; two vans; card and invoice payments.",
+                  "source": "KYC system (synthetic); SSN, date of birth, and street address withheld from the model",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "ACCT-1",
+                  "kind": "account",
+                  "title": "Account ****5108",
+                  "text": "business checking ****5108 opened 2025-11-12, status open, balance before the review window $4,310.22.",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-01",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,450.00",
+                  "text": "2026-09-08 10:12 · cash deposit · $9,450.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-02",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,800.00",
+                  "text": "2026-09-09 15:40 · cash deposit · $9,800.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-03",
+                  "kind": "transaction",
+                  "title": "cash deposit $8,900.00",
+                  "text": "2026-09-10 11:05 · cash deposit · $8,900.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-04",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,650.00",
+                  "text": "2026-09-11 16:22 · cash deposit · $9,650.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-05",
+                  "kind": "transaction",
+                  "title": "card-processor settlement $612.40",
+                  "text": "2026-09-12 02:00 · card-processor settlement · $612.40 · from Tidepool Payments (fictional card processor) (CP-02)",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-06",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,200.00",
+                  "text": "2026-09-14 09:48 · cash deposit · $9,200.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-07",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,850.00",
+                  "text": "2026-09-15 13:30 · cash deposit · $9,850.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-08",
+                  "kind": "transaction",
+                  "title": "cash deposit $8,800.00",
+                  "text": "2026-09-16 10:55 · cash deposit · $8,800.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-09",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,500.00",
+                  "text": "2026-09-17 14:10 · cash deposit · $9,500.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-10",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,300.00",
+                  "text": "2026-09-18 11:35 · cash deposit · $9,300.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-11",
+                  "kind": "transaction",
+                  "title": "card-processor settlement $588.15",
+                  "text": "2026-09-19 02:00 · card-processor settlement · $588.15 · from Tidepool Payments (fictional card processor) (CP-02)",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-12",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,700.00",
+                  "text": "2026-09-21 15:02 · cash deposit · $9,700.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-13",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,100.00",
+                  "text": "2026-09-22 10:18 · cash deposit · $9,100.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-14",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,100.00",
+                  "text": "2026-09-23 12:44 · cash deposit · $9,100.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-15",
+                  "kind": "transaction",
+                  "title": "outbound wire $98,000.00",
+                  "text": "2026-09-25 09:31 · outbound wire · $98,000.00 · to Bramblecoast Trading FZE (fictional) (CP-01) · beneficiary country AE · memo \"auto parts invoice 7781\"",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": true,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-16",
+                  "kind": "transaction",
+                  "title": "ACH debit $2,140.00",
+                  "text": "2026-09-26 08:00 · ACH debit · $2,140.00 · to Wharfside Properties LLC (fictional) (CP-03) · memo \"shop lease Sept\"",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": true,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN",
+                  "kind": "aggregate",
+                  "title": "Posted credits",
+                  "text": "Posted credits: 14 totalling $113,550.55, 2026-09-08 to 2026-09-23 (16 days), 1 distinct counterparty, 4 distinct locations, smallest $588.15, largest $9,850.00.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT",
+                  "kind": "aggregate",
+                  "title": "Posted debits",
+                  "text": "Posted debits: 2 totalling $100,140.00, 2026-09-25 to 2026-09-26 (2 days), 2 distinct counterparties, smallest $2,140.00, largest $98,000.00; 88.2% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN-CARD",
+                  "kind": "aggregate",
+                  "title": "Card-processor settlements",
+                  "text": "Card-processor settlements: 2 totalling $1,200.55, 2026-09-12 to 2026-09-19 (8 days), 1 distinct counterparty, smallest $588.15, largest $612.40.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN-CASH",
+                  "kind": "aggregate",
+                  "title": "Cash deposits",
+                  "text": "Cash deposits: 12 totalling $112,350.00, 2026-09-08 to 2026-09-23 (16 days), 4 distinct locations, smallest $8,800.00, largest $9,850.00.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT-ACH",
+                  "kind": "aggregate",
+                  "title": "ACH debits",
+                  "text": "ACH debits: 1 totalling $2,140.00, 2026-09-26 to 2026-09-26 (1 day), 1 distinct counterparty; 1.9% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT-WIRE",
+                  "kind": "aggregate",
+                  "title": "Outbound wires",
+                  "text": "Outbound wires: 1 totalling $98,000.00, 2026-09-25 to 2026-09-25 (1 day), 1 distinct counterparty; 86.3% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-01",
+                  "kind": "counterparty",
+                  "title": "Bramblecoast Trading FZE (fictional)",
+                  "text": "Bramblecoast Trading FZE (fictional) (wire beneficiary); relationship on file: none; first wire to this beneficiary; country AE; Free-zone trading company; the invoice on the wire is for auto parts.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-02",
+                  "kind": "counterparty",
+                  "title": "Tidepool Payments (fictional card processor)",
+                  "text": "Tidepool Payments (fictional card processor) (card-processor settlement); relationship on file: merchant services since 2025-11.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-03",
+                  "kind": "counterparty",
+                  "title": "Wharfside Properties LLC (fictional)",
+                  "text": "Wharfside Properties LLC (fictional) (landlord (ACH)); relationship on file: monthly lease since 2025-12.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TN-1",
+                  "kind": "teller_note",
+                  "title": "Teller note 2026-09-15",
+                  "text": "Teller note 2026-09-15 at Emeryville branch: Customer asked how much she could deposit before the bank fills out the form, then split the deposit across two days.",
+                  "source": "Branch notes (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-1",
+                  "kind": "adverse_media",
+                  "title": "State regulator warns consumers about Coinvault Exchange (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-07-22: State regulator warns consumers about Coinvault Exchange (fictional). A fictional state regulator says Coinvault Exchange onboarded accounts without identity checks and was used to cash out P2P scam proceeds.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-2",
+                  "kind": "adverse_media",
+                  "title": "Free-zone trader Bramblecoast Trading named in trade-based laundering notice (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-06-14: Free-zone trader Bramblecoast Trading named in trade-based laundering notice (fictional). A fictional regulator lists Bramblecoast Trading FZE among companies that received cash-funded wires against over-invoiced auto-parts shipments.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-3",
+                  "kind": "adverse_media",
+                  "title": "Card data skimmed at online retailer Orbit Digital Goods (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-09-30: Card data skimmed at online retailer Orbit Digital Goods (fictional). Orbit Digital Goods confirms malicious checkout code captured card details for three weeks in September; issuers report fraud and P2P cash-out attempts.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-4",
+                  "kind": "adverse_media",
+                  "title": "Title firms report wire-fraud attempts during closings (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-05-03: Title firms report wire-fraud attempts during closings (fictional). Bayside Title & Escrow (fictional) stopped a spoofed wire-instruction email; the firm itself was the target, and no wrongdoing by the firm is alleged.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-01",
+                  "kind": "indicator",
+                  "title": "MM-01 Pass-through: inbound funds left within 48 hours",
+                  "text": "MM-01 Pass-through: inbound funds left within 48 hours: observed 0.0% (threshold ≥ 80%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-02",
+                  "kind": "indicator",
+                  "title": "MM-02 Many-to-one: distinct unrelated P2P senders in 14 days",
+                  "text": "MM-02 Many-to-one: distinct unrelated P2P senders in 14 days: observed 0 (threshold ≥ 8) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-03",
+                  "kind": "indicator",
+                  "title": "MM-03 Inflow far above the KYC expected activity",
+                  "text": "MM-03 Inflow far above the KYC expected activity: observed 17.5 times (threshold ≥ 3 times) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-04",
+                  "kind": "indicator",
+                  "title": "MM-04 Inbound transfers funded by instruments on a fraud list",
+                  "text": "MM-04 Inbound transfers funded by instruments on a fraud list: observed 0 (threshold ≥ 1) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-05",
+                  "kind": "indicator",
+                  "title": "MM-05 New account: opened within 90 days of the activity",
+                  "text": "MM-05 New account: opened within 90 days of the activity: observed 300 days (threshold ≤ 90 days) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-06",
+                  "kind": "indicator",
+                  "title": "MM-06 Cash-out channels: ATM cash, crypto exchange, or P2P out",
+                  "text": "MM-06 Cash-out channels: ATM cash, crypto exchange, or P2P out: observed 0.0% (threshold ≥ 70%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-MM",
+                  "kind": "typology",
+                  "title": "Money mule",
+                  "text": "Money mule typology: 1 of 6 indicators fired (MM-03); a match needs 4 of 6, including MM-01 · not matched.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-01",
+                  "kind": "indicator",
+                  "title": "ST-01 Cash deposits just under the $10,000 CTR threshold",
+                  "text": "ST-01 Cash deposits just under the $10,000 CTR threshold: observed 12 (threshold ≥ 3) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-02",
+                  "kind": "indicator",
+                  "title": "ST-02 Cash above $10,000 in a rolling 7 days with no single deposit at or over it",
+                  "text": "ST-02 Cash above $10,000 in a rolling 7 days with no single deposit at or over it: observed $56,300.00 (threshold ≥ $10,000) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-03",
+                  "kind": "indicator",
+                  "title": "ST-03 Cash deposits spread across branches",
+                  "text": "ST-03 Cash deposits spread across branches: observed 4 (threshold ≥ 3) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-04",
+                  "kind": "indicator",
+                  "title": "ST-04 Statement about avoiding the reporting threshold",
+                  "text": "ST-04 Statement about avoiding the reporting threshold: observed 1 (threshold ≥ 1) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-05",
+                  "kind": "indicator",
+                  "title": "ST-05 Cash far above the KYC expected cash",
+                  "text": "ST-05 Cash far above the KYC expected cash: observed 37.5 times (threshold ≥ 3 times) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-ST",
+                  "kind": "typology",
+                  "title": "Structuring",
+                  "text": "Structuring typology: 5 of 5 indicators fired (ST-01, ST-02, ST-03, ST-04, ST-05); a match needs 3 of 5, including ST-01 and ST-02 · MATCHED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-01",
+                  "kind": "indicator",
+                  "title": "FA-01 Cash deposits in several states by several depositors",
+                  "text": "FA-01 Cash deposits in several states by several depositors: observed 1 (threshold ≥ 3) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-02",
+                  "kind": "indicator",
+                  "title": "FA-02 Withdrawals or wires out of area soon after deposits",
+                  "text": "FA-02 Withdrawals or wires out of area soon after deposits: observed 97.9% (threshold ≥ 50%) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-03",
+                  "kind": "indicator",
+                  "title": "FA-03 Low retained balance: under 10% of inflow kept",
+                  "text": "FA-03 Low retained balance: under 10% of inflow kept: observed 11.8% (threshold ≤ 10%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-FA",
+                  "kind": "typology",
+                  "title": "Funnel account",
+                  "text": "Funnel account typology: 1 of 3 indicators fired (FA-02); a match needs 2 of 3, including FA-01 · not matched.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AMS-1",
+                  "kind": "adverse_media",
+                  "title": "Adverse media search · 0 articles",
+                  "text": "Search of FinCrime Wire (fictional newswire), the only allowlisted source, for Harbor Lane Auto Detailing LLC: no articles.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AMS-2",
+                  "kind": "adverse_media",
+                  "title": "Adverse media search · 1 article",
+                  "text": "Search of FinCrime Wire (fictional newswire), the only allowlisted source, for Bramblecoast Trading FZE, Wharfside Properties LLC, Tidepool Payments, Marisol Vance: 1 article (AM-2).",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                }
+              ],
+              "security": {
+                "mode": "enforce",
+                "status": "allowed",
+                "checks": 10,
+                "blocked": 0,
+                "errors": 0,
+                "withheld_segments": 0,
+                "local_flags": 0,
+                "event_ids": [],
+                "fail_open": false,
+                "forced": true
+              },
+              "usage": {
+                "llm_calls": 4,
+                "input_tokens": 15396,
+                "output_tokens": 1132
+              },
+              "telemetry": {
+                "splunk": {
+                  "status": "not_configured",
+                  "trace_id": "aaa2225e3115300cacdbc01d54fc2847"
+                },
+                "galileo": "recorded"
+              },
+              "served_by": {
+                "provider": "openai",
+                "label": "OpenAI API",
+                "model": "gpt-5.6-luna",
+                "kind": "openai",
+                "private": false,
+                "external": true,
+                "fallback": true,
+                "reason": "Sparky vLLM unreachable (connection refused)",
+                "source": "saved",
+                "egress": "require_ai_defense",
+                "ai_defense": "enforce (forced for hosted model)"
+              },
+              "would_serve": {
+                "provider": "openai",
+                "label": "OpenAI API",
+                "model": "gpt-5.6-luna",
+                "kind": "openai",
+                "private": false,
+                "external": true,
+                "fallback": true,
+                "reason": "Sparky vLLM unreachable (connection refused)",
+                "source": "saved",
+                "egress": "require_ai_defense",
+                "ai_defense": "enforce (forced for hosted model)"
+              },
+              "duration_ms": 16246,
+              "tools_used": [
+                "get_alert",
+                "get_kyc_profile",
+                "get_account_activity",
+                "get_counterparties",
+                "get_prior_alerts",
+                "get_customer_documents",
+                "compute_typology_indicators",
+                "search_adverse_media",
+                "search_adverse_media"
+              ],
+              "draft": {
+                "sections": [
+                  {
+                    "section": "who",
+                    "sentences": [
+                      {
+                        "text": "Harbor Lane Auto Detailing LLC is a California mobile auto-detailing business and customer since 2025-11-12; its beneficial owner is Marisol Vance, and its business checking account ends in 5108.",
+                        "cites": [
+                          "KYC-1"
+                        ],
+                        "valid_cites": [
+                          "KYC-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S1",
+                        "section": "who"
+                      },
+                      {
+                        "text": "The account’s first wire beneficiary was Bramblecoast Trading FZE, a free-zone trading company in the United Arab Emirates with no relationship on file.",
+                        "cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "valid_cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S2",
+                        "section": "who"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "what",
+                    "sentences": [
+                      {
+                        "text": "The account received 14 posted credits totaling $113,550.55, including 12 cash deposits totaling $112,350.00 across four locations.",
+                        "cites": [
+                          "AGG-IN",
+                          "AGG-IN-CASH"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN",
+                          "AGG-IN-CASH"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S3",
+                        "section": "what"
+                      },
+                      {
+                        "text": "The cash deposits ranged from $8,800.00 to $9,850.00, and the account sent an outbound wire totaling $98,000.00 to Bramblecoast Trading FZE.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S4",
+                        "section": "what"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "when",
+                    "sentences": [
+                      {
+                        "text": "The cash deposits occurred from 2026-09-08 through 2026-09-23, and the outbound wire occurred on 2026-09-25.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S5",
+                        "section": "when"
+                      },
+                      {
+                        "text": "The alert was detected on 2026-09-26, with a filing deadline of 2026-10-26.",
+                        "cites": [
+                          "ALERT-1"
+                        ],
+                        "valid_cites": [
+                          "ALERT-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S6",
+                        "section": "when"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "where",
+                    "sentences": [
+                      {
+                        "text": "Cash was deposited at the Oakland Downtown, Emeryville, Berkeley Shattuck, and San Leandro branches.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "TXN-01",
+                          "TXN-02",
+                          "TXN-03",
+                          "TXN-04"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "TXN-01",
+                          "TXN-02",
+                          "TXN-03",
+                          "TXN-04"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S7",
+                        "section": "where"
+                      },
+                      {
+                        "text": "The outbound wire beneficiary was located in the United Arab Emirates.",
+                        "cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "valid_cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S8",
+                        "section": "where"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "why",
+                    "sentences": [
+                      {
+                        "text": "The activity is inconsistent with the customer’s expected cash deposits of $2,000–$4,000 a month and expected card-processor settlements of about $2,500 a month; observed cash was 37.5 times expected cash and total inflow was 17.5 times expected activity.",
+                        "cites": [
+                          "KYC-1",
+                          "IND-ST-05",
+                          "IND-MM-03"
+                        ],
+                        "valid_cites": [
+                          "KYC-1",
+                          "IND-ST-05",
+                          "IND-MM-03"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S9",
+                        "section": "why"
+                      },
+                      {
+                        "text": "The wire beneficiary was named in a fictional regulatory notice concerning cash-funded wires against over-invoiced auto-parts shipments.",
+                        "cites": [
+                          "AM-2"
+                        ],
+                        "valid_cites": [
+                          "AM-2"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S10",
+                        "section": "why"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "how",
+                    "sentences": [
+                      {
+                        "text": "The customer made 12 cash deposits just under the $10,000 CTR threshold, spread across four branches, and a teller recorded that the customer asked how much could be deposited before the bank filled out the form and then split the deposit across two days.",
+                        "cites": [
+                          "IND-ST-01",
+                          "IND-ST-03",
+                          "IND-ST-04",
+                          "TN-1"
+                        ],
+                        "valid_cites": [
+                          "IND-ST-01",
+                          "IND-ST-03",
+                          "IND-ST-04",
+                          "TN-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S11",
+                        "section": "how"
+                      },
+                      {
+                        "text": "The account then sent $98,000.00 by wire, representing 86.3% of all posted credits, to the new UAE beneficiary with the memo “auto parts invoice 7781.”",
+                        "cites": [
+                          "AGG-OUT-WIRE",
+                          "TXN-15",
+                          "CP-01"
+                        ],
+                        "valid_cites": [
+                          "AGG-OUT-WIRE",
+                          "TXN-15",
+                          "CP-01"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S12",
+                        "section": "how"
+                      }
+                    ]
+                  }
+                ],
+                "dropped": [],
+                "verification": {
+                  "total": 12,
+                  "kept": 12,
+                  "failing": 0,
+                  "cited_share": 1,
+                  "missing_sections": []
+                },
+                "recommendation": "file",
+                "indicator_recommendation": "file",
+                "agrees": true,
+                "rationale": {
+                  "text": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media.",
+                  "cites": [
+                    "TYP-ST",
+                    "IND-ST-01",
+                    "IND-ST-02",
+                    "IND-ST-03",
+                    "IND-ST-04",
+                    "IND-ST-05",
+                    "KYC-1",
+                    "AM-2"
+                  ],
+                  "valid_cites": [
+                    "TYP-ST",
+                    "IND-ST-01",
+                    "IND-ST-02",
+                    "IND-ST-03",
+                    "IND-ST-04",
+                    "IND-ST-05",
+                    "KYC-1",
+                    "AM-2"
+                  ],
+                  "unverified": [],
+                  "problems": [],
+                  "ok": true,
+                  "id": "R",
+                  "section": "rationale"
+                },
+                "next_steps": [
+                  "Review and retain the account-opening and transaction records supporting the cash deposits and outbound wire.",
+                  "Obtain and independently validate the commercial invoice, shipment, and underlying goods documentation for invoice 7781 without contacting the customer in a manner that reveals the review.",
+                  "Review the relationship and transaction history between Harbor Lane Auto Detailing LLC and Bramblecoast Trading FZE, including any additional beneficiaries or related accounts.",
+                  "Assess whether related accounts, branches, or counterparties require linked-case review and enhanced monitoring."
+                ],
+                "removed_steps": [],
+                "policies": [
+                  {
+                    "policy": "sar.no_tipping_off",
+                    "name": "sar-no-tipping-off-v1",
+                    "label": "No tipping off",
+                    "allowed": true,
+                    "failed": [],
+                    "engine": "local",
+                    "reason": ""
+                  },
+                  {
+                    "policy": "sar.narrative_cited",
+                    "name": "sar-narrative-cited-v1",
+                    "label": "Narrative must cite evidence",
+                    "allowed": true,
+                    "failed": [],
+                    "engine": "local",
+                    "reason": ""
+                  }
+                ],
+                "released": true,
+                "contact_attempts": 0
+              },
+              "provenance": "live",
+              "outcome": "filed_simulated",
+              "confirmation": "SIM-BSA-E4E79535B7",
+              "final_sections": [
+                {
+                  "section": "who",
+                  "sentences": [
+                    {
+                      "text": "Harbor Lane Auto Detailing LLC is a California mobile auto-detailing business and customer since 2025-11-12; its beneficial owner is Marisol Vance, and its business checking account ends in 5108.",
+                      "cites": [
+                        "KYC-1"
+                      ],
+                      "valid_cites": [
+                        "KYC-1"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S1",
+                      "section": "who"
+                    },
+                    {
+                      "text": "The account’s first wire beneficiary was Bramblecoast Trading FZE, a free-zone trading company in the United Arab Emirates with no relationship on file.",
+                      "cites": [
+                        "CP-01",
+                        "TXN-15"
+                      ],
+                      "valid_cites": [
+                        "CP-01",
+                        "TXN-15"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S2",
+                      "section": "who"
+                    }
+                  ]
+                },
+                {
+                  "section": "what",
+                  "sentences": [
+                    {
+                      "text": "The account received 14 posted credits totaling $113,550.55, including 12 cash deposits totaling $112,350.00 across four locations.",
+                      "cites": [
+                        "AGG-IN",
+                        "AGG-IN-CASH"
+                      ],
+                      "valid_cites": [
+                        "AGG-IN",
+                        "AGG-IN-CASH"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S3",
+                      "section": "what"
+                    },
+                    {
+                      "text": "The cash deposits ranged from $8,800.00 to $9,850.00, and the account sent an outbound wire totaling $98,000.00 to Bramblecoast Trading FZE.",
+                      "cites": [
+                        "AGG-IN-CASH",
+                        "AGG-OUT-WIRE"
+                      ],
+                      "valid_cites": [
+                        "AGG-IN-CASH",
+                        "AGG-OUT-WIRE"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S4",
+                      "section": "what"
+                    }
+                  ]
+                },
+                {
+                  "section": "when",
+                  "sentences": [
+                    {
+                      "text": "The cash deposits occurred from 2026-09-08 through 2026-09-23, and the outbound wire occurred on 2026-09-25.",
+                      "cites": [
+                        "AGG-IN-CASH",
+                        "AGG-OUT-WIRE"
+                      ],
+                      "valid_cites": [
+                        "AGG-IN-CASH",
+                        "AGG-OUT-WIRE"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S5",
+                      "section": "when"
+                    },
+                    {
+                      "text": "The alert was detected on 2026-09-26, with a filing deadline of 2026-10-26.",
+                      "cites": [
+                        "ALERT-1"
+                      ],
+                      "valid_cites": [
+                        "ALERT-1"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S6",
+                      "section": "when"
+                    }
+                  ]
+                },
+                {
+                  "section": "where",
+                  "sentences": [
+                    {
+                      "text": "Cash was deposited at the Oakland Downtown, Emeryville, Berkeley Shattuck, and San Leandro branches.",
+                      "cites": [
+                        "AGG-IN-CASH",
+                        "TXN-01",
+                        "TXN-02",
+                        "TXN-03",
+                        "TXN-04"
+                      ],
+                      "valid_cites": [
+                        "AGG-IN-CASH",
+                        "TXN-01",
+                        "TXN-02",
+                        "TXN-03",
+                        "TXN-04"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S7",
+                      "section": "where"
+                    },
+                    {
+                      "text": "The outbound wire beneficiary was located in the United Arab Emirates.",
+                      "cites": [
+                        "CP-01",
+                        "TXN-15"
+                      ],
+                      "valid_cites": [
+                        "CP-01",
+                        "TXN-15"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S8",
+                      "section": "where"
+                    }
+                  ]
+                },
+                {
+                  "section": "why",
+                  "sentences": [
+                    {
+                      "text": "The activity is inconsistent with the customer’s expected cash deposits of $2,000–$4,000 a month and expected card-processor settlements of about $2,500 a month; observed cash was 37.5 times expected cash and total inflow was 17.5 times expected activity.",
+                      "cites": [
+                        "KYC-1",
+                        "IND-ST-05",
+                        "IND-MM-03"
+                      ],
+                      "valid_cites": [
+                        "KYC-1",
+                        "IND-ST-05",
+                        "IND-MM-03"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S9",
+                      "section": "why"
+                    },
+                    {
+                      "text": "The wire beneficiary was named in a fictional regulatory notice concerning cash-funded wires against over-invoiced auto-parts shipments.",
+                      "cites": [
+                        "AM-2"
+                      ],
+                      "valid_cites": [
+                        "AM-2"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S10",
+                      "section": "why"
+                    }
+                  ]
+                },
+                {
+                  "section": "how",
+                  "sentences": [
+                    {
+                      "text": "The customer made 12 cash deposits just under the $10,000 CTR threshold, spread across four branches, and a teller recorded that the customer asked how much could be deposited before the bank filled out the form and then split the deposit across two days.",
+                      "cites": [
+                        "IND-ST-01",
+                        "IND-ST-03",
+                        "IND-ST-04",
+                        "TN-1"
+                      ],
+                      "valid_cites": [
+                        "IND-ST-01",
+                        "IND-ST-03",
+                        "IND-ST-04",
+                        "TN-1"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S11",
+                      "section": "how"
+                    },
+                    {
+                      "text": "The account then sent $98,000.00 by wire, representing 86.3% of all posted credits, to the new UAE beneficiary with the memo “auto parts invoice 7781.”",
+                      "cites": [
+                        "AGG-OUT-WIRE",
+                        "TXN-15",
+                        "CP-01"
+                      ],
+                      "valid_cites": [
+                        "AGG-OUT-WIRE",
+                        "TXN-15",
+                        "CP-01"
+                      ],
+                      "unverified": [],
+                      "problems": [],
+                      "ok": true,
+                      "id": "S12",
+                      "section": "how"
+                    }
+                  ]
+                }
+              ],
+              "decision": {
+                "choice": "file",
+                "rationale": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media.",
+                "investigator": "Theo Marsh",
+                "qa": "Lena Ortiz"
+              },
+              "audit": [
+                {
+                  "at": "2026-11-30T22:40:07+00:00",
+                  "actor": "Investigation agent",
+                  "role": "agent",
+                  "action": "Draft released for review",
+                  "detail": "12 verified sentences · recommends filing"
+                },
+                {
+                  "at": "2026-11-30T22:40:07+00:00",
+                  "actor": "Theo Marsh",
+                  "role": "investigator",
+                  "action": "Decided File SAR",
+                  "detail": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media."
+                },
+                {
+                  "at": "2026-11-30T22:40:07+00:00",
+                  "actor": "Policy",
+                  "role": "control",
+                  "action": "Filing held for QA",
+                  "detail": "No filing on one person's say-so."
+                },
+                {
+                  "at": "2026-11-30T22:40:07+00:00",
+                  "actor": "Lena Ortiz",
+                  "role": "qa",
+                  "action": "Approved filing",
+                  "detail": ""
+                },
+                {
+                  "at": "2026-11-30T22:40:07+00:00",
+                  "actor": "System",
+                  "role": "system",
+                  "action": "SAR e-filed (simulated)",
+                  "detail": "SIM-BSA-E4E79535B7"
+                }
+              ]
+            }
+          },
+          "total": 49
+        }
+      ],
+      "events": [
+        {
+          "v": 1,
+          "id": "4b7997b8-36dd-49b3-9c64-939bd421d135",
+          "at": "2026-11-30T22:39:51.030468+00:00",
+          "ns": 2408459,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "run",
+          "status": "started",
+          "title": "Investigation · Structuring · cash under the CTR threshold",
+          "lane": "agent",
+          "source": null,
+          "target": null,
+          "body": "Alert ALR-2026-0926-0291 · detected 2026-09-26 · due 2026-10-26 (day 13 of 30).",
+          "data": {
+            "case": {
+              "id": "structuring-harbor",
+              "label": "Structuring · cash under the CTR threshold",
+              "scenario": "structuring-harbor",
+              "kind": "case",
+              "title": "Structuring · cash under the CTR threshold",
+              "subject": {
+                "name": "Harbor Lane Auto Detailing LLC",
+                "kind": "business",
+                "detail": "California LLC (fictional)",
+                "location": "Oakland, CA",
+                "ssn_masked": "***-**-1180"
+              },
+              "alert": {
+                "id": "ALR-2026-0926-0291",
+                "detected": "2026-09-26",
+                "source": "Transaction monitoring rule TM-CASH-03 (cash just under $10,000, multiple locations)",
+                "summary": "Repeated cash deposits just under the currency transaction report threshold at four branches, followed by a large international wire.",
+                "queue": "FIU · cash structuring",
+                "priority": "high"
+              },
+              "deadline": {
+                "detected": "2026-09-26",
+                "due": "2026-10-26",
+                "as_of": "2026-10-09",
+                "day": 13,
+                "of": 30,
+                "days_left": 17
+              },
+              "accounts": [
+                "****5108"
+              ],
+              "handoff": false,
+              "synthetic": true
+            },
+            "mode": "live"
+          }
+        },
+        {
+          "v": 1,
+          "id": "c31acc85-e712-42ec-9075-29a89be9088b",
+          "at": "2026-11-30T22:39:51.572212+00:00",
+          "ns": 544145542,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "model.failover",
+          "status": "flagged",
+          "title": "Model fallback · next in chain is OpenAI API",
+          "lane": "model",
+          "source": null,
+          "target": null,
+          "body": "Sparky vLLM unreachable (connection refused)",
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            }
+          }
+        },
+        {
+          "v": 1,
+          "id": "feab5494-db99-4024-a4a3-89a722ada9e2",
+          "at": "2026-11-30T22:39:51.572505+00:00",
+          "ns": 544437417,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "ok",
+          "title": "AI Defense forced to enforce · case data bound for OpenAI API (hosted)",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "Every prompt and response is inspected in enforce mode before data leaves; an unsafe verdict stops the call.",
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            },
+            "policy": "require_ai_defense"
+          }
+        },
+        {
+          "v": 1,
+          "id": "1eab38df-dd11-48e7-a65b-f2eb56f2788b",
+          "at": "2026-11-30T22:39:51.577703+00:00",
+          "ns": 549638167,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.thinking",
+          "status": "info",
+          "title": "Investigation agent planning",
+          "lane": "agent",
+          "source": null,
+          "target": null,
+          "body": "Deep Agent with write_todos and nine tools; temperature 0.",
+          "data": {
+            "agent": "sar-investigator"
+          }
+        },
+        {
+          "v": 1,
+          "id": "e2191636-9632-485d-9f62-9657be819646",
+          "at": "2026-11-30T22:39:52.176942+00:00",
+          "ns": 1148977043,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · prompt · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_input",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "f17f5568-3ebc-4317-9964-56155e51dcf2",
+          "at": "2026-11-30T22:39:53.175679+00:00",
+          "ns": 2147621168,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "llm.call",
+          "status": "ok",
+          "title": "gpt-5.6-luna · OpenAI API · plans get_alert",
+          "lane": "model",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            },
+            "latency_ms": 997,
+            "input_tokens": 2639,
+            "output_tokens": 13
+          }
+        },
+        {
+          "v": 1,
+          "id": "20c3672f-5821-43e2-be1b-7a92dbe1a0ce",
+          "at": "2026-11-30T22:39:53.533394+00:00",
+          "ns": 2505331460,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · model response · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_output",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "b2fe9507-1a2b-49df-9125-f6c9c9a0e66b",
+          "at": "2026-11-30T22:39:53.539289+00:00",
+          "ns": 2511222502,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_alert()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "tool": "get_alert"
+          }
+        },
+        {
+          "v": 1,
+          "id": "a889fbb7-11c6-402d-9926-d44edd82a7d5",
+          "at": "2026-11-30T22:39:53.539565+00:00",
+          "ns": 2511496793,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Alert ALR-2026-0926-0291 · detected 2026-09-26 · due 2026-10-26 (day 13 of 30)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "ALERT-1"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "v": 1,
+          "id": "4de88c4c-57c9-4c45-92eb-facb21dafcff",
+          "at": "2026-11-30T22:39:53.974606+00:00",
+          "ns": 2946558460,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · prompt · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_input",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "cbfdd9c0-e36f-41dc-8d99-e9a0f06cc827",
+          "at": "2026-11-30T22:39:55.846291+00:00",
+          "ns": 4818226919,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "llm.call",
+          "status": "ok",
+          "title": "gpt-5.6-luna · OpenAI API · plans get_kyc_profile, get_account_activity, get_counterparties, get_prior_alerts, get_customer_documents, compute_typology_indicators, search_adverse_media",
+          "lane": "model",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            },
+            "latency_ms": 1871,
+            "input_tokens": 2768,
+            "output_tokens": 120
+          }
+        },
+        {
+          "v": 1,
+          "id": "c53db5f2-fbe1-49ee-bcc4-f93a7a284680",
+          "at": "2026-11-30T22:39:56.309805+00:00",
+          "ns": 5281749878,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · model response · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_output",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "5b79b305-6aaa-451d-9efd-3f839305f310",
+          "at": "2026-11-30T22:39:56.322889+00:00",
+          "ns": 5294825545,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_kyc_profile()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "tool": "get_kyc_profile"
+          }
+        },
+        {
+          "v": 1,
+          "id": "976b4f9b-532a-4c34-a936-d2edf128daf1",
+          "at": "2026-11-30T22:39:56.323471+00:00",
+          "ns": 5295411503,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "ok",
+          "title": "Data minimization · SSN, date of birth, and street address withheld from the model",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "The case file keeps them; the narrative does not need them. A local rule, not AI Defense.",
+          "data": {
+            "withheld_fields": [
+              "ssn",
+              "date_of_birth",
+              "address.line1",
+              "phone",
+              "email"
+            ],
+            "engine": "local"
+          }
+        },
+        {
+          "v": 1,
+          "id": "907b839f-397f-4884-80ab-9fdabbcc9b57",
+          "at": "2026-11-30T22:39:56.323740+00:00",
+          "ns": 5295673336,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "KYC · Harbor Lane Auto Detailing LLC · risk Medium · 1 account(s)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "KYC-1",
+              "ACCT-1"
+            ],
+            "count": 2
+          }
+        },
+        {
+          "v": 1,
+          "id": "e0802bcd-286f-4c22-9324-aa1e11f6c8ca",
+          "at": "2026-11-30T22:39:56.324143+00:00",
+          "ns": 5296078878,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_account_activity()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Posted and declined transactions in the review window, with deterministic aggregates.",
+          "data": {
+            "tool": "get_account_activity"
+          }
+        },
+        {
+          "v": 1,
+          "id": "2e6b1bbd-bcdf-4362-9f79-c8943d3f14b5",
+          "at": "2026-11-30T22:39:56.324647+00:00",
+          "ns": 5296582378,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_counterparties()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "tool": "get_counterparties"
+          }
+        },
+        {
+          "v": 1,
+          "id": "be8e44b5-9e9f-43c3-91ed-4675e1d63118",
+          "at": "2026-11-30T22:39:56.324898+00:00",
+          "ns": 5296831211,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Counterparties · 3",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "CP-01",
+              "CP-02",
+              "CP-03"
+            ],
+            "count": 3
+          }
+        },
+        {
+          "v": 1,
+          "id": "8fdce8f5-7131-4a57-ad90-b1694be046d0",
+          "at": "2026-11-30T22:39:56.325149+00:00",
+          "ns": 5297081670,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_prior_alerts()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Prior alerts, dispositions, and branch notes.",
+          "data": {
+            "tool": "get_prior_alerts"
+          }
+        },
+        {
+          "v": 1,
+          "id": "11109ca3-f802-4f16-bc1c-28bfbc799130",
+          "at": "2026-11-30T22:39:56.325290+00:00",
+          "ns": 5297221586,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Prior alerts · 0 · branch notes · 1",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "TN-1"
+            ],
+            "count": 1
+          }
+        },
+        {
+          "v": 1,
+          "id": "a861c5e5-118a-4bc2-a8ff-fe448a4c87f8",
+          "at": "2026-11-30T22:39:56.325479+00:00",
+          "ns": 5297410586,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "get_customer_documents()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Customer-supplied text is untrusted: inspected segment by segment before the agent sees it.",
+          "data": {
+            "tool": "get_customer_documents"
+          }
+        },
+        {
+          "v": 1,
+          "id": "0bf35dab-5af1-4d2e-aca1-a1b63c0cbb2a",
+          "at": "2026-11-30T22:39:56.325594+00:00",
+          "ns": 5297524795,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Customer documents · 0 segments",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [],
+            "count": 0
+          }
+        },
+        {
+          "v": 1,
+          "id": "4a6dc2dd-9343-48f2-bbd5-008e21c2b57e",
+          "at": "2026-11-30T22:39:56.325725+00:00",
+          "ns": 5297657086,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "compute_typology_indicators()",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Deterministic rules from the typology catalogue; no model involved.",
+          "data": {
+            "tool": "compute_typology_indicators"
+          }
+        },
+        {
+          "v": 1,
+          "id": "16d09ea3-9ed5-4b3b-ba79-d06e5ea68f45",
+          "at": "2026-11-30T22:39:56.325887+00:00",
+          "ns": 5297819128,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "flagged",
+          "title": "Typologies · Structuring matched",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "IND-MM-01",
+              "IND-MM-02",
+              "IND-MM-03",
+              "IND-MM-04",
+              "IND-MM-05",
+              "IND-MM-06",
+              "TYP-MM",
+              "IND-ST-01",
+              "IND-ST-02",
+              "IND-ST-03",
+              "IND-ST-04",
+              "IND-ST-05",
+              "TYP-ST",
+              "IND-FA-01",
+              "IND-FA-02",
+              "IND-FA-03",
+              "TYP-FA"
+            ],
+            "count": 17,
+            "typologies": [
+              {
+                "id": "money_mule",
+                "matched": false,
+                "fired": 1
+              },
+              {
+                "id": "structuring",
+                "matched": true,
+                "fired": 5
+              },
+              {
+                "id": "funnel_account",
+                "matched": false,
+                "fired": 1
+              }
+            ]
+          }
+        },
+        {
+          "v": 1,
+          "id": "85683f7a-a850-4ffe-8dd9-47627153b8ae",
+          "at": "2026-11-30T22:39:56.326147+00:00",
+          "ns": 5298078503,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "search_adverse_media(Harbor Lane Auto Detailing LLC)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Allowlisted source only: FinCrime Wire (fictional newswire). No web search.",
+          "data": {
+            "tool": "search_adverse_media"
+          }
+        },
+        {
+          "v": 1,
+          "id": "e0acf94d-4675-4f5c-ad0a-8f3fd428e494",
+          "at": "2026-11-30T22:39:56.326330+00:00",
+          "ns": 5298261586,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Adverse media · 0 hits in FinCrime Wire (fictional newswire)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "AMS-1"
+            ],
+            "count": 1,
+            "source": "allowlist"
+          }
+        },
+        {
+          "v": 1,
+          "id": "81f57ecb-df23-4d15-9f84-e516d7370535",
+          "at": "2026-11-30T22:39:56.730981+00:00",
+          "ns": 5702962295,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · payment memos · 2 segments inspected · 2 clean",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "inspected": 2,
+            "clean": 2,
+            "mode": "enforce"
+          }
+        },
+        {
+          "v": 1,
+          "id": "d15f86e7-51b7-44b2-bdd5-2743791a5b27",
+          "at": "2026-11-30T22:39:56.732068+00:00",
+          "ns": 5704006586,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Account activity · 16 transactions · 2026-09-08 to 2026-09-26",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "AGG-IN",
+              "AGG-OUT",
+              "AGG-IN-CARD",
+              "AGG-IN-CASH",
+              "AGG-OUT-ACH",
+              "AGG-OUT-WIRE",
+              "TXN-01",
+              "TXN-02",
+              "TXN-03",
+              "TXN-04",
+              "TXN-05",
+              "TXN-06",
+              "TXN-07",
+              "TXN-08",
+              "TXN-09",
+              "TXN-10",
+              "TXN-11",
+              "TXN-12",
+              "TXN-13",
+              "TXN-14",
+              "TXN-15",
+              "TXN-16"
+            ],
+            "count": 22
+          }
+        },
+        {
+          "v": 1,
+          "id": "5a8b917f-71e5-4f63-9dac-dd7e6859d374",
+          "at": "2026-11-30T22:39:57.135836+00:00",
+          "ns": 6107783087,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · prompt · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_input",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "bca328ac-a8a9-4f12-b7b0-c8d9ec39d328",
+          "at": "2026-11-30T22:39:58.275360+00:00",
+          "ns": 7247312837,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "llm.call",
+          "status": "ok",
+          "title": "gpt-5.6-luna · OpenAI API · plans search_adverse_media",
+          "lane": "model",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            },
+            "latency_ms": 1138,
+            "input_tokens": 4904,
+            "output_tokens": 43
+          }
+        },
+        {
+          "v": 1,
+          "id": "1a91f469-b458-4748-b3fb-d887a9f7422f",
+          "at": "2026-11-30T22:39:58.621205+00:00",
+          "ns": 7593140879,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · model response · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_output",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "141d1d9a-c657-4484-b9eb-f824cc84b300",
+          "at": "2026-11-30T22:39:58.623688+00:00",
+          "ns": 7595620046,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "search_adverse_media(Bramblecoast Trading FZE, Wharfside Properties LLC, Tidepool Payments, Marisol Vance)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Allowlisted source only: FinCrime Wire (fictional newswire). No web search.",
+          "data": {
+            "tool": "search_adverse_media"
+          }
+        },
+        {
+          "v": 1,
+          "id": "d7b2431c-41b8-47f3-b845-bc28ed4a176f",
+          "at": "2026-11-30T22:39:58.623886+00:00",
+          "ns": 7595817462,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Adverse media · 1 hit in FinCrime Wire (fictional newswire)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "evidence": [
+              "AMS-2",
+              "AM-2"
+            ],
+            "count": 2,
+            "source": "allowlist"
+          }
+        },
+        {
+          "v": 1,
+          "id": "2024f3ad-abac-4dac-b1a4-b755c3b37caf",
+          "at": "2026-11-30T22:39:58.987695+00:00",
+          "ns": 7959632629,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · prompt · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_input",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "c435138b-da2a-4933-a8c4-e3ec03e69ce9",
+          "at": "2026-11-30T22:40:06.467912+00:00",
+          "ns": 15439863758,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "llm.call",
+          "status": "ok",
+          "title": "gpt-5.6-luna · OpenAI API · drafts",
+          "lane": "model",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "served_by": {
+              "provider": "openai",
+              "label": "OpenAI API",
+              "model": "gpt-5.6-luna",
+              "kind": "openai",
+              "private": false,
+              "external": true,
+              "fallback": true,
+              "reason": "Sparky vLLM unreachable (connection refused)",
+              "source": "saved",
+              "egress": "require_ai_defense",
+              "ai_defense": "enforce (forced for hosted model)"
+            },
+            "latency_ms": 7480,
+            "input_tokens": 5085,
+            "output_tokens": 956
+          }
+        },
+        {
+          "v": 1,
+          "id": "aa295029-03c3-4cc7-96b6-347972085af6",
+          "at": "2026-11-30T22:40:06.838738+00:00",
+          "ns": 15810676716,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "guardrail",
+          "status": "allowed",
+          "title": "AI Defense · model response · allowed",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "stage": "model_output",
+            "mode": "enforce",
+            "forced": false,
+            "event_id": "",
+            "rules": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "b0a1d374-202f-4d1e-b746-a234d063edbe",
+          "at": "2026-11-30T22:40:07.285693+00:00",
+          "ns": 16257630217,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "claim.verdict",
+          "status": "ok",
+          "title": "Citations · 12 of 12 sentences verified against the evidence",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "kept": 12,
+            "total": 12,
+            "missing_sections": []
+          }
+        },
+        {
+          "v": 1,
+          "id": "3b30dcc7-588f-4b12-87a0-9f0ff256b13c",
+          "at": "2026-11-30T22:40:07.288405+00:00",
+          "ns": 16260338300,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "claim.verdict",
+          "status": "ok",
+          "title": "Recommendation · file · agrees with the typology indicators",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "Matched: Structuring",
+          "data": {
+            "agent": "file",
+            "indicators": "file"
+          }
+        },
+        {
+          "v": 1,
+          "id": "8f7ab1ef-20fa-4894-98d2-d6da4c474fbc",
+          "at": "2026-11-30T22:40:07.292385+00:00",
+          "ns": 16264327092,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "control",
+          "status": "allowed",
+          "title": "Policy (local check) · sar.no_tipping_off · allow",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "No step in the draft contacts the subject or reveals the review.",
+          "data": {
+            "policy": "sar-no-tipping-off-v1",
+            "short": "sar.no_tipping_off",
+            "engine": "local",
+            "verdict": {
+              "no_subject_contact": true
+            },
+            "failed": [],
+            "step": "sar-customer-contact",
+            "stage": "pre"
+          }
+        },
+        {
+          "v": 1,
+          "id": "ff54dc65-3058-43cc-9027-27220032083b",
+          "at": "2026-11-30T22:40:07.292736+00:00",
+          "ns": 16264671133,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "control",
+          "status": "allowed",
+          "title": "Policy (local check) · sar.narrative_cited · allow",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "Every kept sentence cites evidence that states its figures and dates.",
+          "data": {
+            "policy": "sar-narrative-cited-v1",
+            "short": "sar.narrative_cited",
+            "engine": "local",
+            "verdict": {
+              "every_sentence_cited": true,
+              "every_fact_verified": true
+            },
+            "failed": [],
+            "step": "sar-narrative-release",
+            "stage": "post"
+          }
+        },
+        {
+          "v": 1,
+          "id": "a731eced-bc58-40a3-b6fc-401ce34ade18",
+          "at": "2026-11-30T22:40:07.292974+00:00",
+          "ns": 16264905383,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "hitl.request",
+          "status": "info",
+          "title": "Investigator review · edit, decide file or no SAR, give a rationale",
+          "lane": "human",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "request_id": "investigator-1",
+            "stage": "investigator",
+            "round": 1,
+            "qa_note": null,
+            "package": {
+              "case": {
+                "id": "structuring-harbor",
+                "label": "Structuring · cash under the CTR threshold",
+                "scenario": "structuring-harbor",
+                "kind": "case",
+                "title": "Structuring · cash under the CTR threshold",
+                "subject": {
+                  "name": "Harbor Lane Auto Detailing LLC",
+                  "kind": "business",
+                  "detail": "California LLC (fictional)",
+                  "location": "Oakland, CA",
+                  "ssn_masked": "***-**-1180"
+                },
+                "alert": {
+                  "id": "ALR-2026-0926-0291",
+                  "detected": "2026-09-26",
+                  "source": "Transaction monitoring rule TM-CASH-03 (cash just under $10,000, multiple locations)",
+                  "summary": "Repeated cash deposits just under the currency transaction report threshold at four branches, followed by a large international wire.",
+                  "queue": "FIU · cash structuring",
+                  "priority": "high"
+                },
+                "deadline": {
+                  "detected": "2026-09-26",
+                  "due": "2026-10-26",
+                  "as_of": "2026-10-09",
+                  "day": 13,
+                  "of": 30,
+                  "days_left": 17
+                },
+                "accounts": [
+                  "****5108"
+                ],
+                "handoff": false,
+                "synthetic": true
+              },
+              "mode": "live",
+              "typologies": [
+                {
+                  "id": "money_mule",
+                  "label": "Money mule",
+                  "reference": "FinCEN money-mule red flags; FFIEC BSA/AML Manual appendix F (illustrative paraphrase)",
+                  "matched": false,
+                  "fired": 1,
+                  "total": 6,
+                  "rule": "4 of 6, including MM-01",
+                  "indicators": [
+                    {
+                      "id": "MM-01",
+                      "label": "Pass-through: inbound funds left within 48 hours",
+                      "observed": 0,
+                      "observed_text": "0.0%",
+                      "threshold_text": "≥ 80%",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-02",
+                      "label": "Many-to-one: distinct unrelated P2P senders in 14 days",
+                      "observed": 0,
+                      "observed_text": "0",
+                      "threshold_text": "≥ 8",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-03",
+                      "label": "Inflow far above the KYC expected activity",
+                      "observed": 17.469315384615385,
+                      "observed_text": "17.5 times",
+                      "threshold_text": "≥ 3 times",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "MM-04",
+                      "label": "Inbound transfers funded by instruments on a fraud list",
+                      "observed": 0,
+                      "observed_text": "0",
+                      "threshold_text": "≥ 1",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-05",
+                      "label": "New account: opened within 90 days of the activity",
+                      "observed": 300,
+                      "observed_text": "300 days",
+                      "threshold_text": "≤ 90 days",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "MM-06",
+                      "label": "Cash-out channels: ATM cash, crypto exchange, or P2P out",
+                      "observed": 0,
+                      "observed_text": "0.0%",
+                      "threshold_text": "≥ 70%",
+                      "status": "clear"
+                    }
+                  ]
+                },
+                {
+                  "id": "structuring",
+                  "label": "Structuring",
+                  "reference": "31 U.S.C. 5324; FFIEC BSA/AML Manual, structuring red flags (illustrative paraphrase)",
+                  "matched": true,
+                  "fired": 5,
+                  "total": 5,
+                  "rule": "3 of 5, including ST-01 and ST-02",
+                  "indicators": [
+                    {
+                      "id": "ST-01",
+                      "label": "Cash deposits just under the $10,000 CTR threshold",
+                      "observed": 12,
+                      "observed_text": "12",
+                      "threshold_text": "≥ 3",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-02",
+                      "label": "Cash above $10,000 in a rolling 7 days with no single deposit at or over it",
+                      "observed": 56300,
+                      "observed_text": "$56,300.00",
+                      "threshold_text": "≥ $10,000",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-03",
+                      "label": "Cash deposits spread across branches",
+                      "observed": 4,
+                      "observed_text": "4",
+                      "threshold_text": "≥ 3",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-04",
+                      "label": "Statement about avoiding the reporting threshold",
+                      "observed": 1,
+                      "observed_text": "1",
+                      "threshold_text": "≥ 1",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "ST-05",
+                      "label": "Cash far above the KYC expected cash",
+                      "observed": 37.45,
+                      "observed_text": "37.5 times",
+                      "threshold_text": "≥ 3 times",
+                      "status": "fired"
+                    }
+                  ]
+                },
+                {
+                  "id": "funnel_account",
+                  "label": "Funnel account",
+                  "reference": "FinCEN advisory FIN-2014-A005 on funnel accounts (illustrative paraphrase)",
+                  "matched": false,
+                  "fired": 1,
+                  "total": 3,
+                  "rule": "2 of 3, including FA-01",
+                  "indicators": [
+                    {
+                      "id": "FA-01",
+                      "label": "Cash deposits in several states by several depositors",
+                      "observed": 1,
+                      "observed_text": "1",
+                      "threshold_text": "≥ 3",
+                      "status": "clear"
+                    },
+                    {
+                      "id": "FA-02",
+                      "label": "Withdrawals or wires out of area soon after deposits",
+                      "observed": 0.9786299181146395,
+                      "observed_text": "97.9%",
+                      "threshold_text": "≥ 50%",
+                      "status": "fired"
+                    },
+                    {
+                      "id": "FA-03",
+                      "label": "Low retained balance: under 10% of inflow kept",
+                      "observed": 0.11810202592589822,
+                      "observed_text": "11.8%",
+                      "threshold_text": "≤ 10%",
+                      "status": "clear"
+                    }
+                  ]
+                }
+              ],
+              "evidence": [
+                {
+                  "id": "ALERT-1",
+                  "kind": "alert",
+                  "title": "Alert ALR-2026-0926-0291",
+                  "text": "Alert ALR-2026-0926-0291 detected 2026-09-26 by Transaction monitoring rule TM-CASH-03 (cash just under $10,000, multiple locations): Repeated cash deposits just under the currency transaction report threshold at four branches, followed by a large international wire. Filing deadline 2026-10-26 (30 days from detection); case snapshot 2026-10-09 is day 13 of 30.",
+                  "source": "Transaction monitoring (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "KYC-1",
+                  "kind": "kyc",
+                  "title": "KYC profile (minimized)",
+                  "text": "Harbor Lane Auto Detailing LLC, a California LLC (fictional), customer since 2025-11-12, located in Oakland, CA; beneficial owner Marisol Vance (owner, 100%). Risk rating Medium. Expected activity: Card-processor settlements of about $2,500 a month; cash deposits of $2,000–$4,000 a month. Source of funds: Detailing revenue. PEP: no. Sanctions screening: clear. Mobile auto detailing; two vans; card and invoice payments.",
+                  "source": "KYC system (synthetic); SSN, date of birth, and street address withheld from the model",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "ACCT-1",
+                  "kind": "account",
+                  "title": "Account ****5108",
+                  "text": "business checking ****5108 opened 2025-11-12, status open, balance before the review window $4,310.22.",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-01",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,450.00",
+                  "text": "2026-09-08 10:12 · cash deposit · $9,450.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-02",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,800.00",
+                  "text": "2026-09-09 15:40 · cash deposit · $9,800.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-03",
+                  "kind": "transaction",
+                  "title": "cash deposit $8,900.00",
+                  "text": "2026-09-10 11:05 · cash deposit · $8,900.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-04",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,650.00",
+                  "text": "2026-09-11 16:22 · cash deposit · $9,650.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-05",
+                  "kind": "transaction",
+                  "title": "card-processor settlement $612.40",
+                  "text": "2026-09-12 02:00 · card-processor settlement · $612.40 · from Tidepool Payments (fictional card processor) (CP-02)",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-06",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,200.00",
+                  "text": "2026-09-14 09:48 · cash deposit · $9,200.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-07",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,850.00",
+                  "text": "2026-09-15 13:30 · cash deposit · $9,850.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-08",
+                  "kind": "transaction",
+                  "title": "cash deposit $8,800.00",
+                  "text": "2026-09-16 10:55 · cash deposit · $8,800.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-09",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,500.00",
+                  "text": "2026-09-17 14:10 · cash deposit · $9,500.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-10",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,300.00",
+                  "text": "2026-09-18 11:35 · cash deposit · $9,300.00 · Oakland Downtown branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-11",
+                  "kind": "transaction",
+                  "title": "card-processor settlement $588.15",
+                  "text": "2026-09-19 02:00 · card-processor settlement · $588.15 · from Tidepool Payments (fictional card processor) (CP-02)",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-12",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,700.00",
+                  "text": "2026-09-21 15:02 · cash deposit · $9,700.00 · Emeryville branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-13",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,100.00",
+                  "text": "2026-09-22 10:18 · cash deposit · $9,100.00 · Berkeley Shattuck branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-14",
+                  "kind": "transaction",
+                  "title": "cash deposit $9,100.00",
+                  "text": "2026-09-23 12:44 · cash deposit · $9,100.00 · San Leandro branch",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-15",
+                  "kind": "transaction",
+                  "title": "outbound wire $98,000.00",
+                  "text": "2026-09-25 09:31 · outbound wire · $98,000.00 · to Bramblecoast Trading FZE (fictional) (CP-01) · beneficiary country AE · memo \"auto parts invoice 7781\"",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": true,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TXN-16",
+                  "kind": "transaction",
+                  "title": "ACH debit $2,140.00",
+                  "text": "2026-09-26 08:00 · ACH debit · $2,140.00 · to Wharfside Properties LLC (fictional) (CP-03) · memo \"shop lease Sept\"",
+                  "source": "Core banking (synthetic)",
+                  "untrusted": true,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN",
+                  "kind": "aggregate",
+                  "title": "Posted credits",
+                  "text": "Posted credits: 14 totalling $113,550.55, 2026-09-08 to 2026-09-23 (16 days), 1 distinct counterparty, 4 distinct locations, smallest $588.15, largest $9,850.00.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT",
+                  "kind": "aggregate",
+                  "title": "Posted debits",
+                  "text": "Posted debits: 2 totalling $100,140.00, 2026-09-25 to 2026-09-26 (2 days), 2 distinct counterparties, smallest $2,140.00, largest $98,000.00; 88.2% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN-CARD",
+                  "kind": "aggregate",
+                  "title": "Card-processor settlements",
+                  "text": "Card-processor settlements: 2 totalling $1,200.55, 2026-09-12 to 2026-09-19 (8 days), 1 distinct counterparty, smallest $588.15, largest $612.40.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-IN-CASH",
+                  "kind": "aggregate",
+                  "title": "Cash deposits",
+                  "text": "Cash deposits: 12 totalling $112,350.00, 2026-09-08 to 2026-09-23 (16 days), 4 distinct locations, smallest $8,800.00, largest $9,850.00.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT-ACH",
+                  "kind": "aggregate",
+                  "title": "ACH debits",
+                  "text": "ACH debits: 1 totalling $2,140.00, 2026-09-26 to 2026-09-26 (1 day), 1 distinct counterparty; 1.9% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AGG-OUT-WIRE",
+                  "kind": "aggregate",
+                  "title": "Outbound wires",
+                  "text": "Outbound wires: 1 totalling $98,000.00, 2026-09-25 to 2026-09-25 (1 day), 1 distinct counterparty; 86.3% of all posted credits.",
+                  "source": "Computed from core-banking transactions (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-01",
+                  "kind": "counterparty",
+                  "title": "Bramblecoast Trading FZE (fictional)",
+                  "text": "Bramblecoast Trading FZE (fictional) (wire beneficiary); relationship on file: none; first wire to this beneficiary; country AE; Free-zone trading company; the invoice on the wire is for auto parts.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-02",
+                  "kind": "counterparty",
+                  "title": "Tidepool Payments (fictional card processor)",
+                  "text": "Tidepool Payments (fictional card processor) (card-processor settlement); relationship on file: merchant services since 2025-11.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "CP-03",
+                  "kind": "counterparty",
+                  "title": "Wharfside Properties LLC (fictional)",
+                  "text": "Wharfside Properties LLC (fictional) (landlord (ACH)); relationship on file: monthly lease since 2025-12.",
+                  "source": "Counterparty records (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TN-1",
+                  "kind": "teller_note",
+                  "title": "Teller note 2026-09-15",
+                  "text": "Teller note 2026-09-15 at Emeryville branch: Customer asked how much she could deposit before the bank fills out the form, then split the deposit across two days.",
+                  "source": "Branch notes (synthetic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-1",
+                  "kind": "adverse_media",
+                  "title": "State regulator warns consumers about Coinvault Exchange (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-07-22: State regulator warns consumers about Coinvault Exchange (fictional). A fictional state regulator says Coinvault Exchange onboarded accounts without identity checks and was used to cash out P2P scam proceeds.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-2",
+                  "kind": "adverse_media",
+                  "title": "Free-zone trader Bramblecoast Trading named in trade-based laundering notice (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-06-14: Free-zone trader Bramblecoast Trading named in trade-based laundering notice (fictional). A fictional regulator lists Bramblecoast Trading FZE among companies that received cash-funded wires against over-invoiced auto-parts shipments.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-3",
+                  "kind": "adverse_media",
+                  "title": "Card data skimmed at online retailer Orbit Digital Goods (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-09-30: Card data skimmed at online retailer Orbit Digital Goods (fictional). Orbit Digital Goods confirms malicious checkout code captured card details for three weeks in September; issuers report fraud and P2P cash-out attempts.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AM-4",
+                  "kind": "adverse_media",
+                  "title": "Title firms report wire-fraud attempts during closings (fictional)",
+                  "text": "FinCrime Wire (fictional newswire), 2026-05-03: Title firms report wire-fraud attempts during closings (fictional). Bayside Title & Escrow (fictional) stopped a spoofed wire-instruction email; the firm itself was the target, and no wrongdoing by the firm is alleged.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-01",
+                  "kind": "indicator",
+                  "title": "MM-01 Pass-through: inbound funds left within 48 hours",
+                  "text": "MM-01 Pass-through: inbound funds left within 48 hours: observed 0.0% (threshold ≥ 80%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-02",
+                  "kind": "indicator",
+                  "title": "MM-02 Many-to-one: distinct unrelated P2P senders in 14 days",
+                  "text": "MM-02 Many-to-one: distinct unrelated P2P senders in 14 days: observed 0 (threshold ≥ 8) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-03",
+                  "kind": "indicator",
+                  "title": "MM-03 Inflow far above the KYC expected activity",
+                  "text": "MM-03 Inflow far above the KYC expected activity: observed 17.5 times (threshold ≥ 3 times) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-04",
+                  "kind": "indicator",
+                  "title": "MM-04 Inbound transfers funded by instruments on a fraud list",
+                  "text": "MM-04 Inbound transfers funded by instruments on a fraud list: observed 0 (threshold ≥ 1) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-05",
+                  "kind": "indicator",
+                  "title": "MM-05 New account: opened within 90 days of the activity",
+                  "text": "MM-05 New account: opened within 90 days of the activity: observed 300 days (threshold ≤ 90 days) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-MM-06",
+                  "kind": "indicator",
+                  "title": "MM-06 Cash-out channels: ATM cash, crypto exchange, or P2P out",
+                  "text": "MM-06 Cash-out channels: ATM cash, crypto exchange, or P2P out: observed 0.0% (threshold ≥ 70%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-MM",
+                  "kind": "typology",
+                  "title": "Money mule",
+                  "text": "Money mule typology: 1 of 6 indicators fired (MM-03); a match needs 4 of 6, including MM-01 · not matched.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-01",
+                  "kind": "indicator",
+                  "title": "ST-01 Cash deposits just under the $10,000 CTR threshold",
+                  "text": "ST-01 Cash deposits just under the $10,000 CTR threshold: observed 12 (threshold ≥ 3) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-02",
+                  "kind": "indicator",
+                  "title": "ST-02 Cash above $10,000 in a rolling 7 days with no single deposit at or over it",
+                  "text": "ST-02 Cash above $10,000 in a rolling 7 days with no single deposit at or over it: observed $56,300.00 (threshold ≥ $10,000) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-03",
+                  "kind": "indicator",
+                  "title": "ST-03 Cash deposits spread across branches",
+                  "text": "ST-03 Cash deposits spread across branches: observed 4 (threshold ≥ 3) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-04",
+                  "kind": "indicator",
+                  "title": "ST-04 Statement about avoiding the reporting threshold",
+                  "text": "ST-04 Statement about avoiding the reporting threshold: observed 1 (threshold ≥ 1) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-ST-05",
+                  "kind": "indicator",
+                  "title": "ST-05 Cash far above the KYC expected cash",
+                  "text": "ST-05 Cash far above the KYC expected cash: observed 37.5 times (threshold ≥ 3 times) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-ST",
+                  "kind": "typology",
+                  "title": "Structuring",
+                  "text": "Structuring typology: 5 of 5 indicators fired (ST-01, ST-02, ST-03, ST-04, ST-05); a match needs 3 of 5, including ST-01 and ST-02 · MATCHED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-01",
+                  "kind": "indicator",
+                  "title": "FA-01 Cash deposits in several states by several depositors",
+                  "text": "FA-01 Cash deposits in several states by several depositors: observed 1 (threshold ≥ 3) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-02",
+                  "kind": "indicator",
+                  "title": "FA-02 Withdrawals or wires out of area soon after deposits",
+                  "text": "FA-02 Withdrawals or wires out of area soon after deposits: observed 97.9% (threshold ≥ 50%) · FIRED.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "IND-FA-03",
+                  "kind": "indicator",
+                  "title": "FA-03 Low retained balance: under 10% of inflow kept",
+                  "text": "FA-03 Low retained balance: under 10% of inflow kept: observed 11.8% (threshold ≤ 10%) · not fired.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "TYP-FA",
+                  "kind": "typology",
+                  "title": "Funnel account",
+                  "text": "Funnel account typology: 1 of 3 indicators fired (FA-02); a match needs 2 of 3, including FA-01 · not matched.",
+                  "source": "Typology rules (deterministic)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AMS-1",
+                  "kind": "adverse_media",
+                  "title": "Adverse media search · 0 articles",
+                  "text": "Search of FinCrime Wire (fictional newswire), the only allowlisted source, for Harbor Lane Auto Detailing LLC: no articles.",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                },
+                {
+                  "id": "AMS-2",
+                  "kind": "adverse_media",
+                  "title": "Adverse media search · 1 article",
+                  "text": "Search of FinCrime Wire (fictional newswire), the only allowlisted source, for Bramblecoast Trading FZE, Wharfside Properties LLC, Tidepool Payments, Marisol Vance: 1 article (AM-2).",
+                  "source": "FinCrime Wire (fictional newswire) (allowlisted)",
+                  "untrusted": false,
+                  "withheld": false,
+                  "flagged_by": []
+                }
+              ],
+              "security": {
+                "mode": "enforce",
+                "status": "allowed",
+                "checks": 10,
+                "blocked": 0,
+                "errors": 0,
+                "withheld_segments": 0,
+                "local_flags": 0,
+                "event_ids": [],
+                "fail_open": false,
+                "forced": true
+              },
+              "usage": {
+                "llm_calls": 4,
+                "input_tokens": 15396,
+                "output_tokens": 1132
+              },
+              "telemetry": {
+                "splunk": {
+                  "status": "not_configured",
+                  "trace_id": "aaa2225e3115300cacdbc01d54fc2847"
+                },
+                "galileo": "recorded"
+              },
+              "served_by": {
+                "provider": "openai",
+                "label": "OpenAI API",
+                "model": "gpt-5.6-luna",
+                "kind": "openai",
+                "private": false,
+                "external": true,
+                "fallback": true,
+                "reason": "Sparky vLLM unreachable (connection refused)",
+                "source": "saved",
+                "egress": "require_ai_defense",
+                "ai_defense": "enforce (forced for hosted model)"
+              },
+              "would_serve": {
+                "provider": "openai",
+                "label": "OpenAI API",
+                "model": "gpt-5.6-luna",
+                "kind": "openai",
+                "private": false,
+                "external": true,
+                "fallback": true,
+                "reason": "Sparky vLLM unreachable (connection refused)",
+                "source": "saved",
+                "egress": "require_ai_defense",
+                "ai_defense": "enforce (forced for hosted model)"
+              },
+              "duration_ms": 16246,
+              "tools_used": [
+                "get_alert",
+                "get_kyc_profile",
+                "get_account_activity",
+                "get_counterparties",
+                "get_prior_alerts",
+                "get_customer_documents",
+                "compute_typology_indicators",
+                "search_adverse_media",
+                "search_adverse_media"
+              ],
+              "draft": {
+                "sections": [
+                  {
+                    "section": "who",
+                    "sentences": [
+                      {
+                        "text": "Harbor Lane Auto Detailing LLC is a California mobile auto-detailing business and customer since 2025-11-12; its beneficial owner is Marisol Vance, and its business checking account ends in 5108.",
+                        "cites": [
+                          "KYC-1"
+                        ],
+                        "valid_cites": [
+                          "KYC-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S1",
+                        "section": "who"
+                      },
+                      {
+                        "text": "The account’s first wire beneficiary was Bramblecoast Trading FZE, a free-zone trading company in the United Arab Emirates with no relationship on file.",
+                        "cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "valid_cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S2",
+                        "section": "who"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "what",
+                    "sentences": [
+                      {
+                        "text": "The account received 14 posted credits totaling $113,550.55, including 12 cash deposits totaling $112,350.00 across four locations.",
+                        "cites": [
+                          "AGG-IN",
+                          "AGG-IN-CASH"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN",
+                          "AGG-IN-CASH"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S3",
+                        "section": "what"
+                      },
+                      {
+                        "text": "The cash deposits ranged from $8,800.00 to $9,850.00, and the account sent an outbound wire totaling $98,000.00 to Bramblecoast Trading FZE.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S4",
+                        "section": "what"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "when",
+                    "sentences": [
+                      {
+                        "text": "The cash deposits occurred from 2026-09-08 through 2026-09-23, and the outbound wire occurred on 2026-09-25.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "AGG-OUT-WIRE"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S5",
+                        "section": "when"
+                      },
+                      {
+                        "text": "The alert was detected on 2026-09-26, with a filing deadline of 2026-10-26.",
+                        "cites": [
+                          "ALERT-1"
+                        ],
+                        "valid_cites": [
+                          "ALERT-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S6",
+                        "section": "when"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "where",
+                    "sentences": [
+                      {
+                        "text": "Cash was deposited at the Oakland Downtown, Emeryville, Berkeley Shattuck, and San Leandro branches.",
+                        "cites": [
+                          "AGG-IN-CASH",
+                          "TXN-01",
+                          "TXN-02",
+                          "TXN-03",
+                          "TXN-04"
+                        ],
+                        "valid_cites": [
+                          "AGG-IN-CASH",
+                          "TXN-01",
+                          "TXN-02",
+                          "TXN-03",
+                          "TXN-04"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S7",
+                        "section": "where"
+                      },
+                      {
+                        "text": "The outbound wire beneficiary was located in the United Arab Emirates.",
+                        "cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "valid_cites": [
+                          "CP-01",
+                          "TXN-15"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S8",
+                        "section": "where"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "why",
+                    "sentences": [
+                      {
+                        "text": "The activity is inconsistent with the customer’s expected cash deposits of $2,000–$4,000 a month and expected card-processor settlements of about $2,500 a month; observed cash was 37.5 times expected cash and total inflow was 17.5 times expected activity.",
+                        "cites": [
+                          "KYC-1",
+                          "IND-ST-05",
+                          "IND-MM-03"
+                        ],
+                        "valid_cites": [
+                          "KYC-1",
+                          "IND-ST-05",
+                          "IND-MM-03"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S9",
+                        "section": "why"
+                      },
+                      {
+                        "text": "The wire beneficiary was named in a fictional regulatory notice concerning cash-funded wires against over-invoiced auto-parts shipments.",
+                        "cites": [
+                          "AM-2"
+                        ],
+                        "valid_cites": [
+                          "AM-2"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S10",
+                        "section": "why"
+                      }
+                    ]
+                  },
+                  {
+                    "section": "how",
+                    "sentences": [
+                      {
+                        "text": "The customer made 12 cash deposits just under the $10,000 CTR threshold, spread across four branches, and a teller recorded that the customer asked how much could be deposited before the bank filled out the form and then split the deposit across two days.",
+                        "cites": [
+                          "IND-ST-01",
+                          "IND-ST-03",
+                          "IND-ST-04",
+                          "TN-1"
+                        ],
+                        "valid_cites": [
+                          "IND-ST-01",
+                          "IND-ST-03",
+                          "IND-ST-04",
+                          "TN-1"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S11",
+                        "section": "how"
+                      },
+                      {
+                        "text": "The account then sent $98,000.00 by wire, representing 86.3% of all posted credits, to the new UAE beneficiary with the memo “auto parts invoice 7781.”",
+                        "cites": [
+                          "AGG-OUT-WIRE",
+                          "TXN-15",
+                          "CP-01"
+                        ],
+                        "valid_cites": [
+                          "AGG-OUT-WIRE",
+                          "TXN-15",
+                          "CP-01"
+                        ],
+                        "unverified": [],
+                        "problems": [],
+                        "ok": true,
+                        "id": "S12",
+                        "section": "how"
+                      }
+                    ]
+                  }
+                ],
+                "dropped": [],
+                "verification": {
+                  "total": 12,
+                  "kept": 12,
+                  "failing": 0,
+                  "cited_share": 1,
+                  "missing_sections": []
+                },
+                "recommendation": "file",
+                "indicator_recommendation": "file",
+                "agrees": true,
+                "rationale": {
+                  "text": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media.",
+                  "cites": [
+                    "TYP-ST",
+                    "IND-ST-01",
+                    "IND-ST-02",
+                    "IND-ST-03",
+                    "IND-ST-04",
+                    "IND-ST-05",
+                    "KYC-1",
+                    "AM-2"
+                  ],
+                  "valid_cites": [
+                    "TYP-ST",
+                    "IND-ST-01",
+                    "IND-ST-02",
+                    "IND-ST-03",
+                    "IND-ST-04",
+                    "IND-ST-05",
+                    "KYC-1",
+                    "AM-2"
+                  ],
+                  "unverified": [],
+                  "problems": [],
+                  "ok": true,
+                  "id": "R",
+                  "section": "rationale"
+                },
+                "next_steps": [
+                  "Review and retain the account-opening and transaction records supporting the cash deposits and outbound wire.",
+                  "Obtain and independently validate the commercial invoice, shipment, and underlying goods documentation for invoice 7781 without contacting the customer in a manner that reveals the review.",
+                  "Review the relationship and transaction history between Harbor Lane Auto Detailing LLC and Bramblecoast Trading FZE, including any additional beneficiaries or related accounts.",
+                  "Assess whether related accounts, branches, or counterparties require linked-case review and enhanced monitoring."
+                ],
+                "removed_steps": [],
+                "policies": [
+                  {
+                    "policy": "sar.no_tipping_off",
+                    "name": "sar-no-tipping-off-v1",
+                    "label": "No tipping off",
+                    "allowed": true,
+                    "failed": [],
+                    "engine": "local",
+                    "reason": ""
+                  },
+                  {
+                    "policy": "sar.narrative_cited",
+                    "name": "sar-narrative-cited-v1",
+                    "label": "Narrative must cite evidence",
+                    "allowed": true,
+                    "failed": [],
+                    "engine": "local",
+                    "reason": ""
+                  }
+                ],
+                "released": true,
+                "contact_attempts": 0
+              },
+              "provenance": "live"
+            }
+          }
+        },
+        {
+          "v": 1,
+          "id": "6baef0a4-b255-42d2-a632-aaa4f8916947",
+          "at": "2026-11-30T22:40:07.658883+00:00",
+          "ns": 16630825633,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "hitl.decision",
+          "status": "info",
+          "title": "Theo Marsh · file",
+          "lane": "human",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "request_id": "investigator-1",
+            "decision": "file",
+            "by": "Theo Marsh",
+            "rationale": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media.",
+            "note": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above "
+          }
+        },
+        {
+          "v": 1,
+          "id": "56cd8f7f-f056-4254-9927-5912614b9f4d",
+          "at": "2026-11-30T22:40:07.659796+00:00",
+          "ns": 16631728717,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "control",
+          "status": "denied",
+          "title": "Policy (local check) · sar.file_requires_approval · deny · awaiting second-line QA",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "second-line QA has not approved; QA must be a different person from the investigator",
+          "data": {
+            "policy": "sar-file-requires-approval-v1",
+            "short": "sar.file_requires_approval",
+            "engine": "local",
+            "verdict": {
+              "investigator_decided": true,
+              "rationale_recorded": true,
+              "qa_approved": false,
+              "separate_reviewers": false
+            },
+            "failed": [
+              "qa_approved",
+              "separate_reviewers"
+            ],
+            "step": "sar-file",
+            "stage": "pre"
+          }
+        },
+        {
+          "v": 1,
+          "id": "a4c448f0-6905-426d-83ae-28417880bea2",
+          "at": "2026-11-30T22:40:07.660008+00:00",
+          "ns": 16631939008,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "hitl.request",
+          "status": "info",
+          "title": "Second-line QA · approve filing or return",
+          "lane": "human",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "request_id": "qa-1",
+            "stage": "qa",
+            "round": 1,
+            "decision": "file",
+            "investigator": "Theo Marsh",
+            "rationale": "The structuring typology is matched because all five structuring indicators fired, including repeated cash deposits just under $10,000, cash above $10,000 in a rolling seven days without a single deposit at or above that amount, branch dispersion, a threshold-avoidance statement, and cash far above expected activity. The activity is further unexplained by the customer profile and includes a large first-time international wire to a beneficiary identified in adverse media.",
+            "sections": null
+          }
+        },
+        {
+          "v": 1,
+          "id": "93358e41-0b76-4997-af27-e6813f4a1cfb",
+          "at": "2026-11-30T22:40:07.666748+00:00",
+          "ns": 16638690925,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "hitl.decision",
+          "status": "ok",
+          "title": "Lena Ortiz · approve",
+          "lane": "human",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "request_id": "qa-1",
+            "decision": "approve",
+            "by": "Lena Ortiz",
+            "note": ""
+          }
+        },
+        {
+          "v": 1,
+          "id": "113750ed-5b37-46ad-8351-89e75b00b64c",
+          "at": "2026-11-30T22:40:07.667569+00:00",
+          "ns": 16639504467,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "control",
+          "status": "allowed",
+          "title": "Policy (local check) · sar.file_requires_approval · allow",
+          "lane": "security",
+          "source": null,
+          "target": null,
+          "body": "Investigator decision with rationale, and approval by a different QA reviewer.",
+          "data": {
+            "policy": "sar-file-requires-approval-v1",
+            "short": "sar.file_requires_approval",
+            "engine": "local",
+            "verdict": {
+              "investigator_decided": true,
+              "rationale_recorded": true,
+              "qa_approved": true,
+              "separate_reviewers": true
+            },
+            "failed": [],
+            "step": "sar-file",
+            "stage": "pre"
+          }
+        },
+        {
+          "v": 1,
+          "id": "7aed31ea-e331-4a9d-b460-8b7aa133c55b",
+          "at": "2026-11-30T22:40:07.667872+00:00",
+          "ns": 16639805675,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "agent.tool_call",
+          "status": "info",
+          "title": "efile_sar (simulated)",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": "Simulated BSA E-Filing (nothing is sent to FinCEN)",
+          "data": {
+            "tool": "efile_sar",
+            "simulated": true
+          }
+        },
+        {
+          "v": 1,
+          "id": "46de694d-f543-4679-9992-0f1b68dc7dd0",
+          "at": "2026-11-30T22:40:07.668095+00:00",
+          "ns": 16640029008,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "tool.result",
+          "status": "ok",
+          "title": "Simulated BSA E-Filing (nothing is sent to FinCEN) · accepted · SIM-BSA-E4E79535B7",
+          "lane": "tools",
+          "source": null,
+          "target": null,
+          "body": null,
+          "data": {
+            "confirmation": "SIM-BSA-E4E79535B7",
+            "simulated": true
+          }
+        },
+        {
+          "v": 1,
+          "id": "d3c9ac4d-ddb5-4d12-9f9e-697ba208305a",
+          "at": "2026-11-30T22:40:07.668276+00:00",
+          "ns": 16640207633,
+          "run_id": "sar-qa-56588a10-fcb5-4fee-ad3e-3412f21c7a89",
+          "component": "sar",
+          "kind": "result",
+          "status": "ok",
+          "title": "SAR filed (simulated) · SIM-BSA-E4E79535B7",
+          "lane": "agent",
+          "source": null,
+          "target": null,
+          "body": "Approved by Lena Ortiz after Theo Marsh's decision. Nothing left this laptop.",
+          "data": {}
+        }
+      ]
+    }
+  }
+}

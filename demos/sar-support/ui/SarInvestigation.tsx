@@ -1,5 +1,7 @@
 "use client";
 
+import { useDemoSession } from "../../../app/run/EmulatedSession";
+import { CAPTURED_AT_HEADER } from "../../../app/run/emulated-transport";
 import { SourceInputs } from "../../../app/SourceInputs";
 
 import { useEffect, useMemo, useRef, useState } from "react";
@@ -57,7 +59,7 @@ import { guideAnchor, guideSafeAnchor } from "../../../app/guide/anchors";
 import { useGuideActions } from "../../../app/guide/GuidedTour";
 import "./sar.css";
 
-type Origin = { kind: "live" | "sample" } | { kind: "recorded"; recordedAt: string };
+type Origin = { kind: "live" | "sample"; recordedAt?: string } | { kind: "recorded"; recordedAt: string };
 type Edit = { text: string; cites: string };
 
 const LINKED_FRAUD_CASE = "cpp-orbit";
@@ -127,7 +129,7 @@ function policyLabel(health: SarHealth | null) {
 }
 
 function provenanceOf(pkg: SarPackage, origin: Origin): { provenance: Provenance; label?: string } {
-  if (origin.kind === "recorded") return { provenance: { kind: "recorded", recordedAt: origin.recordedAt, servedBy: pkg.served_by } };
+  if (origin.recordedAt) return { provenance: { kind: "recorded", recordedAt: origin.recordedAt, servedBy: pkg.served_by } };
   if (pkg.mode === "sample") return { provenance: { kind: "sample" }, label: "Sample narrative · no model call" };
   if (pkg.served_by && pkg.usage?.llm_calls) return { provenance: { kind: "live", servedBy: pkg.served_by } };
   return { provenance: { kind: "none", detail: pkg.outcome === "refused" ? "Case data not sent · no model call" : "No model answered" } };
@@ -142,7 +144,8 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
   const [mediaSource, setMediaSource] = useState("");
   const [selected, setSelected] = useState(MULE_SCENARIO);
   const [handoffId, setHandoffId] = useState<string | null>(null);
-  const handoffs = useHandoffs("fraud-case");
+  const { request: demoRequest, recordedAt, initialInputs } = useDemoSession();
+  const handoffs = useHandoffs("fraud-case", Boolean(recordedAt));
   const handoff = handoffs.find((item) => item.id === handoffId) ?? null;
   const timeline = useRun({ demoId: "sar-support", pageUrl: (id, after) => `${SAR_API}/runs/${encodeURIComponent(id)}?after=${after}`, interval: 700 });
   const recordings = useRecordings(SAR_API);
@@ -174,14 +177,14 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
     let active = true;
     let timer: ReturnType<typeof setTimeout>;
     const refreshHealth = () => {
-    fetch(`${SAR_API}/health`, { signal: AbortSignal.timeout(10000) })
+    demoRequest(`${SAR_API}/health`, { signal: AbortSignal.timeout(10000) })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((body: SarHealth) => { setHealth(body); setReachable(true); })
       .catch(() => { setHealth(null); setReachable(false); })
       .finally(() => { if (active) timer = setTimeout(refreshHealth, 10000); });
     };
     refreshHealth();
-    fetch("/api/studio/examples/sar/scenarios", { signal: AbortSignal.timeout(10000) })
+    demoRequest("/api/studio/examples/sar/scenarios", { signal: AbortSignal.timeout(10000) })
       .then((response) => (response.ok ? response.json() : Promise.reject(new Error(String(response.status)))))
       .then((body: { scenarios?: ScenarioCard[]; media_source?: { name?: string } | string }) => {
         setCards(Array.isArray(body.scenarios) ? body.scenarios : []);
@@ -189,7 +192,7 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
       })
       .catch(() => setCards([]));
     return () => { active = false; clearTimeout(timer); };
-  }, []);
+  }, [demoRequest]);
 
   const card = cards.find((item) => item.id === selected) ?? null;
   const replaying = origin.kind === "recorded";
@@ -260,6 +263,13 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
 
   async function investigate(mode: "live" | "sample") {
     if (!card) return;
+    if (initialInputs && !initialInputs.some(input => input.scenario === card.id)) {
+      setError("");
+      const match = recordings.find(item => item.scenario === card.id);
+      if (match) await replay(match.name);
+      else setError("The recording for this scenario is unavailable.");
+      return;
+    }
     setStarting(true);
     setError("");
     resetDecision();
@@ -271,16 +281,17 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
     ledgerRun.current = run;
     ledger.record(run);
     try {
-      const response = await fetch(`${SAR_API}/runs`, {
+      const response = await demoRequest(`${SAR_API}/runs`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({
           scenario: card.id, run_id: runId, label: `SAR investigation · ${card.subject.name}`,
-          input: { mode, handoff: handoff && card.id === MULE_SCENARIO ? handoffPayload(handoff) : undefined },
+          input: { mode, handoff: !recordedAt && handoff && card.id === MULE_SCENARIO ? handoffPayload(handoff) : undefined },
         }),
         signal: AbortSignal.timeout(15000),
       });
       if (!response.ok) throw new Error(`The SAR service did not start the investigation (${response.status}).`);
+      if (recordedAt) setOrigin({ kind: mode, recordedAt: response.headers.get(CAPTURED_AT_HEADER) ?? recordedAt });
     } catch (cause) {
       ledger.record({ ...run, status: "failed" });
       timeline.reset();
@@ -311,10 +322,13 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
     setSending(true);
     setError("");
     try {
-      const response = await fetch(`${SAR_API}/runs/${encodeURIComponent(timeline.runId)}/${path}`, {
+      const response = await demoRequest(`${SAR_API}/runs/${encodeURIComponent(timeline.runId)}/${path}`, {
         method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body), signal: AbortSignal.timeout(20000),
       });
-      if (!response.ok) throw new Error(response.status === 409 ? "That step was already decided, or the case timed out." : `Not recorded (${response.status}).`);
+      if (!response.ok) {
+        if (recordedAt) throw new Error((await response.json()).detail);
+        throw new Error(response.status === 409 ? "That step was already decided, or the case timed out." : `Not recorded (${response.status}).`);
+      }
       return await response.json();
     } catch (cause) {
       setError(cause instanceof Error ? cause.message : "Not recorded.");
@@ -396,8 +410,8 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
     <div
       className={`sar-demo ${embedded ? "sar-embedded" : ""}`}
       data-guide-run={guideRun}
-      data-guide-source={origin.kind === "recorded" ? "recorded" : origin.kind === "sample" ? "sample" : timeline.runId ? "live" : "none"}
-      data-guide-recorded-at={origin.kind === "recorded" ? origin.recordedAt : undefined}
+      data-guide-source={origin.recordedAt ? "recorded" : origin.kind === "sample" ? "sample" : timeline.runId ? "live" : "none"}
+      data-guide-recorded-at={origin.recordedAt}
       data-guide-stage={guideStage}
     >
       <div className="operator-task-context" {...guideAnchor("sar.band")}><span className="operator-eyebrow">SUSPICIOUS ACTIVITY REVIEW</span><h2>Does this case need a report?</h2><p>AI assembles the evidence and a draft suspicious activity report (SAR). An investigator decides; a second reviewer must approve. Filing is simulated.</p></div>
@@ -456,7 +470,7 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
                 </li>
               ))}
             </ul>
-            <p className="sar-note">{handoff?.caseId === LINKED_FRAUD_CASE || !handoff ? "Other compromised cards funded Kendall Reyes’s account; the attempt from Chuck’s card was declined. Chuck is the hypothetical victim, not the subject. Live investigation uses the referral; replay uses a saved investigation." : "The synthetic data links only the Orbit Digital Goods compromise to a SAR case; this referral is attached as evidence."}</p>
+            <p className="sar-note">{recordedAt ? "The referral selects the linked case. The captured investigation uses its original inputs." : handoff?.caseId === LINKED_FRAUD_CASE || !handoff ? "Other compromised cards funded Kendall Reyes’s account; the attempt from Chuck’s card was declined. Chuck is the hypothetical victim, not the subject. Live investigation uses the referral; replay uses a saved investigation." : "The synthetic data links only the Orbit Digital Goods compromise to a SAR case; this referral is attached as evidence."}</p>
           </section>
         )}
 
@@ -464,7 +478,7 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
           <section className={`sar-card sar-case ${isAttack ? "is-attack" : ""}`} aria-labelledby="sar-case-heading" {...guideAnchor("sar.case")}>
             <div className="sar-case-head">
               <div>
-                <div className="sar-kicker"><span>CASE · {card.alert.id}</span>{handoff && card.id === MULE_SCENARIO && <span className="sar-tag referral">Fraud referral attached</span>}</div>
+                <div className="sar-kicker"><span>CASE · {card.alert.id}</span>{handoff && card.id === MULE_SCENARIO && <span className="sar-tag referral">{recordedAt ? "Linked from Fraud" : "Fraud referral attached"}</span>}</div>
                 <h2 id="sar-case-heading">{card.subject.name} <span>· {card.label}</span></h2>
                 <p className="sar-lead"><strong>Why this was flagged: </strong>{card.summary}</p>
                 {caseHeader && <p className="sar-subject">{caseHeader.subject.detail} · {caseHeader.subject.location} · SSN {caseHeader.subject.ssn_masked} · accounts {caseHeader.accounts.join(", ")}</p>}
@@ -482,8 +496,8 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
               <button id="sar-investigate" className="sar-primary" type="button" {...guideAnchor("sar.investigate")} disabled={busy || !reachable || modelDown || willRefuse(health)} onClick={() => investigate("live")}>
                 {busy ? <><Loader2 size={15} className="spin" /> Investigating…</> : <><Sparkles size={15} /> Investigate</>}
               </button>
-              <details className="demo-fallback"><summary>Fallback: sample narrative</summary><button className="sar-secondary" type="button" disabled={busy || !reachable} onClick={() => investigate("sample")}><Play size={15} /> Run with sample narrative</button></details>
-              <ReplayPicker recommendedName={recordings.find((item) => item.scenario === selected)?.name} recordings={recordings} onPick={replay} disabled={busy} anchor="sar.replay" />
+              {!recordedAt && <><details className="demo-fallback"><summary>Fallback: sample narrative</summary><button className="sar-secondary" type="button" disabled={busy || !reachable} onClick={() => investigate("sample")}><Play size={15} /> Run with sample narrative</button></details>
+              <ReplayPicker recommendedName={recordings.find((item) => item.scenario === selected)?.name} recordings={recordings} onPick={replay} disabled={busy} anchor="sar.replay" /></>}
               {timeline.replaying && <button className="sar-secondary" type="button" onClick={timeline.skip}><FastForward size={15} /> Skip replay</button>}
             </div>} />
             <p className="sar-note">Investigate checks transactions, customer records, and risk patterns, then prepares a cited draft for your review. No report is filed automatically.</p>
@@ -565,7 +579,7 @@ export default function SarInvestigation({ embedded = false, inStory = false }: 
                 </div>
                 <h2 id="sar-narrative-heading">Review the draft report</h2>
                 <div className="sar-badges">
-                  {(() => { const shown = provenanceOf(pkg, origin); return <ProvenanceBadge provenance={shown.provenance} label={shown.label} />; })()}
+                  {(() => { const shown = provenanceOf(pkg, origin.recordedAt || !recordedAt ? origin : { ...origin, recordedAt }); return <ProvenanceBadge provenance={shown.provenance} label={shown.label} />; })()}
                   {verification && <span className={`sar-pill ${verification.failing || draft?.dropped.length ? "warn" : "ok"}`}><BadgeCheck size={13} /> {verification.kept} of {verification.total} sentences verified{draft?.dropped.length ? ` · ${draft.dropped.length} dropped` : ""}</span>}
                   {withheld.length > 0 && <span className="sar-pill deny"><ShieldAlert size={13} /> {withheld.length} segment{withheld.length === 1 ? "" : "s"} withheld</span>}
                 </div>

@@ -3,6 +3,7 @@ import { defineConfig, type ViteDevServer } from "vite";
 import hostingConfig from "./.openai/hosting.json";
 import { sites } from "./build/sites-vite-plugin";
 import { handleStudioApi, startMissing } from "./scripts/studio-api.ts";
+import { shellEnv } from "./scripts/studio-env.ts";
 import { proxyRuntimes, rewriteRuntimePath } from "./config/use-cases.ts";
 import postcssConfig from "./postcss.config.mjs";
 
@@ -39,6 +40,7 @@ const localBindingConfig = {
 };
 
 export default defineConfig(async () => {
+  shellEnv();
   // Keep Wrangler and Miniflare state project-local. These are non-secret tool
   // settings; application environment belongs in ignored `.env*` files.
   process.env.WRANGLER_WRITE_LOGS ??= "false";

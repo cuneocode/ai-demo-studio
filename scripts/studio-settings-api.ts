@@ -2,15 +2,19 @@
 import type { IncomingMessage, ServerResponse } from "node:http";
 import { SETTING_FIELDS, readiness, settingProblem, type SettingState } from "../app/studio-settings.ts";
 import { modelState } from "./studio-models-api.ts";
-import { envValue, updateEnvFile } from "./studio-env.ts";
+import { envEntry, envValue, readEnvFile, shellEnv, updateEnvFile } from "./studio-env.ts";
 import { fetchText, networkProblem, readJson, send, writeRefusal } from "./studio-http.ts";
 import { requestScope, requireGlobalScope, scopedRuntimeIds, type StudioScope } from "./studio-scope.ts";
 import { apply, queueOperation, runtimeLogs, serviceStatus, type Operation } from "./studio-services.ts";
 
 function settingStates(): Record<string, SettingState> {
-  return Object.fromEntries(Object.values(SETTING_FIELDS).map((field) => {
-    const value = envValue(field.name);
-    return [field.name, field.secret ? { set: Boolean(value) } : { set: Boolean(value), value }];
+  const file = readEnvFile();
+  const environment = shellEnv();
+  return Object.fromEntries(Object.values(SETTING_FIELDS).map((field): [string, SettingState] => {
+    const { value, source } = envEntry(field.name, file, environment);
+    const set = Boolean(value.trim());
+    const state = { set, source: set ? source : undefined };
+    return [field.name, field.secret ? state : { ...state, value }];
   }));
 }
 

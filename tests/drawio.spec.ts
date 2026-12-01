@@ -5,6 +5,30 @@ import { component, diagram, openCanvas } from "./drawio-helpers";
 
 test.use({ actionTimeout: 15000 });
 
+test("Fraud architecture reload recovers when the viewer misses its startup requests", async ({ page }) => {
+  const explorer = page.getByTestId("architecture-explorer");
+  const canvas = diagram(page).locator("#canvas");
+  await page.goto("/apps/fsi/demos/fraud-modeling?tab=architecture");
+  await expect(explorer).toHaveAttribute("data-phase", "idle");
+  await expect(canvas.locator("[data-cell-id]").first()).toBeVisible();
+
+  await page.addInitScript(() => {
+    if (window === top) return;
+    let dropped = 0;
+    window.addEventListener("message", (event) => {
+      if (event.source !== parent || event.origin !== location.origin || event.data?.channel !== "studio-drawio" || event.data.type !== "render") return;
+      // Drop the mount, iframe load, and viewer ready requests, regardless of their order.
+      if (dropped++ < 3) event.stopImmediatePropagation();
+    }, { capture: true });
+  });
+
+  await page.reload();
+  await expect(page.getByRole("tab", { name: "Architecture" })).toHaveAttribute("aria-selected", "true");
+  await expect(explorer).toHaveAttribute("data-phase", "idle");
+  await expect(canvas.locator("[data-cell-id]").first()).toBeVisible();
+  await expect(canvas).toHaveAttribute("data-model-loads", "1");
+});
+
 test("Interbank platform lines follow gateways, agents and collectors through expansion", async ({ page }) => {
   await mockStudio(page);
   const explorer = await openCanvas(page, "Interbank settlement investigation");
