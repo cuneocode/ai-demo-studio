@@ -1,3 +1,8 @@
+import { evidence as knowledge_assistant } from "../../demos/enterprise-knowledge/architecture/evidence.ts";
+import { evidence as shopping_assistant } from "../../demos/shopping-assistant/architecture/evidence.ts";
+import { evidence as maintenance_assistant } from "../../demos/maintenance-assistant/architecture/evidence.ts";
+import { evidence as intake_assistant } from "../../demos/patient-access/architecture/evidence.ts";
+import { evidence as constituent } from "../../demos/constituent-services/architecture/evidence.ts";
 import { evidence as braheBank } from "../../demos/brahe-bank/architecture/evidence.ts";
 import { evidence as fraudModeling } from "../../demos/fraud-modeling/architecture/evidence.ts";
 import { evidence as companyBriefing } from "../../demos/company-briefing/architecture/evidence.ts";
@@ -12,6 +17,11 @@ import type { EvidenceRef } from "./types.ts";
 
 /** Allowlisted excerpts by owner. Line ranges are 1-based and inclusive. */
 export const evidenceGroups = [
+  { directory: "demos/enterprise-knowledge/architecture", evidence: knowledge_assistant },
+  { directory: "demos/shopping-assistant/architecture", evidence: shopping_assistant },
+  { directory: "demos/maintenance-assistant/architecture", evidence: maintenance_assistant },
+  { directory: "demos/patient-access/architecture", evidence: intake_assistant },
+  { directory: "demos/constituent-services/architecture", evidence: constituent },
   { directory: "demos/brahe-bank/architecture", evidence: braheBank },
   { directory: "demos/fraud-modeling/architecture", evidence: fraudModeling },
   { directory: "demos/company-briefing/architecture", evidence: companyBriefing },

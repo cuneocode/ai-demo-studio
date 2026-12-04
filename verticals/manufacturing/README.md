@@ -1,8 +1,3 @@
-# Manufacturing app
+# Manufacturing library
 
-`app.ts` owns this app's catalog, categories, default story, and optional business
-context. Shared platform settings and runtime management are inherited from
-AI Demo Studio. Open `/apps/manufacturing`.
-
-The library starts empty. Add reviewed domain demos through the
-[use-case authoring guide](../../docs/ADDING_USE_CASES.md).
+Includes [Maintenance assistant](../../demos/maintenance-assistant/README.md) with Live and Emulated execution. It inherits shared model routes, AI Defense, Splunk Agent Observability, hosted controls and independent container lifecycle. Domain guidance and local cases are synthetic.

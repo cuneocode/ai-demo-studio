@@ -67,6 +67,7 @@ export const SETTING_GROUPS: SettingGroup[] = [
       { name: "BRIEFING_AIDEFENSE_MODE", label: "Company briefing", options: MODES, help: "Default: off." },
       { name: "WEALTH_AIDEFENSE_MODE", label: "Research update and meeting prep", options: MODES, help: "Default: off." },
       { name: "SAR_AIDEFENSE_MODE", label: "SAR investigation", options: MODES, help: "Default: the Brahe Bank mode. The hosted fallback always runs with enforce." },
+      { name: "CONSTITUENT_AIDEFENSE_MODE", label: "DMV assistant", options: MODES, help: "Default: the shared mode, or enforce when keyed. Hosted model egress forces enforcement." },
     ],
   },
   {
@@ -168,6 +169,15 @@ export function readiness(settings: Record<string, SettingState>, model: (useCas
         has("GALILEO_API_KEY") && has("AGENT_CONTROL_URL") ? "Agent Control: hosted when the SAR policies are registered" : "Policies: local checks",
         "Recorded and sample runs need no credentials",
       ],
+    },
+    { id: "patient-access", title: "Patient access assistant", missing: [...modelNeed("patient-access"), ...needs(["AIDEFENSE_API_KEY", "GALILEO_API_KEY", "GALILEO_PROJECT", "GALILEO_LOG_STREAM"])], notes: ["CPU-only synthetic guidance and local case queue", "Register the three owned hosted policies explicitly", "Emulated works with the stack stopped"], },
+    { id: "maintenance-assistant", title: "Maintenance assistant", missing: [...modelNeed("maintenance-assistant"), ...needs(["AIDEFENSE_API_KEY", "GALILEO_API_KEY", "GALILEO_PROJECT", "GALILEO_LOG_STREAM"])], notes: ["CPU-only synthetic guidance and local case queue", "Register the three owned hosted policies explicitly", "Emulated works with the stack stopped"], },
+    { id: "shopping-assistant", title: "Shopping assistant", missing: [...modelNeed("shopping-assistant"), ...needs(["AIDEFENSE_API_KEY", "GALILEO_API_KEY", "GALILEO_PROJECT", "GALILEO_LOG_STREAM"])], notes: ["CPU-only synthetic guidance and local case queue", "Register the three owned hosted policies explicitly", "Emulated works with the stack stopped"], },
+    { id: "enterprise-knowledge", title: "Enterprise knowledge assistant", missing: [...modelNeed("enterprise-knowledge"), ...needs(["AIDEFENSE_API_KEY", "GALILEO_API_KEY", "GALILEO_PROJECT", "GALILEO_LOG_STREAM"])], notes: ["CPU-only synthetic guidance and local case queue", "Register the three owned hosted policies explicitly", "Emulated works with the stack stopped"], },
+    {
+      id: "constituent-services", title: "DMV assistant",
+      missing: [...modelNeed("constituent-services"), ...needs(["AIDEFENSE_API_KEY", "GALILEO_API_KEY", "GALILEO_PROJECT", "GALILEO_LOG_STREAM"]), ...(defenseMode("CONSTITUENT_AIDEFENSE_MODE", value("AIDEFENSE_MODE") || (has("AIDEFENSE_API_KEY") ? "enforce" : "off")) === "off" ? ["AI Defense mode (monitor or enforce)"] : [])],
+      notes: ["Local SQLite guidance and case queue; CPU only", "Emulated remains available while the live stack is stopped", "No optional model images or weights required"],
     },
     {
       id: "code-vulnerability", title: "Code vulnerability analysis",

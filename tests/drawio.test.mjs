@@ -19,7 +19,7 @@ const overlap = (a, b) => a.x + a.width > b.x + 1 && b.x + b.width > a.x + 1 && 
 
 test("every architecture uses the shared continuous draw.io canvas", () => {
   assert.deepEqual(Object.keys(architectureDiagrams), Object.keys(catalogs));
-  assert.equal(Object.keys(architectureDiagrams).length, 10);
+  assert.equal(Object.keys(architectureDiagrams).length, 15);
 });
 test("every architecture exposes connected Security, Observability, and AI Infrastructure views", () => {
   for (const [caseId, { pages, catalog }] of Object.entries(architectureDiagrams)) {

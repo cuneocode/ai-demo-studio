@@ -2,6 +2,11 @@ import { expect, test, type Page } from "@playwright/test";
 import { appForDemo } from "../config/apps.ts";
 
 const demos = [
+  { id: "patient-access", ready: ".assistant-intake", surfaces: [".assistant-chat", ".assistant-intake", ".assistant-composer textarea"] },
+  { id: "maintenance-assistant", ready: ".assistant-intake", surfaces: [".assistant-chat", ".assistant-intake", ".assistant-composer textarea"] },
+  { id: "shopping-assistant", ready: ".assistant-intake", surfaces: [".assistant-chat", ".assistant-intake", ".assistant-composer textarea"] },
+  { id: "enterprise-knowledge", ready: ".assistant-intake", surfaces: [".assistant-chat", ".assistant-intake", ".assistant-composer textarea"] },
+  { id: "constituent-services", ready: ".assistant-intake", surfaces: [".assistant-chat", ".assistant-intake", ".assistant-composer textarea"] },
   { id: "interbank-a2a", ready: ".ib-controls", surfaces: [".ib-controls", ".ib-prompt textarea", ".ib-terminal", ".ib-terminal > header"] },
   { id: "brahe-bank", ready: ".chat-card", surfaces: [".chat-card", ".chat-composer input"] },
   { id: "fraud-modeling", ready: ".fx-queue", surfaces: [".fx-queue", ".fx-scenario"] },

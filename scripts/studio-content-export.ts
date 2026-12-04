@@ -1,3 +1,4 @@
+import { MAX_CONTENT_BYTES } from "../config/content-limits.ts";
 import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import path from 'node:path';
 import { pathToFileURL } from 'node:url';
@@ -39,7 +40,7 @@ export function exportContent(baseUrl: string, repo = '', legacyTemplate?: unkno
   }
   for (const item of modules) {
     normalizeContent(item.document);
-    if (Buffer.byteLength(JSON.stringify(item.document, null, 2)) > 256 * 1024) throw new Error(`Module ${item.module.id} exceeds 256 KiB. Export a smaller catalog or reduce the template.`);
+    if (Buffer.byteLength(JSON.stringify(item.document, null, 2)) > MAX_CONTENT_BYTES) throw new Error(`Module ${item.module.id} exceeds 512 KiB. Export a smaller catalog or reduce the template.`);
   }
   return modules;
 }

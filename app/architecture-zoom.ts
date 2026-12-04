@@ -1,3 +1,8 @@
+import { knowledge as knowledge_assistant } from "../demos/enterprise-knowledge/architecture/system-map.ts";
+import { shopping as shopping_assistant } from "../demos/shopping-assistant/architecture/system-map.ts";
+import { maintenance as maintenance_assistant } from "../demos/maintenance-assistant/architecture/system-map.ts";
+import { intake as intake_assistant } from "../demos/patient-access/architecture/system-map.ts";
+import { constituent } from "../demos/constituent-services/architecture/system-map.ts";
 import { vulnerability } from "../demos/code-vulnerability/architecture/system-map.ts";
 import { brahe } from "../demos/brahe-bank/architecture/system-map.ts";
 import { fraud } from "../demos/fraud-modeling/architecture/system-map.ts";
@@ -11,6 +16,11 @@ import type { ZoomBox, ZoomChip, ZoomEdge, ZoomInterior, ZoomKind, ZoomMap } fro
 export type { ZoomBox, ZoomChip, ZoomEdge, ZoomInterior, ZoomKind, ZoomMap } from "./map/system-map.ts";
 
 export const zoomMaps: Record<string, ZoomMap> = {
+  "enterprise-knowledge": knowledge_assistant,
+  "shopping-assistant": shopping_assistant,
+  "maintenance-assistant": maintenance_assistant,
+  "patient-access": intake_assistant,
+  "constituent-services": constituent,
   "code-vulnerability": vulnerability,
   "brahe-bank": brahe,
   "fraud-modeling": fraud,

@@ -250,6 +250,7 @@ function ServicesPanel({ appId }: { appId?: string | null }) {
             <span className="st-service-action" role="cell">
               {!portConflict && <button className="st-action" disabled={disabled} onClick={() => act(running ? "stop" : "start", [row.id])}>{running ? "Stop" : "Start"}</button>}
             </span>
+            {row.requirements && <span role="cell" className="st-service-requirements"><details><summary aria-label={`${row.label} system requirements`}>System requirements</summary><p>{row.requirements}</p></details></span>}
             {failed && <span role="cell" className="st-service-error"><span role="alert">{row.job?.log.filter(Boolean).at(-1) || "The demo could not complete the requested action."}</span></span>}
           </div>;
         })}

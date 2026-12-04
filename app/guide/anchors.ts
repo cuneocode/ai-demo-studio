@@ -4,6 +4,11 @@
  * that no component renders.
  */
 export const ANCHORS = [
+  "intake.mode", "intake.question", "intake.run", "intake.answer", "intake.handoff", "intake.source", "intake.checks",
+  "maintenance.mode", "maintenance.question", "maintenance.run", "maintenance.answer", "maintenance.handoff", "maintenance.source", "maintenance.checks",
+  "shopping.mode", "shopping.question", "shopping.run", "shopping.answer", "shopping.handoff", "shopping.source", "shopping.checks",
+  "knowledge.mode", "knowledge.question", "knowledge.run", "knowledge.answer", "knowledge.handoff", "knowledge.source", "knowledge.checks",
+  "constituent.mode", "constituent.question", "constituent.run", "constituent.answer", "constituent.handoff", "constituent.source", "constituent.checks",
   "vulnerability.intro", "vulnerability.source", "vulnerability.run", "vulnerability.findings", "vulnerability.patch", "vulnerability.checks", "vulnerability.evidence", "vulnerability.publication", "vulnerability.hec",
   "case.status", "case.tabs", "case.tab.architecture", "case.tab.capacity", "guide.launch",
   "stats", "stats.observability", "stats.defense",

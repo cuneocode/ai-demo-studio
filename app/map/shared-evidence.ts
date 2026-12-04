@@ -2,7 +2,7 @@ import type { EvidenceRef } from "./types.ts";
 
 export const evidence: Record<string, EvidenceRef> = {
   "platform.runtime": {
-    id: "platform.runtime", file: "config/use-cases.ts", symbol: "useCasePackages", start: 25, end: 39,
+    id: "platform.runtime", file: "config/use-cases.ts", symbol: "useCasePackages", start: 25, end: 71,
     proves: "The registry assigns each executable demo an independent Compose stack, API route, host port, and scoped configuration. Illustrative modules have no live runtime.", proofRole: "Setup", evidenceKind: "configuration",
   },
   "platform.model-routing": {

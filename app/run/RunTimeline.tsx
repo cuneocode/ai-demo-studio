@@ -35,7 +35,7 @@ export function defaultLine(event: RunEvent): TimelineLine | null {
       return line("MODEL", denied ? "deny" : "model", { title: served ? `${event.title} · ${served.label}${served.model ? ` (${served.model})` : ""}${tokens}` : `${event.title}${tokens}` });
     }
     case "model.failover": return line("FAILOVER", "warn", { body });
-    case "guardrail": return line("AI DEFENSE", event.status === "allowed" || event.status === "ok" ? "ok" : event.status === "flagged" ? "warn" : "deny", { body, hidden: data.raw ? text(data.raw) : undefined });
+    case "guardrail": return line(data.integration === "agent-control" ? "AGENT CONTROL" : "AI DEFENSE", event.status === "allowed" || event.status === "ok" ? "ok" : event.status === "flagged" ? "warn" : "deny", { body, hidden: data.raw ? text(data.raw) : undefined });
     case "control": return line("CONTROL", event.status === "denied" ? "deny" : "ok", { body });
     case "hitl.request": return line("APPROVAL", "human", { body });
     case "hitl.decision": return line("DECISION", event.status === "denied" ? "deny" : "human", { body });

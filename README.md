@@ -5,8 +5,8 @@ Public Sector, Cyber AI Foundry, and Horizontal use case libraries into one inst
 Each library has its own stories, model overrides, and runtime controls.
 Financial Services contains seven executable demos and two illustrative use cases.
 Cyber AI Foundry contains Code vulnerability analysis and represents AI-driven
-security use cases. Horizontal is ready for cross-industry workflows. The other
-four libraries are ready for their domain demos.
+security use cases. Public Sector includes DMV assistant with Live and
+Emulated modes. Healthcare, Manufacturing, Retail, and Horizontal include domain assistants with the same Live and Emulated controls.
 
 A trusted local operator configures shared model endpoints, Cisco AI Defense,
 Splunk Agent Observability, and credentials. Demo stacks retain independent
@@ -29,6 +29,24 @@ entered separately. See [planner configuration](docs/CONFIGURATION.md#capacity-p
 
 ## System requirements
 
+Choose a runtime profile before installing demo backends. `npm ci` and Studio
+startup install no demo images or model weights. Build and Start are explicit
+Settings actions; start the demos needed for the presentation.
+
+| Profile | Requirements |
+| --- | --- |
+| Studio shell | Node 24, current browser, 8 GB host RAM and 3 GB free disk recommended |
+| Studio with bundled Emulated demos | Same shell requirements; assistant walkthroughs use small JSON captures alongside the existing FSI recordings. Docker, credentials and model weights are unnecessary for playback |
+| Selected base Live demos | Shared LLM endpoint, AI Defense and Splunk connections, plus each selected package's documented runtime requirements |
+| Individual industry assistant Live | CPU only; 1 CPU / 1 GiB container limit; reserve 2 GiB disk as a planning allowance; no model weights or domain accounts. [DMV](demos/constituent-services/README.md#system-requirements), [Healthcare](demos/patient-access/README.md#system-requirements), [Manufacturing](demos/maintenance-assistant/README.md#system-requirements), [Retail](demos/shopping-assistant/README.md#system-requirements), [Horizontal](demos/enterprise-knowledge/README.md#system-requirements) |
+| Other individual demos | Follow each package's README and Settings requirements. Interbank and Vulnerability have larger stacks; optional GPU services have separate requirements |
+
+Each industry assistant supports both modes in the same workspace and
+keeps Emulated available when its live stack is stopped. Existing demos retain
+their established recording and sample options. Future model containers and
+weights belong in explicitly started optional profiles with declared download,
+disk, RAM and GPU requirements.
+
 | Requirement | Recording preview | Live container demos |
 | --- | --- | --- |
 | Operating system | macOS or Linux; WSL2 on Windows | Same; Docker Desktop or Docker Engine |
@@ -37,7 +55,7 @@ entered separately. See [planner configuration](docs/CONFIGURATION.md#capacity-p
 | Python and uv on the host | None | None for container operation; required for optional source development and Python tests |
 | CPU | 64-bit CPU | Four cores recommended for local containers; model hosting has separate requirements |
 | Memory | 8 GB recommended | 16 GB host memory recommended; allocate about 8 GB to Docker for Interbank or Vulnerability and start selected stacks |
-| Disk | 3 GB free recommended | Allow **30 GB free** for images and build layers, plus saved runs and model artifacts |
+| Disk | 3 GB free recommended | Use the selected packages' disk allowances; the operator checks for 15 GB free before image operations |
 | GPU | None | Optional remote/local model hosting and live fraud graph scoring have separate NVIDIA GPU requirements |
 | Network | Package installation | Image and dependency downloads, selected model endpoints, and configured integrations |
 
@@ -114,8 +132,7 @@ containers. See [configuration](docs/CONFIGURATION.md) and
 [container packages](docs/CONTAINERS.md).
 
 Hosted control registration is an explicit administrative action. Review the
-policies, create the intended project/stream, then select **Register hosted
-controls** for that package. Build and Start do not register tenant resources.
+policies, create the intended project/stream, then run `npm run studio:containers -- controls <runtime-id>` for that package. Build and Start do not register tenant resources.
 
 ## Choose a native demo or a JSON content pack
 
@@ -137,6 +154,11 @@ for the exact file layout, bindings, refresh, and export commands.
 
 | Demo | Runtime / host port | Live prerequisites | Guide |
 | --- | --- | --- | --- |
+| Patient access assistant | `intake` / 8021 | Shared LLM, AI Defense and existing Splunk project/stream; explicit hosted policy bindings | [Healthcare](demos/patient-access/README.md) |
+| Maintenance assistant | `maintenance` / 8023 | Shared LLM, AI Defense and existing Splunk project/stream; explicit hosted policy bindings | [Manufacturing](demos/maintenance-assistant/README.md) |
+| Shopping assistant | `shopping` / 8025 | Shared LLM, AI Defense and existing Splunk project/stream; explicit hosted policy bindings | [Retail](demos/shopping-assistant/README.md) |
+| Enterprise knowledge assistant | `knowledge` / 8029 | Shared LLM, AI Defense and existing Splunk project/stream; explicit hosted policy bindings | [Horizontal](demos/enterprise-knowledge/README.md) |
+| DMV assistant | `constituent` / 8027 | Shared LLM, AI Defense and Splunk; explicit DMV policy bindings | [Public Sector](demos/constituent-services/README.md) |
 | Brahe Bank assistant | `banking` / 8011 | Model; registered banking controls and Agent Observability; AI Defense when enabled; Pinecone optional | [Banking](demos/brahe-bank/backend/README.md) |
 | Card fraud triage | `fraud` / 8012 | Model for triage; optional NVIDIA scorer for live graph scores; recorded/sample scores retain provenance | [Fraud](demos/fraud-modeling/backend/README.md) |
 | Company briefing | `briefing` / 8013 | Model; SEC contact for lookup or an uploaded filing; AI Defense and OTLP optional | [Briefing](demos/company-briefing/backend/README.md) |

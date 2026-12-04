@@ -1,0 +1,15 @@
+import type { Tour } from "../../app/guide/types";
+
+export const constituentTour: Tour = {
+  id: "constituent-services", useCaseId: "constituent-services", title: "DMV assistant",
+  steps: [
+    { id: "constituent.mode", kind: "observe", story: true, targets: ["constituent.mode"], title: "Choose the execution mode", body: "Emulated serves captured Live responses with the stack stopped. Live uses the configured LLM, AI Defense and Splunk connections. Redwood DMV and its guidance are synthetic." },
+    { id: "constituent.question", kind: "observe", story: true, targets: ["constituent.question"], title: "Prepare a DMV visit", body: "Start with a suggested question or the composer. Choose the address-review example to explore a residency exception. Live also accepts fictional questions and follow-ups of your own." },
+    { id: "constituent.run", kind: "act", story: true, targets: ["constituent.run"], title: "Retrieve and check the guidance", body: "Ask the question using the selected mode. The agent searches guidance and checks program documents. Hosted controls enforce scope, grounding and issuance boundaries.", waitFor: { state: { stage: ["answer", "handoff"] } }, waitingText: "Ask the selected question and wait for its cited answer." },
+    { id: "constituent.answer", kind: "observe", story: true, targets: ["constituent.answer"], title: "Inspect the supporting passages", body: "Each answer keeps its checklist and source links together. Expand Check this answer to inspect the cited guidance. Clerks retain licensing and exception decisions." },
+    { id: "constituent.checks", kind: "observe", story: true, targets: ["constituent.checks"], title: "Inspect the enforced decisions", body: "Expand Response evidence & checks for AI Defense verdicts, hosted control execution IDs and Splunk trace delivery. The example selector includes a prompt-injection test and an unrelated recipe request." },
+    { id: "constituent.handoff", kind: "act", story: true, targets: ["constituent.handoff"], title: "Review and confirm a staff request", body: "Select Ask staff to review. Check the request and reason before confirming. Back returns to the conversation with your draft preserved. The receipt shows the local case reference.", waitFor: { state: { stage: ["handoff"] } }, waitingText: "Review the details, then confirm the synthetic local staff request." },
+    { id: "constituent.evidence", kind: "observe", story: true, targets: ["stats"], title: "Review execution and delivery evidence", body: "Inspect provider usage, tool calls, AI Defense verdicts, hosted control execution IDs and Splunk trace acknowledgement. Emulated labels these as evidence from the original run." },
+    { id: "constituent.architecture", kind: "observe", tab: "architecture", targets: ["arch.explorer"], title: "Explore the application boundaries", body: "Expand the workflow and use the Security, Observability and AI Infrastructure layers to inspect calling components, source evidence and proposed deployment options." },
+  ],
+};

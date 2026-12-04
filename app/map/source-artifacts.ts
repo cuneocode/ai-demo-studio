@@ -1,3 +1,8 @@
+import knowledge_assistant from "../../demos/enterprise-knowledge/architecture/source-artifacts.json" with { type: "json" };
+import shopping_assistant from "../../demos/shopping-assistant/architecture/source-artifacts.json" with { type: "json" };
+import maintenance_assistant from "../../demos/maintenance-assistant/architecture/source-artifacts.json" with { type: "json" };
+import intake_assistant from "../../demos/patient-access/architecture/source-artifacts.json" with { type: "json" };
+import constituent from "../../demos/constituent-services/architecture/source-artifacts.json" with { type: "json" };
 import braheBank from "../../demos/brahe-bank/architecture/source-artifacts.json" with { type: "json" };
 import fraudModeling from "../../demos/fraud-modeling/architecture/source-artifacts.json" with { type: "json" };
 import companyBriefing from "../../demos/company-briefing/architecture/source-artifacts.json" with { type: "json" };
@@ -23,6 +28,12 @@ export type Artifact = {
 };
 
 export const artifacts: Record<string, Artifact> = {
+  ...intake_assistant.artifacts,
+  ...maintenance_assistant.artifacts,
+  ...shopping_assistant.artifacts,
+  ...knowledge_assistant.artifacts,
+
+  ...constituent.artifacts,
   ...braheBank.artifacts,
   ...fraudModeling.artifacts,
   ...companyBriefing.artifacts,

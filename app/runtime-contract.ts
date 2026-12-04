@@ -4,6 +4,7 @@ export type RuntimeRow = {
   managed: boolean; installed: boolean; install: string; pending: string[] | null;
   state?: string; project?: string; job?: RuntimeJob;
   controls?: boolean; components?: { id: string; label: string; requirements: string }[];
+  requirements?: string;
 };
 export type ServicesSnapshot = {
   docker?: { ready: boolean; detail: string };

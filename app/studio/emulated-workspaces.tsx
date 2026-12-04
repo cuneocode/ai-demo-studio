@@ -15,6 +15,11 @@ const fromCapture = (loader: () => Promise<{ default: unknown }>) => lazy(async 
 });
 
 const captures = {
+  "constituent-services": fromCapture(() => import("../../demos/constituent-services/fixtures/emulated/capture.json")),
+  "enterprise-knowledge": fromCapture(() => import("../../demos/enterprise-knowledge/fixtures/emulated/capture.json")),
+  "shopping-assistant": fromCapture(() => import("../../demos/shopping-assistant/fixtures/emulated/capture.json")),
+  "maintenance-assistant": fromCapture(() => import("../../demos/maintenance-assistant/fixtures/emulated/capture.json")),
+  "patient-access": fromCapture(() => import("../../demos/patient-access/fixtures/emulated/capture.json")),
   "brahe-bank": fromCapture(() => import("../../demos/brahe-bank/fixtures/emulated/capture.ts")),
   "fraud-modeling": fromCapture(() => import("../../demos/fraud-modeling/fixtures/emulated/capture.ts")),
   "company-briefing": fromCapture(() => import("../../demos/company-briefing/fixtures/emulated/capture.json")),

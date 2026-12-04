@@ -235,7 +235,8 @@ function zoomText(map) {
 }
 
 test('Zoom maps cover every use case with three altitudes', () => {
-  assert.deepEqual(zoomCaseIds.sort(), Object.keys(profiles).sort());
+  for (const id of Object.keys(profiles)) assert.ok(zoomCaseIds.includes(id), id);
+  assert.ok(zoomCaseIds.includes("constituent-services"));
   for (const id of zoomCaseIds) {
     const map = zoomMaps[id];
     assert.ok(map.cores.length >= 2 && map.cores.length <= 6, id);

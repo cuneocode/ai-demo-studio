@@ -24,15 +24,15 @@ const defaults = () => validateRegistry(JSON.parse(readFileSync(new URL('../conf
 test('seven libraries move vulnerability ownership and retain released demo identities', () => {
   assert.deepEqual(validateCatalog(), []);
   assert.equal(apps.length, 7);
-  assert.equal(demoDefinitions.length, 10);
-  assert.equal(runtimes.length, 8);
+  assert.equal(demoDefinitions.length, 15);
+  assert.equal(runtimes.length, 13);
   assert.deepEqual(appById('fsi').catalog.map(item => item.demoId), baseline.demos.filter(item => item.id !== 'code-vulnerability').map(item => item.id));
   assert.equal(appForDemo('code-vulnerability').id, 'cyber-ai-foundry');
   assert.deepEqual(appById('cyber-ai-foundry').catalog.map(item => item.demoId), ['code-vulnerability']);
-  assert.deepEqual(appById('horizontal').catalog, []);
+  assert.deepEqual(appById('horizontal').catalog.map(entry => entry.demoId), ['enterprise-knowledge']);
   for (const app of apps.filter(app => app.id !== 'fsi')) { assert.equal(app.context, null); assert.deepEqual(app.defaultStory, []); }
-  assert.deepEqual(apps.filter(app => !app.catalog.length).map(app => app.id), ['healthcare', 'manufacturing', 'retail', 'public-sector', 'horizontal']);
-  for (const demo of demoDefinitions) {
+  assert.deepEqual(apps.filter(app => !app.catalog.length).map(app => app.id), []);
+  for (const demo of demoDefinitions.filter(demo => baseline.demos.some(item => item.id === demo.id))) {
     const old = baseline.demos.find(item => item.id === demo.id);
     assert.ok(old, demo.id);
     assert.equal(demo.mode, old.mode);
@@ -41,7 +41,7 @@ test('seven libraries move vulnerability ownership and retain released demo iden
     if (runtime) { assert.equal(runtime.port, old.port); assert.equal(runtime.prefix, old.prefix); assert.equal(runtime.modelUseCase, old.modelUseCase); }
     for (const asset of Object.values(demo.assets).filter(Boolean)) assert.ok(existsSync(asset), `${demo.id}: ${asset}`);
   }
-  assert.equal(MODEL_USE_CASES.length, 8);
+  assert.equal(MODEL_USE_CASES.length, 13);
 });
 
 test('catalog validation rejects duplicate ownership, missing runtimes, and cross-app story references', () => {
@@ -186,12 +186,12 @@ test('settings detect existing file and inherited keys without returning their v
 test('app-aware CLI selects unique runtimes and rejects mixed scope before execution', () => {
   assert.equal(selectRuntimes(['--app', 'fsi']).selected.length, 7);
   assert.deepEqual(selectRuntimes(['--app', 'cyber-ai-foundry']).selected.map(runtime => runtime.id), ['vulnerability']);
-  assert.equal(selectRuntimes(['--app', 'horizontal']).selected.length, 0);
+  assert.equal(selectRuntimes(['--app', 'horizontal']).selected.length, 1);
   assert.throws(() => selectRuntimes(['--app', 'fsi', 'vulnerability']), /outside/);
   assert.deepEqual(resolveScope('cyber-ai-foundry').useCaseIds, ['code-vulnerability']);
   assert.deepEqual(resolveScope('cyber-ai-foundry').runtimeIds, ['vulnerability']);
-  assert.deepEqual(resolveScope('horizontal').runtimeIds, []);
-  assert.equal(selectRuntimes(['--app', 'healthcare']).selected.length, 0);
+  assert.deepEqual(resolveScope('horizontal').runtimeIds, ['knowledge']);
+  assert.equal(selectRuntimes(['--app', 'healthcare']).selected.length, 1);
   assert.equal(selectRuntimes(['sar', 'sar-support']).selected.length, 1);
   assert.throws(() => selectRuntimes(['--app', 'healthcare', 'sar']), /outside/);
   assert.throws(() => selectRuntimes(['--app', 'fsi', '--all']), /Choose/);
@@ -210,7 +210,7 @@ test('restricted installations block live aliases, recordings, examples, and lif
     for (const path of ['/api/banking/health', '/api/wealth/health', '/api/research/health', '/api/vulnerability/health', '/api/vulnerability/health?app=cyber-ai-foundry', '/api/interbank/sources/server', '/api/studio/recordings/sar', '/api/studio/examples/fraud/scenarios']) assert.equal((await fetch(base + path)).status, 403, path);
     assert.equal((await fetch(base + '/api/studio/status?app=fsi')).status, 403);
     const empty = await fetch(base + '/api/studio/status?app=healthcare').then(response => response.json());
-    assert.deepEqual(empty.services, []); assert.deepEqual(empty.interbank.runs, []); assert.deepEqual(empty.readiness, []);
+    assert.deepEqual(empty.services.map(service => service.id), ['intake']); assert.deepEqual(empty.interbank.runs, []); assert.deepEqual(empty.readiness.map(item => item.id), ['patient-access']);
     for (const action of ['start', 'stop', 'build', 'apply', 'prepare', 'controls']) assert.equal((await fetch(base + '/api/studio/services?app=healthcare', { method: 'POST', headers: { 'content-type': 'application/json' }, body: JSON.stringify({ action, ids: ['sar'] }) })).status, 403, action);
     assert.equal((await fetch(base + '/api/studio/settings?app=healthcare', { method: 'PUT', headers: { 'content-type': 'application/json' }, body: '{"set":{}}' })).status, 403);
   } finally {

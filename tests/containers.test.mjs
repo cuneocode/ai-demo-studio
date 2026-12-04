@@ -9,11 +9,11 @@ import { containerUrl, prepareContainerConfig } from '../scripts/studio-containe
 import { composeArgs, perform, projectName, queueOperation, runtimeLogs } from '../scripts/studio-services.ts';
 import { ROOT } from '../scripts/studio-env.ts';
 
-test('all eight executable demos have independent registered stacks; illustrative modules stay explicit', () => {
-  assert.equal(useCasePackages.length, 10);
-  assert.equal(runtimes.length, 8);
-  assert.equal(new Set(runtimes.map(spec => spec.id)).size, 8);
-  assert.equal(new Set(runtimes.map(spec => spec.port)).size, 8);
+test('all thirteen executable demos have independent registered stacks; illustrative modules stay explicit', () => {
+  assert.equal(useCasePackages.length, 15);
+  assert.equal(runtimes.length, 13);
+  assert.equal(new Set(runtimes.map(spec => spec.id)).size, 13);
+  assert.equal(new Set(runtimes.map(spec => spec.port)).size, 13);
   for (const spec of runtimes) {
     const compose = readFileSync(path.join(ROOT, spec.id === 'interbank' ? `${spec.source}/compose.yaml` : spec.compose), 'utf8');
     assert.match(compose, /volumes:/);
@@ -74,6 +74,13 @@ test('operator scopes configuration, preserves stopped data, and refuses unregis
     assert.match(environment, /AGENT_CONTROL_URL=http:\/\/host.docker.internal:8000/);
     prepareContainerConfig(runtimes.find(item => item.id === 'interbank'));
     assert.match(readFileSync(path.join(process.env.STUDIO_RUNTIME_DIR, 'interbank.env'), 'utf8'), /AGENT_CONTROL_URL=http:\/\/localhost:8000/);
+    process.env.CONSTITUENT_DATA_DIR = '/example/host-data';
+    process.env.CONSTITUENT_FIXTURES_DIR = '/example/host-guidance';
+    prepareContainerConfig(runtimes.find(item => item.id === 'constituent'));
+    const constituent = readFileSync(path.join(process.env.STUDIO_RUNTIME_DIR, 'constituent.env'), 'utf8');
+    assert.match(constituent, /OPENAI_API_KEY=container-test-key/);
+    assert.doesNotMatch(constituent, /CONSTITUENT_(DATA|FIXTURES)_DIR|UNRELATED_SECRET/);
+    assert.match(constituent, /AGENT_CONTROL_URL=http:\/\/host.docker.internal:8000/);
     assert.ok(existsSync(path.join(process.env.STUDIO_RUNTIME_DIR, 'models/models.json')));
     await perform(spec, 'stop');
     const commands = readFileSync(calls, 'utf8').trim().split('\n').map(JSON.parse);

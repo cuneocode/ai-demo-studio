@@ -6,8 +6,8 @@ export const app = {
   "shortName": "Public Sector",
   "description": "Public sector service and administration workflows.",
   "iconKey": "Building2",
-  "categories": [],
-  "catalog": [],
+  "categories": [{ "id": "resident-services", "label": "Driver and vehicle services", "iconKey": "Building2" }],
+  "catalog": [{ "demoId": "constituent-services", "categoryId": "resident-services", "featured": true }],
   "defaultStory": [],
   "context": null,
   "storyId": null

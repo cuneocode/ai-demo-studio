@@ -4,6 +4,7 @@ import { useMemo, useSyncExternalStore } from "react";
 import type { Readiness } from "./studio-settings";
 import { useCasePackages } from "../config/use-cases";
 import { useStudioNav } from "./studio-nav";
+import { isAssistantDemo } from "./assistants/profiles";
 
 export type UseCaseHealth = {
   id: string;
@@ -22,7 +23,7 @@ export type InterbankRun = { id: string; status: string; startedAt: string; trac
 
 export type StudioStatus = {
   scope?: { appId: string | null; useCaseIds: string[]; runtimeIds: string[] };
-  mode?: "preview" | "live";
+  mode?: "preview" | "live" | "emulated";
   checkedAt: string;
   services: UseCaseHealth[];
   interbank: {
@@ -105,6 +106,10 @@ const TRACED = new Set(["configured", "traces_present", "recorded"]);
 
 /** One line per Cisco capability for the sidebar and launcher. */
 export function platformSummary(status: StudioStatus | null) {
+  if (status?.mode === "emulated") {
+    const emulated = { tone: "blue" as Tone, detail: "Emulated · captured evidence" };
+    return { defense: emulated, observability: emulated, infrastructure: emulated };
+  }
   if (status?.mode === "preview") {
     const preview = { tone: "blue" as Tone, detail: "Recorded preview" };
     return { defense: preview, observability: preview, infrastructure: preview };
@@ -129,6 +134,7 @@ export function platformSummary(status: StudioStatus | null) {
 
 /** Present mode's "Right now" line: what this moment can honestly claim as live at this moment. */
 export function presenterStatus(status: StudioStatus | null, useCaseId: string, live: boolean): string {
+  if (status?.mode === "emulated") return "Emulated walkthrough from captured Live responses. No live model call, inspection or trace export occurs during playback.";
   if (!live) return "Illustrative prototype, no live service: nothing on screen is measured.";
   if (!status) return "Studio status unavailable: check the service before claiming anything live.";
   const serviceId = USE_CASE_SERVICE[useCaseId];
@@ -151,7 +157,7 @@ export function presenterStatus(status: StudioStatus | null, useCaseId: string, 
   const control = service.agentControl?.status;
   if (control === "enforcing") parts.push("Agent Control hosted");
   else if (control === "local" || control === "local_checks") parts.push("Agent Control as local checks (not hosted)");
-  else if (control === "not_started") parts.push("Agent Control binds on the first run; local checks until then");
+  else if (control === "not_started") parts.push(isAssistantDemo(useCaseId) ? "Agent Control loads existing bindings on the first run" : "Agent Control binds on the first run; local checks until then");
   else if (control) parts.push(`Agent Control ${humanize(control)}`);
   parts.push(service.tracing && TRACED.has(service.tracing) ? "Agent Observability configured" : "no Agent Observability trace, so don't claim one");
   return parts.join(" · ");

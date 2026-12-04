@@ -32,7 +32,7 @@ from urllib.parse import urlsplit, urlunsplit
 KEY_NAMES = frozenset({"OPENAI_API_KEY", "VLLM_API_KEY", "NIM_API_KEY", "NVIDIA_API_KEY"})
 POLICIES = ("allow", "require_ai_defense", "deny")
 # Use cases that send client data to the model. A hosted model needs AI Defense enforce.
-CLIENT_DATA_POLICY = {"client-advisory": "require_ai_defense", "sar-support": "require_ai_defense"}
+CLIENT_DATA_POLICY = {"client-advisory": "require_ai_defense", "sar-support": "require_ai_defense", "constituent-services": "require_ai_defense", "patient-access": "require_ai_defense", "maintenance-assistant": "require_ai_defense", "shopping-assistant": "require_ai_defense", "enterprise-knowledge": "require_ai_defense"}
 
 PROBE_TIMEOUT = 3.0
 HEALTHY_TTL = 15.0

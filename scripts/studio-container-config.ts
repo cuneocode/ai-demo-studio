@@ -49,7 +49,7 @@ export function prepareContainerConfig(spec: RuntimeSpec) {
     values[name] = legacyControl ? value : /(?:URL|ENDPOINT)$/.test(name) ? containerUrl(value) : value;
   }
   // Container storage paths are defined by the package, independent of workstation paths.
-  for (const name of ["WEALTH_CACHE", "BRIEFING_CACHE", "VULNERABILITY_RUNS_DIR", "STUDIO_MODELS_FILE"]) delete values[name];
+  for (const name of ["WEALTH_CACHE", "BRIEFING_CACHE", "VULNERABILITY_RUNS_DIR", "CONSTITUENT_DATA_DIR", "CONSTITUENT_FIXTURES_DIR", "INTAKE_DATA_DIR", "INTAKE_FIXTURES_DIR", "MAINTENANCE_DATA_DIR", "MAINTENANCE_FIXTURES_DIR", "SHOPPING_DATA_DIR", "SHOPPING_FIXTURES_DIR", "KNOWLEDGE_DATA_DIR", "KNOWLEDGE_FIXTURES_DIR", "STUDIO_MODELS_FILE"]) delete values[name];
   if (spec.id === "fraud" && !values.FRAUD_SCORE_URL) values.FRAUD_SCORE_URL = "http://host.docker.internal:8000";
   privateWrite(path.join(runtimeDirectory(), `${spec.id}.env`), Object.entries(values).map(([key, value]) => `${key}=${value}`).join("\n") + "\n");
   let certificates = [...tls.getCACertificates("default"), ...tls.getCACertificates("system")];

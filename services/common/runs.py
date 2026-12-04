@@ -200,7 +200,7 @@ class RunStore:
         run = self._runs.get(run_id)
         if run is None:
             return
-        run.status = status if status in {"completed", "blocked", "failed"} else "completed"
+        run.status = status if status in {"completed", "blocked", "failed", "cancelled"} else "completed"
         run.finished_at = _now()
         if result is not None:
             run.result = redact(result)

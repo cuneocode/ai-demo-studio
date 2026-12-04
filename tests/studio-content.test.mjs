@@ -17,7 +17,7 @@ const installed = demoDefinitions.map(demo => ({ id: demo.id, appId: appForDemo(
 const appIds = apps.map(app => app.id);
 function request(url, { method = 'GET', body, cookie, origin } = {}) {
   return new Promise((resolve, reject) => {
-    const req = new PassThrough(); Object.assign(req, { url, method, headers: { host: 'localhost:4205', ...(body === undefined ? {} : { 'content-type': 'application/json' }), ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}) }, socket: {} });
+    const req = new PassThrough(); Object.assign(req, { url, method, headers: { host: 'localhost:4205', ...(body === undefined ? {} : { 'content-type': 'application/json', 'content-length': Buffer.byteLength(JSON.stringify(body)) }), ...(cookie ? { cookie } : {}), ...(origin ? { origin } : {}) }, socket: {} });
     const headers = {};
     const res = { headersSent: false, setHeader: (name, value) => { headers[name.toLowerCase()] = value; }, writeHead(status, values) { this.status = status; Object.assign(headers, values); this.headersSent = true; }, end(value) { resolve({ status: this.status, headers, body: value ? JSON.parse(value) : null }); } };
     if (!handleStudioApi(req, res)) return reject(new Error('Unhandled route'));
@@ -60,7 +60,7 @@ test('legacy application summaries and external entries use the canonical app ro
   const right = resolveEntries(normalizeContent({ usecases: [{ id: 'b-c' }] }), { id: 'a' }, installed, appIds)[0];
   assert.notEqual(left.id, right.id);
   assert.equal(resolvedCatalogForApp('fsi', entries).length, apps.find(app => app.id === 'fsi').catalog.length + 1);
-  assert.equal(resolvedCatalogForApp('retail', entries).length, 1);
+  assert.equal(resolvedCatalogForApp('retail', entries).length, apps.find(app => app.id === 'retail').catalog.length + 1);
 });
 
 test('exports preserve current library ownership, native identities and rich content deterministically', () => {
@@ -74,7 +74,7 @@ test('exports preserve current library ownership, native identities and rich con
   assert.equal(entries.find(item => item.id === 'sar-support').nativeDemoId, 'sar-support');
   const sar = doc.usecases.find(item => item.id === 'sar-support')['x-studio'];
   assert.ok(sar.narrative.references.length); assert.ok(sar.presenter.cisco); assert.ok(sar.tours.length); assert.ok(sar.frame.liveExperience);
-  assert.ok(Buffer.byteLength(JSON.stringify(combined.document, null, 2)) < 256 * 1024);
+  assert.ok(Buffer.byteLength(JSON.stringify(combined.document, null, 2)) < 512 * 1024);
   assert.throws(() => exportContent('javascript:alert(1)'), /origin/);
   assert.equal(combined.module.base, 'phoenix'); assert.equal(combined.module.entry, 'app/site/index.html');
   const template = { usecases: [{ id: 'old' }], ask: [['Library', 'Choose a workflow', 'library']], layers: [], scale: { defaults: { population: 1 } }, build: { extra: 'host data' } };
@@ -112,6 +112,7 @@ test('content APIs isolate sessions and modules, merge/reset overrides, enforce 
     assert.equal((await request('/api/motion/content?module=legacy', { cookie })).body.usecases.length, 2);
     assert.deepEqual(JSON.parse(await readFile(path.join(directory, 'modules', 'legacy', 'content.json'), 'utf8')), raw);
     assert.equal((await request('/api/motion/content?module=legacy', { cookie, method: 'POST', origin: 'https://elsewhere.invalid', body: {} })).status, 403);
+    assert.equal((await request('/api/motion/content?module=legacy', { cookie, method: 'POST', body: { headline: 'x'.repeat(512 * 1024) } })).status, 413);
     assert.equal((await request('/api/motion/content?module=empty', { cookie, method: 'POST', body: { headline: 'x' } })).status, 404);
     assert.equal((await request('/api/motion/content?module=fsi', { cookie, method: 'POST', body: { usecases: [{ id: 'sar-support', 'x-studio': { nativeDemoId: 'brahe-bank' } }] } })).status, 400);
     const snapshot = await contentSnapshot('fsi'); assert.equal(snapshot.entries.length, 9);

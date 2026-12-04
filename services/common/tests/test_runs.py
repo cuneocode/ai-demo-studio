@@ -133,3 +133,12 @@ def test_interrupted_run_is_failed_after_restart_with_original_events(store):
     assert restored.page(run.id)["events"][-1]["status"] == "error"
     timestamps = [event["ns"] for event in restored.page(run.id)["events"]]
     assert timestamps == sorted(timestamps)
+
+
+def test_cancelled_run_retains_terminal_status_after_restore(store):
+    run = store.open("fr-cancelled-0001")
+    store.finish(run.id, "cancelled", {"outcome": "cancelled"})
+    restored = runs.RunStore("fraud", component="fraud-agent", cache_dir=store.cache_dir)
+    assert restored.get(run.id).status == "cancelled"
+    assert restored.get(run.id).finished_at == run.finished_at
+    assert restored.get(run.id).result == {"outcome": "cancelled"}

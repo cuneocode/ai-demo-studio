@@ -1,3 +1,4 @@
+import { MAX_CONTENT_BYTES } from "../config/content-limits.ts";
 import { readFile, realpath } from 'node:fs/promises';
 import path from 'node:path';
 import { createHash, randomBytes } from 'node:crypto';
@@ -8,7 +9,7 @@ import { ContentError, bindingSignature, mergeContent, normalizeContent, object,
 import { readJson, send, writeRefusal } from './studio-http.ts';
 import { resolveScope } from './studio-scope.ts';
 
-const MAX_BYTES = 256 * 1024;
+const MAX_BYTES = MAX_CONTENT_BYTES;
 const sessions = new Map<string, { touched: number; selected?: string; documents: Map<string, unknown> }>();
 const TTL = 8 * 60 * 60 * 1000;
 const root = () => path.resolve(process.env.STUDIO_CONTENT_ROOT || 'config/content');
@@ -20,7 +21,7 @@ async function confined(directory: string, file: string) {
 }
 async function readDocument(file: string) {
   const data = await readFile(file);
-  if (data.length > MAX_BYTES) throw new ContentError('Content exceeds 256 KB.', 413);
+  if (data.length > MAX_BYTES) throw new ContentError('Content exceeds 512 KiB.', 413);
   try { return JSON.parse(data.toString('utf8')) as unknown; } catch { throw new ContentError('Invalid JSON content.'); }
 }
 export async function approvedModules(): Promise<ApprovedModule[]> {
@@ -76,7 +77,7 @@ export async function handleContent(request: IncomingMessage, response: ServerRe
     if (!id || !slugPattern.test(id)) throw new ContentError('Select an approved content module.', 404);
     if (request.method === 'POST') {
       const refusal = writeRefusal(request); if (refusal) return send(response, refusal.status, refusal);
-      if (Number(request.headers['content-length'] || 0) > MAX_BYTES) throw new ContentError('Content exceeds 256 KB.', 413);
+      if (Number(request.headers['content-length'] || 0) > MAX_BYTES) throw new ContentError('Content exceeds 512 KiB.', 413);
       const input = await readJson(request, MAX_BYTES);
       if (!object(input)) throw new ContentError('Content must be a JSON object.');
       if (Object.keys(input).length === 1 && input.load === 'default') { await contentSnapshot(id); state.documents.delete(id); }

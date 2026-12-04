@@ -229,7 +229,7 @@ async function loadServiceStatus() {
     const [current, owned] = await Promise.all([process.env.STUDIO_PREVIEW === "1" ? Promise.resolve({ up: false, ready: false, detail: "Recorded preview" }) : health(spec), docker.ready ? containers(spec).catch(() => []) : Promise.resolve([])]);
     const job = state.jobs.get(spec.id);
     return { id: spec.id, label: spec.label, port: spec.port, ...current, managed: owned.length > 0, installed: true,
-      project: projectName(spec), pending: owned.length ? pending(spec) : null, containers: owned, controls: Boolean(spec.controls), components: spec.components,
+      project: projectName(spec), pending: owned.length ? pending(spec) : null, containers: owned, controls: Boolean(spec.controls), components: spec.components, requirements: spec.requirements,
       state: job?.state === "running" ? job.operation === "stop" ? "stopping" : job.operation === "build" ? "building" : "starting" : owned.some(item => item.State === "running") ? current.ready ? "ready" : "blocked" : "stopped",
       job: job ?? { state: "idle", log: [] }, install: "npm run studio:install" };
   }));

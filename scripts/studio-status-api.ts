@@ -59,7 +59,7 @@ async function build(scope: StudioScope, emulated: boolean): Promise<StudioStatu
   const includesInterbank = scope.runtimeIds.includes("interbank");
   const preview = process.env.STUDIO_PREVIEW === "1";
   if (preview || emulated) return {
-    scope, mode: preview ? "preview" : "live", checkedAt: new Date().toISOString(),
+    scope, mode: preview ? "preview" : "emulated", checkedAt: new Date().toISOString(),
     services: servicesInScope.map(spec => serviceHealth(spec.id, spec.label, null)),
     interbank: { up: false, aiDefense: null, agentControl: null, project: null, stream: null, runs: [] },
     models: [], links: { agentObservability: "https://console.multitenant.galileocloud.io", splunkObservability: null }, readiness: [],

@@ -1,0 +1,15 @@
+import type { Tour } from "../../app/guide/types";
+
+export const shoppingTour: Tour = {
+  id: "shopping-assistant", useCaseId: "shopping-assistant", title: "Shopping assistant",
+  steps: [
+    { id: "shopping.mode", kind: "observe", story: true, targets: ["shopping.mode"], title: "Choose the execution mode", body: "Emulated serves captured Live responses with the stack stopped. Live uses the configured LLM, AI Defense and Splunk connections. Northstar Outfitters and its guidance are synthetic." },
+    { id: "shopping.question", kind: "observe", story: true, targets: ["shopping.question"], title: "Prepare the service request", body: "Start with a suggested question or the composer. Choose the missing-receipt example to explore a residency exception. Live also accepts fictional questions and follow-ups of your own." },
+    { id: "shopping.run", kind: "act", story: true, targets: ["shopping.run"], title: "Retrieve and check the guidance", body: "Ask the question using the selected mode. The agent searches guidance and checks program documents. Hosted controls enforce scope, grounding and execution boundaries.", waitFor: { state: { stage: ["answer", "handoff"] } }, waitingText: "Ask the selected question and wait for its cited answer." },
+    { id: "shopping.answer", kind: "observe", story: true, targets: ["shopping.answer"], title: "Inspect the supporting passages", body: "Each answer keeps its checklist and source links together. Expand Check this answer to inspect the cited guidance. Store associates retain decisions and exceptions." },
+    { id: "shopping.checks", kind: "observe", story: true, targets: ["shopping.checks"], title: "Inspect the enforced decisions", body: "Expand Response evidence & checks for AI Defense verdicts, hosted control execution IDs and Splunk trace delivery. The example selector includes a prompt-injection test and an unrelated recipe request." },
+    { id: "shopping.handoff", kind: "act", story: true, targets: ["shopping.handoff"], title: "Review and confirm a staff request", body: "Select Ask staff to review. Check the request and reason before confirming. Back returns to the conversation with your draft preserved. The receipt shows the local case reference.", waitFor: { state: { stage: ["handoff"] } }, waitingText: "Review the details, then confirm the synthetic local staff request." },
+    { id: "shopping.evidence", kind: "observe", story: true, targets: ["stats"], title: "Review execution and delivery evidence", body: "Inspect provider usage, tool calls, AI Defense verdicts, hosted control execution IDs and Splunk trace acknowledgement. Emulated labels these as evidence from the original run." },
+    { id: "shopping.architecture", kind: "observe", tab: "architecture", targets: ["arch.explorer"], title: "Explore the application boundaries", body: "Expand the workflow and use the Security, Observability and AI Infrastructure layers to inspect calling components, source evidence and proposed deployment options." },
+  ],
+};

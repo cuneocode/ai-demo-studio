@@ -22,6 +22,7 @@ demos/<demo-id>/
   presenter-notes.ts         Presenter guidance
   tours.ts                  Guided walkthrough, when applicable
   README.md                 Workflow, prerequisites, package ownership
+  ui-reference.md           Selected interface, inspected screens, Studio adaptation
   ui/
     Workspace.tsx           Default-exported adapter using WorkspaceProps
     <Component>.tsx         Domain interaction
@@ -70,14 +71,42 @@ Advisory share `services/wealth/`. Interbank keeps its upstream multi-container
 implementation inside its package’s `backend/`. Use package paths for imports,
 source development, and runtime registration.
 
-## Choose a reference and target industry
+## Choose interface and Studio integration references
 
-Inspect a reference's adapter, component, backend, narrative, architecture, and
-browser tests before implementing. Adapt its workflow and shared structures.
+Every new demo needs a named reference interface before workflow UI implementation.
+Choose a working application, an upstream demo UI, or a published interaction
+design with inspectable screens. Inspect the starting task, interaction sequence,
+result, relevant human decisions, and recovery states. Use that interface to
+establish the domain workflow and information hierarchy.
+
+Create `demos/<demo-id>/ui-reference.md` with:
+
+- The interface name, source URLs, reviewed version/date, and the exact screens,
+  source paths or recording timestamps inspected. Pin the revision and retain
+  license notices when reusing source code.
+- The intended user and the primary task sequence, including the result and
+  decision the reference helps the user reach.
+- A mapping from reference screens and interactions to the Studio workspace,
+  including retained patterns and deliberate changes.
+- Placement of scenario selection, Live/Emulated controls, citations, human
+  review and execution evidence within the established Studio experience.
+- Desktop and narrow comparison criteria for both themes, loading, errors,
+  cancellation, review, confirmation and restoration as applicable.
+
+Identify workflow/architecture references separately from the interface reference.
+The [DMV assistant interface brief](../demos/constituent-services/ui-reference.md)
+shows this distinction and records the implemented interface adaptation.
+Reference inspection adds documentation and small review artifacts to the package;
+runtime dependencies continue to follow the demo's existing requirements contract.
+
+Also inspect an established Studio package's adapter, component, backend,
+narrative, architecture, and browser tests. These integration references supply
+shared components, runtime contracts and platform behavior:
 
 | Workflow | Reference implementation | What to follow |
 | --- | --- | --- |
 | Case review with source records, findings, and human decisions | [SAR package](../demos/sar-support/README.md), [adapter](../demos/sar-support/ui/Workspace.tsx), [UI](../demos/sar-support/ui/SarInvestigation.tsx), [backend](../demos/sar-support/backend/server.py), [browser flow](../tests/sar.spec.ts) | `OperatorWorkspace`, source inputs, background runs, approvals, stats, recorded fallback |
+| Grounded industry assistant | [Patient access package](../demos/patient-access/README.md), [shared conversation](../app/assistants/AssistantWorkspace.tsx), [shared runtime](../services/assistants/assistant_api.py) | Demo-owned profile, synthetic guidance, protected judges, hosted controls, exact citations, confirmed local cases, small real Emulated captures and independent stacks |
 | Conversational assistant | [Banking package](../demos/brahe-bank/README.md), [adapter](../demos/brahe-bank/ui/Workspace.tsx), [UI](../demos/brahe-bank/ui/BankingDemo.tsx), [backend](../demos/brahe-bank/backend/server.py), [browser flow](../tests/banking.spec.ts) | Embedded chat, sessions, tool evidence, control verdicts, measured turn stats |
 | Agents across service boundaries | [Interbank package](../demos/interbank-a2a/README.md), [UI](../demos/interbank-a2a/ui/InterbankDemo.tsx), [backend guide](../demos/interbank-a2a/backend/README.md), [browser flow](../tests/interbank.spec.ts) | Multiple containers, A2A timeline, shared trace identity, gateway boundaries |
 
@@ -283,8 +312,11 @@ styles and the chosen reference define layout, spacing and control treatment.
   [theme-light.css](../app/theme-light.css) holds necessary exceptions. Verify
   contrast, focus, disabled states and long content in both themes.
 
-Compare the new demo beside its reference at presenter laptop and narrow widths.
-Keep its headings, panel hierarchy, spacing and evidence density consistent.
+Compare the new demo beside the selected external interface at presenter laptop
+and narrow widths in both themes. Check the task sequence, primary action,
+conversation or record hierarchy, result, source access and human decisions.
+Use Studio typography, spacing and surfaces. Record deliberate adaptations and
+comparison evidence in the package's `ui-reference.md`.
 
 ## Connect execution and configuration
 
@@ -372,6 +404,9 @@ rejects a use case without a platform connection contract.
 - Confirm matching IDs, catalog entries, readiness, model routing, story, tour
   and architecture. Confirm all three shared tabs and all three architecture
   layers work for the new use case.
+- Verify the implemented workflow against its documented interface reference.
+  Retain comparison evidence for the initial task, result, source review and
+  relevant confirmation states at desktop and narrow widths in both themes.
 - Verify launcher to industry library to demo and back to the homepage, plus
   direct deep links and browser Back/Forward. Confirm unrelated libraries and
   scoped APIs exclude the new demo unless membership explicitly includes it.

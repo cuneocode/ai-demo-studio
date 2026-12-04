@@ -65,10 +65,10 @@
   .sidebar-collapsed .collapse-button { justify-content: center; }
 }
 
-.sidebar-platform > button { width: 100%; height: 38px; padding: 0 4px; display: grid; align-items: center; grid-template-columns: 20px 1fr auto; gap: 9px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--font-body); text-align: left; cursor: pointer; }
+.sidebar-platform > button { width: 100%; min-height: 42px; height: auto; padding: 8px 4px; display: grid; align-items: center; grid-template-columns: 20px 1fr auto; gap: 9px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: var(--font-body); text-align: left; cursor: pointer; }
 .sidebar-platform > button:hover { background: rgba(27,42,55,.7); color: #e8f0f7; }
 .sidebar-platform > button > span:nth-child(2) { display: grid; line-height: 1.2; }
-.sidebar-platform > button small { color: var(--muted-2); font-size: 13px; }
+.sidebar-platform > button small { color: var(--muted-2); font-size: var(--font-meta); line-height: 1.4; }
 
 /* Present mode: full-screen moments with a presenter bar. */
 .app-shell.presenting { --sidebar: 0px; }

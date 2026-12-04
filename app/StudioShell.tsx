@@ -29,16 +29,17 @@ export function ServiceBell({ status, onOpenSettings }: { status: StudioStatus |
   const ref = useDismiss(open, () => setOpen(false));
   const rows = status ? serviceRows(status) : [];
   const preview = status?.mode === "preview";
+  const emulated = status?.mode === "emulated";
   const down = rows.filter((row) => !row.ok).length;
   return (
     <div className="shell-popover-anchor" ref={ref}>
-      <button className="notification-button" aria-label={preview ? "Service status, recorded preview" : status ? `Service status, ${down ? `${down} need attention` : "all ready"}` : "Service status"} aria-expanded={open} onClick={() => setOpen(!open)}>
-        <Bell size={18} />{!preview && (down > 0 || !status) && <span />}
+      <button className="notification-button" aria-label={emulated ? "Service status, Emulated" : preview ? "Service status, recorded preview" : status ? `Service status, ${down ? `${down} need attention` : "all ready"}` : "Service status"} aria-expanded={open} onClick={() => setOpen(!open)}>
+        <Bell size={18} />{!preview && !emulated && (down > 0 || !status) && <span />}
       </button>
       {open && (
         <div className="shell-popover" role="dialog" aria-label="Service status">
-          <header><strong>{preview ? "Recorded preview · live execution disabled" : "Live service status"}</strong><small>{status ? `Checked ${new Date(status.checkedAt).toLocaleTimeString()}` : ""}</small></header>
-          {!status ? <p className="shell-muted">The studio API is not answering. Start the studio with <code>npm run dev:studio</code>.</p> : (
+          <header><strong>{emulated ? "Emulated · captured responses" : preview ? "Recorded preview · live execution disabled" : "Live service status"}</strong><small>{status ? `Checked ${new Date(status.checkedAt).toLocaleTimeString()}` : ""}</small></header>
+          {!status ? <p className="shell-muted">The studio API is not answering. Start the studio with <code>npm run dev:studio</code>.</p> : emulated ? <p className="shell-muted">The captured walkthrough is available with live services stopped. Select Live or open Settings to check runtime readiness.</p> : (
             <ul>
               {rows.map((row) => (
                 <li key={row.id} className={row.ok ? "ok" : "down"}>
@@ -69,7 +70,7 @@ export function HelpDrawer({ status, guidedStory, onClose, onOpenSettings }: { s
         <header><div><span className="eyebrow">HELP</span><h2>Run this demo</h2></div><button className="st-icon" aria-label="Close help" onClick={onClose}><X size={18} /></button></header>
         <section>
           <h3>Start the live studio</h3>
-          <p className="shell-muted">Install Node.js 22.13 or newer and uv. Run <code>npm ci</code>, <code>npm run studio:install</code>, then <code>npm run dev:studio</code>. Open localhost:4200 and configure your models and integrations below.</p>
+          <p className="shell-muted">Use Node 24 (minimum 22.18). Run <code>npm ci</code>, then <code>npm run dev:studio</code>. Open localhost:4200. Start selected Live stacks in Settings. Emulated walkthroughs need only Studio; Python and uv are optional for source development.</p>
           <h3>Configure real execution</h3>
           <p className="shell-muted">Models, Splunk Agent Observability, and Cisco AI Defense are configured per machine in Studio settings and saved to git-ignored local settings.</p>
           <ul className="shell-checklist">

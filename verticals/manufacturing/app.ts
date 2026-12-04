@@ -6,8 +6,8 @@ export const app = {
   "shortName": "Manufacturing",
   "description": "Manufacturing operations and maintenance workflows.",
   "iconKey": "Factory",
-  "categories": [],
-  "catalog": [],
+  "categories": [{"id": "maintenance", "label": "Plant maintenance", "iconKey": "Factory"}],
+  "catalog": [{"demoId": "maintenance-assistant", "categoryId": "maintenance", "featured": true}],
   "defaultStory": [],
   "context": null,
   "storyId": null

@@ -7,7 +7,9 @@ work. Forks use their own credentials, model endpoints, and integration tenants.
 ## Development workflow
 
 1. Check `git status` and preserve existing work. Inspect an established demo
-   before changing or adding a workflow.
+   before changing or adding a workflow. For a new demo UI, inspect an existing
+   reference interface and record its screen and interaction mapping in the
+   package's `ui-reference.md` before implementation.
 2. Install Studio with `npm ci`. Build selected stacks in Settings or prebuild all
    images with `npm run studio:install`. Commit `package-lock.json` and affected
    service `uv.lock` files when dependencies change.

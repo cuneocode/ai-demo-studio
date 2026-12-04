@@ -72,7 +72,7 @@ history. Open a Studio URL without `content` to return to the installed defaults
 `modules/` directory. The default is `config/content`, whose approved list is
 empty. The standard checkout therefore retains the bundled experience. Set this
 variable in the launching environment. Files and symlinks must resolve inside
-the configured root and their module directory. Documents have a 256 KiB limit.
+the configured root and their module directory. Documents have a 512 KiB limit.
 The Node host serves content in development and production. Worker-only hosting
 has no local package filesystem and uses the bundled catalog.
 

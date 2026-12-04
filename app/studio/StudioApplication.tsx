@@ -1,5 +1,7 @@
 "use client";
 
+import { isAssistantDemo } from "../assistants/profiles";
+
 import { readStored, writeStored, appStorageKey } from "./storage.ts";
 
 
@@ -136,11 +138,17 @@ function liveExperienceStatus(useCaseId: string, experience: UseCaseFrame["liveE
   const stage = useCases.find((item) => item.id === useCaseId)?.stage;
   if (stage === "Planned" || !experience) return { label: "Planned", tone: "amber", title: "Planned experience; illustrative example only, with no live service or measured results" };
   const { ready, reason } = momentReady(status, useCaseId, true);
+  if (!ready && useCases.find(item => item.id === useCaseId)?.emulated) return { label: "Emulated available", tone: "blue", title: `${reason}. Open the captured walkthrough without starting the service.` };
   return { label: ready ? "Ready" : "Live unavailable", tone: ready ? "mint" : "blue", title: `${reason}.${useCaseId === "code-vulnerability" ? " Live analysis uses the configured model." : " Recorded fallback available."}` };
 }
 
 /** Each demo's section and the control its header CTA should focus. */
 const FOCUS_TARGETS: Record<LiveExperience, { section: string; control: string }> = {
+  intake: { section: "assistant-demo", control: "textarea[aria-label=Question]" },
+  maintenance: { section: "assistant-demo", control: "textarea[aria-label=Question]" },
+  shopping: { section: "assistant-demo", control: "textarea[aria-label=Question]" },
+  knowledge: { section: "assistant-demo", control: "textarea[aria-label=Question]" },
+  constituent: { section: "assistant-demo", control: "textarea[aria-label=Question]" },
   banking: { section: "banking-experience", control: ".chat-composer input" },
   fraud: { section: "fraud-experience", control: "#triage-queue" },
   briefing: { section: "briefing-experience", control: "#company-briefing-query" },
@@ -647,7 +655,7 @@ function StudioSurface() {
   const studioPath = useCallback((appId: string | null, view: View = "overview", demoId?: string | null) => withModule(bundledStudioPath(appId, view, demoId, content.entries), content.moduleId), [content.entries, content.moduleId]);
   const route = parseStudioRoute(pathname, search, content.entries);
   const modeParam = new URLSearchParams(search).get("mode");
-  const routeMode = modeParam === "emulated" || modeParam === "live" ? modeParam : undefined;
+  const routeMode = modeParam === "emulated" || modeParam === "live" ? modeParam : isAssistantDemo(route.demoId) ? "emulated" : undefined;
   const [enabledApps, setEnabledApps] = useState<string[] | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -899,7 +907,7 @@ function StudioSurface() {
   useLayoutEffect(() => { openCaseRef.current = openCaseById; });
   const openUseCaseById = useCallback((id: string) => openCaseRef.current(id), []);
   const isPresenting = presenting !== null;
-  const studioNav = useMemo(() => ({ appId: activeAppId, openSettings, links, openUseCase: openUseCaseById, presenting: isPresenting, preview: status?.mode === "preview" }), [activeAppId, openSettings, links, openUseCaseById, isPresenting, status?.mode]);
+  const studioNav = useMemo(() => ({ appId: activeAppId, openSettings, links, openUseCase: openUseCaseById, presenting: isPresenting, preview: status?.mode === "preview", emulated: emulatedRoute }), [activeAppId, openSettings, links, openUseCaseById, isPresenting, status?.mode, emulatedRoute]);
 
   return (
     <StudioNavContext.Provider value={studioNav}>

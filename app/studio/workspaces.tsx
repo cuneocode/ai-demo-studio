@@ -5,6 +5,11 @@ import type { WorkspaceKey } from "../../config/demo-contract.ts";
 import type { WorkspaceProps } from "./workspace-contract";
 
 const workspaces = {
+  knowledge: lazy(() => import("../../demos/enterprise-knowledge/ui/Workspace")),
+  shopping: lazy(() => import("../../demos/shopping-assistant/ui/Workspace")),
+  maintenance: lazy(() => import("../../demos/maintenance-assistant/ui/Workspace")),
+  intake: lazy(() => import("../../demos/patient-access/ui/Workspace")),
+  constituent: lazy(() => import("../../demos/constituent-services/ui/Workspace")),
   banking: lazy(() => import("../../demos/brahe-bank/ui/Workspace")),
   fraud: lazy(() => import("../../demos/fraud-modeling/ui/Workspace")),
   briefing: lazy(() => import("../../demos/company-briefing/ui/Workspace")),

@@ -6,8 +6,8 @@ export const app = {
   "shortName": "Healthcare",
   "description": "Healthcare workflows and operational coordination.",
   "iconKey": "HeartPulse",
-  "categories": [],
-  "catalog": [],
+  "categories": [{"id": "patient-access", "label": "Patient access", "iconKey": "HeartPulse"}],
+  "catalog": [{"demoId": "patient-access", "categoryId": "patient-access", "featured": true}],
   "defaultStory": [],
   "context": null,
   "storyId": null

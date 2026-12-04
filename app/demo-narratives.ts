@@ -1,3 +1,7 @@
+import { narrative as knowledge_assistant } from "../demos/enterprise-knowledge/narrative.ts";
+import { narrative as shopping_assistant } from "../demos/shopping-assistant/narrative.ts";
+import { narrative as maintenance_assistant } from "../demos/maintenance-assistant/narrative.ts";
+import { narrative as intake_assistant } from "../demos/patient-access/narrative.ts";
 import { narrative as brahe_bank } from "../demos/brahe-bank/narrative.ts";
 import { narrative as fraud_modeling } from "../demos/fraud-modeling/narrative.ts";
 import { narrative as company_briefing } from "../demos/company-briefing/narrative.ts";
@@ -8,13 +12,14 @@ import { narrative as interbank_a2a } from "../demos/interbank-a2a/narrative.ts"
 import { narrative as kyc_processing } from "../demos/kyc-processing/narrative.ts";
 import { narrative as transaction_llm } from "../demos/transaction-llm/narrative.ts";
 import { runtimeForUseCase } from "../config/use-cases.ts";
+import { narrative as constituent } from "../demos/constituent-services/narrative.ts";
 
 /** Audience-facing stories. References describe control alignment, never certification.
  * Keep claims tied to the demo implementation; deployment options are explicit.
  */
 export type ObligationReference = {
   title: string;
-  kind: "Regulatory rules" | "Legislation" | "Security guidance" | "Supervisory guidance" | "Voluntary framework" | "Industry standard";
+  kind: "Regulatory rules" | "Legislation" | "Security guidance" | "Supervisory guidance" | "Voluntary framework" | "Industry standard" | "Reference architecture" | "Service guidance";
   jurisdiction: string;
   url: string;
   appliesTo: string;
@@ -24,6 +29,21 @@ export type ObligationReference = {
 };
 
 export const obligationReferences = {
+  "patient-access-blueprint": {"title": "NVIDIA Ambient Patient", "kind": "Reference architecture", "jurisdiction": "Global", "url": "https://github.com/NVIDIA-AI-Blueprints/ambient-patient", "appliesTo": "Grounded clinic visit assistance and human review.", "responsibility": "Clinic access staff own decisions and exceptions.", "production": "Studio uses reviewed synthetic fixtures and local tools through shared integrations.", "reviewed": "2026-12-04"},
+  "maintenance-assistant-blueprint": {"title": "NVIDIA Factory Operations Blueprint", "kind": "Reference architecture", "jurisdiction": "Global", "url": "https://developer.nvidia.com/blog/how-nvidia-factory-operations-blueprint-coordinates-ai-agents-to-investigate-production-issues/", "appliesTo": "Grounded maintenance request assistance and human review.", "responsibility": "Qualified maintenance staff own decisions and exceptions.", "production": "Studio uses reviewed synthetic fixtures and local tools through shared integrations.", "reviewed": "2026-12-04"},
+  "shopping-assistant-blueprint": {"title": "NVIDIA Retail Shopping Assistant", "kind": "Reference architecture", "jurisdiction": "Global", "url": "https://github.com/NVIDIA-AI-Blueprints/retail-shopping-assistant", "appliesTo": "Grounded store request assistance and human review.", "responsibility": "Store associates own decisions and exceptions.", "production": "Studio uses reviewed synthetic fixtures and local tools through shared integrations.", "reviewed": "2026-12-04"},
+  "enterprise-knowledge-blueprint": {"title": "Red Hat Enterprise RAG quickstart", "kind": "Reference architecture", "jurisdiction": "Global", "url": "https://docs.redhat.com/en/learn/ai-quickstarts/rh-RAG", "appliesTo": "Grounded employee policy request assistance and human review.", "responsibility": "The relevant policy owner owns decisions and exceptions.", "production": "Studio uses reviewed synthetic fixtures and local tools through shared integrations.", "reviewed": "2026-12-04"},
+
+  "dmv-renewal": { title: "California DMV: driver license renewal", url: "https://www.dmv.ca.gov/portal/driver-licenses-identification-cards/driver-license-id-card-online-renewal/", kind: "Service guidance", jurisdiction: "California, US", appliesTo: "Common DMV service workflow used as a scenario reference.", responsibility: "Clerks own licensing, title and document decisions.", production: "Redwood uses fictional requirements and performs no real DMV transaction.", reviewed: "2026-12-03" },
+  "dmv-registration": { title: "California DMV: private-party vehicle registration", url: "https://www.dmv.ca.gov/portal/vehicle-registration/new-registration/registering-a-vehicle-purchased-from-a-private-party/", kind: "Service guidance", jurisdiction: "California, US", appliesTo: "Common DMV service workflow used as a scenario reference.", responsibility: "Clerks own licensing, title and document decisions.", production: "Redwood uses fictional requirements and performs no real DMV transaction.", reviewed: "2026-12-03" },
+  "constituent-blueprint": {
+    title: "AWS · Constituent experience chatbot design", kind: "Reference architecture", jurisdiction: "Public Sector",
+    url: "https://aws.amazon.com/blogs/publicsector/improving-constituent-experience-generative-artificial-intelligence-chatbot/",
+    appliesTo: "Design reference for grounded program guidance and a requested staff handoff.",
+    responsibility: "Connect resident questions to published guidance and preserve human ownership of eligibility and exceptions.",
+    production: "Studio adapts the workflow with synthetic local tools. Agency content ownership, accessibility and records processes need agency review.",
+    reviewed: "2026-12-03",
+  },
   "foundry-security": {
     title: "Cisco · Foundry Security Spec", kind: "Security guidance", jurisdiction: "Global",
     url: "https://github.com/CiscoDevNet/foundry-security-spec",
@@ -176,6 +196,11 @@ export type DemoNarrative = {
 };
 
 const authoredNarratives: Partial<Record<string, DemoNarrative>> = {
+  "enterprise-knowledge": knowledge_assistant,
+  "shopping-assistant": shopping_assistant,
+  "maintenance-assistant": maintenance_assistant,
+  "patient-access": intake_assistant,
+  "constituent-services": constituent,
   "brahe-bank": brahe_bank,
   "fraud-modeling": fraud_modeling,
   "company-briefing": company_briefing,

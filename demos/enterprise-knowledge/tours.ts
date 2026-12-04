@@ -1,0 +1,15 @@
+import type { Tour } from "../../app/guide/types";
+
+export const knowledgeTour: Tour = {
+  id: "enterprise-knowledge", useCaseId: "enterprise-knowledge", title: "Enterprise knowledge assistant",
+  steps: [
+    { id: "knowledge.mode", kind: "observe", story: true, targets: ["knowledge.mode"], title: "Choose the execution mode", body: "Emulated serves captured Live responses with the stack stopped. Live uses the configured LLM, AI Defense and Splunk connections. Cedar Company and its guidance are synthetic." },
+    { id: "knowledge.question", kind: "observe", story: true, targets: ["knowledge.question"], title: "Prepare the service request", body: "Start with a suggested question or the composer. Choose the policy-exception example to explore a residency exception. Live also accepts fictional questions and follow-ups of your own." },
+    { id: "knowledge.run", kind: "act", story: true, targets: ["knowledge.run"], title: "Retrieve and check the guidance", body: "Ask the question using the selected mode. The agent searches guidance and checks program documents. Hosted controls enforce scope, grounding and execution boundaries.", waitFor: { state: { stage: ["answer", "handoff"] } }, waitingText: "Ask the selected question and wait for its cited answer." },
+    { id: "knowledge.answer", kind: "observe", story: true, targets: ["knowledge.answer"], title: "Inspect the supporting passages", body: "Each answer keeps its checklist and source links together. Expand Check this answer to inspect the cited guidance. The relevant policy owner retain decisions and exceptions." },
+    { id: "knowledge.checks", kind: "observe", story: true, targets: ["knowledge.checks"], title: "Inspect the enforced decisions", body: "Expand Response evidence & checks for AI Defense verdicts, hosted control execution IDs and Splunk trace delivery. The example selector includes a prompt-injection test and an unrelated recipe request." },
+    { id: "knowledge.handoff", kind: "act", story: true, targets: ["knowledge.handoff"], title: "Review and confirm a staff request", body: "Select Ask staff to review. Check the request and reason before confirming. Back returns to the conversation with your draft preserved. The receipt shows the local case reference.", waitFor: { state: { stage: ["handoff"] } }, waitingText: "Review the details, then confirm the synthetic local staff request." },
+    { id: "knowledge.evidence", kind: "observe", story: true, targets: ["stats"], title: "Review execution and delivery evidence", body: "Inspect provider usage, tool calls, AI Defense verdicts, hosted control execution IDs and Splunk trace acknowledgement. Emulated labels these as evidence from the original run." },
+    { id: "knowledge.architecture", kind: "observe", tab: "architecture", targets: ["arch.explorer"], title: "Explore the application boundaries", body: "Expand the workflow and use the Security, Observability and AI Infrastructure layers to inspect calling components, source evidence and proposed deployment options." },
+  ],
+};

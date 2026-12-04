@@ -110,3 +110,8 @@
   .st-editor-body .st-select select { appearance: auto; }
   .st-select-icon { display: none; }
 }
+
+.st-service-requirements { grid-column: 1 / -1; color: var(--muted); font-size: var(--font-meta); line-height: 1.6; }
+.st-service-requirements summary { cursor: pointer; width: fit-content; }
+.st-service-requirements summary:focus-visible { outline: 2px solid var(--blue); outline-offset: 3px; }
+.st-service-requirements p { margin: 8px 0 0; overflow-wrap: anywhere; }

@@ -15,6 +15,7 @@ export const definition = {
   "signal": "Interactive banking",
   "stage": "Interactive",
   "mode": "live",
+  "emulated": true,
   "architectureId": "brahe-bank",
   "runtimeId": "banking",
   "workspaceKey": "banking",

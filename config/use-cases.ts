@@ -7,6 +7,7 @@ export type RuntimeSpec = {
   upstreamPrefix: string; health: string; timeout: number; compose: string;
   service: string; modelUseCase: string; environment: string[];
   controls?: string[]; components?: { id: string; label: string; profile: string; services: string[]; requirements: string }[];
+  requirements?: string;
 };
 export type UseCasePackage = { id: string; title: string; mode: "live" | "illustrative"; runtime?: RuntimeSpec };
 
@@ -23,6 +24,37 @@ const runtime = (id: string, label: string, directory: string, port: number, pre
 });
 
 const runtimeDefinitions = [
+  { ...runtime("knowledge", "Enterprise knowledge assistant", "knowledge", 8029, "/api/knowledge", "enterprise-knowledge"),
+    sharedBindings: ["models", "ai-defense", "agent-observability", "agent-control"],
+    environment: [...models, "GALILEO_", "AIDEFENSE_", "AGENT_CONTROL_", "KNOWLEDGE_"],
+    controls: ["python", "setup_controls.py"],
+    requirements: "Live: 1 CPU / 1 GiB container limit; reserve 2 GiB disk. Shared LLM, AI Defense and Splunk with explicit hosted controls. No GPU or model weights. Emulated: Studio only, available with the stack stopped. See demos/enterprise-knowledge/README.md.",
+  },
+  { ...runtime("shopping", "Shopping assistant", "shopping", 8025, "/api/shopping", "shopping-assistant"),
+    sharedBindings: ["models", "ai-defense", "agent-observability", "agent-control"],
+    environment: [...models, "GALILEO_", "AIDEFENSE_", "AGENT_CONTROL_", "SHOPPING_"],
+    controls: ["python", "setup_controls.py"],
+    requirements: "Live: 1 CPU / 1 GiB container limit; reserve 2 GiB disk. Shared LLM, AI Defense and Splunk with explicit hosted controls. No GPU or model weights. Emulated: Studio only, available with the stack stopped. See demos/shopping-assistant/README.md.",
+  },
+  { ...runtime("maintenance", "Maintenance assistant", "maintenance", 8023, "/api/maintenance", "maintenance-assistant"),
+    sharedBindings: ["models", "ai-defense", "agent-observability", "agent-control"],
+    environment: [...models, "GALILEO_", "AIDEFENSE_", "AGENT_CONTROL_", "MAINTENANCE_"],
+    controls: ["python", "setup_controls.py"],
+    requirements: "Live: 1 CPU / 1 GiB container limit; reserve 2 GiB disk. Shared LLM, AI Defense and Splunk with explicit hosted controls. No GPU or model weights. Emulated: Studio only, available with the stack stopped. See demos/maintenance-assistant/README.md.",
+  },
+  { ...runtime("intake", "Patient access assistant", "intake", 8021, "/api/intake", "patient-access"),
+    sharedBindings: ["models", "ai-defense", "agent-observability", "agent-control"],
+    environment: [...models, "GALILEO_", "AIDEFENSE_", "AGENT_CONTROL_", "INTAKE_"],
+    controls: ["python", "setup_controls.py"],
+    requirements: "Live: 1 CPU / 1 GiB container limit; reserve 2 GiB disk. Shared LLM, AI Defense and Splunk with explicit hosted controls. No GPU or model weights. Emulated: Studio only, available with the stack stopped. See demos/patient-access/README.md.",
+  },
+  {
+    ...runtime("constituent", "DMV assistant", "constituent", 8027, "/api/constituent", "constituent-services"),
+    environment: [...models, "GALILEO_", "AIDEFENSE_", "AGENT_CONTROL_", "CONSTITUENT_"],
+    controls: ["python", "setup_controls.py"],
+    sharedBindings: ["models", "ai-defense", "agent-observability", "agent-control"],
+    requirements: "Live: 1 CPU and 1 GiB container limit; reserve 2 GiB disk for the image, environment and local data. Configured LLM, AI Defense and Splunk connections. No GPU or model weights. Emulated: Studio only, available while this stack is stopped. See demos/constituent-services/README.md.",
+  },
   runtime("vulnerability", "Code vulnerability analysis", "vulnerability", 8016, "/api/vulnerability", "code-vulnerability", ["VULNERABILITY_", "SPLUNK_AO_", "FOUNDRY_"]),
   runtime("banking", "Brahe Bank assistant", "banking", 8011, "/api/banking", "brahe-bank", ["BRAHE_", "BANKING_", "PINECONE_"]),
   { ...runtime("fraud", "Card fraud triage", "fraud", 8012, "/api/fraud", "fraud-modeling", ["FRAUD_"]), components: [{ id: "scorer", label: "GPU graph scorer", profile: "gnn", services: ["fraud-gnn"], requirements: "NVIDIA GPU, Container Toolkit, and trained fraud artifacts" }] },

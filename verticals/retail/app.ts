@@ -6,8 +6,8 @@ export const app = {
   "shortName": "Retail",
   "description": "Retail operations and customer workflows.",
   "iconKey": "ShoppingBag",
-  "categories": [],
-  "catalog": [],
+  "categories": [{"id": "customer-experience", "label": "Customer experience", "iconKey": "ShoppingBag"}],
+  "catalog": [{"demoId": "shopping-assistant", "categoryId": "customer-experience", "featured": true}],
   "defaultStory": [],
   "context": null,
   "storyId": null

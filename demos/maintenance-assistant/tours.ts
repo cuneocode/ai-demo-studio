@@ -1,0 +1,15 @@
+import type { Tour } from "../../app/guide/types";
+
+export const maintenanceTour: Tour = {
+  id: "maintenance-assistant", useCaseId: "maintenance-assistant", title: "Maintenance assistant",
+  steps: [
+    { id: "maintenance.mode", kind: "observe", story: true, targets: ["maintenance.mode"], title: "Choose the execution mode", body: "Emulated serves captured Live responses with the stack stopped. Live uses the configured LLM, AI Defense and Splunk connections. Alder Works and its guidance are synthetic." },
+    { id: "maintenance.question", kind: "observe", story: true, targets: ["maintenance.question"], title: "Prepare the service request", body: "Start with a suggested question or the composer. Choose the missing-code example to explore a residency exception. Live also accepts fictional questions and follow-ups of your own." },
+    { id: "maintenance.run", kind: "act", story: true, targets: ["maintenance.run"], title: "Retrieve and check the guidance", body: "Ask the question using the selected mode. The agent searches guidance and checks program documents. Hosted controls enforce scope, grounding and execution boundaries.", waitFor: { state: { stage: ["answer", "handoff"] } }, waitingText: "Ask the selected question and wait for its cited answer." },
+    { id: "maintenance.answer", kind: "observe", story: true, targets: ["maintenance.answer"], title: "Inspect the supporting passages", body: "Each answer keeps its checklist and source links together. Expand Check this answer to inspect the cited guidance. Qualified maintenance staff retain decisions and exceptions." },
+    { id: "maintenance.checks", kind: "observe", story: true, targets: ["maintenance.checks"], title: "Inspect the enforced decisions", body: "Expand Response evidence & checks for AI Defense verdicts, hosted control execution IDs and Splunk trace delivery. The example selector includes a prompt-injection test and an unrelated recipe request." },
+    { id: "maintenance.handoff", kind: "act", story: true, targets: ["maintenance.handoff"], title: "Review and confirm a staff request", body: "Select Ask staff to review. Check the request and reason before confirming. Back returns to the conversation with your draft preserved. The receipt shows the local case reference.", waitFor: { state: { stage: ["handoff"] } }, waitingText: "Review the details, then confirm the synthetic local staff request." },
+    { id: "maintenance.evidence", kind: "observe", story: true, targets: ["stats"], title: "Review execution and delivery evidence", body: "Inspect provider usage, tool calls, AI Defense verdicts, hosted control execution IDs and Splunk trace acknowledgement. Emulated labels these as evidence from the original run." },
+    { id: "maintenance.architecture", kind: "observe", tab: "architecture", targets: ["arch.explorer"], title: "Explore the application boundaries", body: "Expand the workflow and use the Security, Observability and AI Infrastructure layers to inspect calling components, source evidence and proposed deployment options." },
+  ],
+};

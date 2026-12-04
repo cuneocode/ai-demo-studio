@@ -1,3 +1,8 @@
+import { knowledgeTour } from "../../../demos/enterprise-knowledge/tours.ts";
+import { shoppingTour } from "../../../demos/shopping-assistant/tours.ts";
+import { maintenanceTour } from "../../../demos/maintenance-assistant/tours.ts";
+import { intakeTour } from "../../../demos/patient-access/tours.ts";
+import { constituentTour } from "../../../demos/constituent-services/tours.ts";
 import type { Tour } from "../types";
 import { vulnerabilityTour } from "../../../demos/code-vulnerability/tours.ts";
 import { advisoryPriyaTour, advisoryTour } from "../../../demos/client-advisory/tours.ts";
@@ -38,6 +43,11 @@ function finish(tour: Tour): Tour {
 }
 
 const ALL: Tour[] = [
+  knowledgeTour,
+  shoppingTour,
+  maintenanceTour,
+  intakeTour,
+  constituentTour,
   finish(vulnerabilityTour),
   finish(fraudTour),
   finish(fraudDisputeTour),

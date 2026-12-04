@@ -11,7 +11,7 @@ import ProvenanceBadge, { type Provenance } from "./run/ProvenanceBadge";
 import { useDemoSession } from "./run/EmulatedSession";
 import "./run-stats.css";
 
-export type RunStatus = "running" | "completed" | "blocked" | "failed" | "cached";
+export type RunStatus = "running" | "completed" | "blocked" | "failed" | "cached" | "cancelled";
 
 export type DefenseCounts = { mode?: string; status?: string; checks?: number; blocked?: number; errors?: number; eventIds?: string[] };
 
@@ -45,6 +45,7 @@ export type ObservedRun = {
 };
 
 export type Integration = {
+  provenance?: "recorded" | "sample";
   state: "on" | "off" | "missing" | "not_instrumented" | "unknown";
   summary: string;
   notice?: string;
@@ -85,10 +86,10 @@ export function startRun(prefix: string, label: string): ObservedRun {
 }
 
 /** Session ledger for one demo: lives in the demo, so it survives tab switches. */
-export function useRunLedger() {
+export function useRunLedger(mode?: "live" | "emulated") {
   const { appId, demoId } = useStudioNav();
   const { recordedAt, captureKey } = useDemoSession();
-  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", captureKey ? `emulated-run-ledger:${captureKey}` : "run-ledger", demoId) : null;
+  const sessionKey = demoId ? appStorageKey(appId ?? "fsi", captureKey ? `emulated-run-ledger:${captureKey}` : mode === "emulated" ? "emulated-run-ledger" : "run-ledger", demoId) : null;
   const [runs, setRuns] = useState<ObservedRun[]>([]);
   const [loaded, setLoaded] = useState(false);
   useEffect(() => {
@@ -263,7 +264,7 @@ function sessionTotal(tile: Tile, runs: ObservedRun[]) {
 
 const STATE_LABEL: Record<Integration["state"], string> = { on: "Live", off: "Off", missing: "Not configured", not_instrumented: "Not instrumented", unknown: "Unknown" };
 const NOT_LIVE_LABEL = { recorded: "Recorded", sample: "Sample" } as const;
-const RUN_LABEL: Record<RunStatus, string> = { running: "Running", completed: "Completed", blocked: "Blocked", failed: "Failed", cached: "Cached replay" };
+const RUN_LABEL: Record<RunStatus, string> = { running: "Running", completed: "Completed", blocked: "Blocked", failed: "Failed", cached: "Cached replay", cancelled: "Cancelled" };
 
 function useElapsed(run: ObservedRun | undefined) {
   const live = run?.status === "running" && !run.replay;
@@ -286,7 +287,7 @@ function Card({ kind, card, runs, last }: { kind: "observability" | "defense"; c
   const running = last?.status === "running";
   const facts = tiles.length ? card.facts?.(last).filter((fact) => fact.value !== undefined && fact.value !== "") ?? [] : [];
   // A replayed or sample run's figures are not from this session's service calls.
-  const notLive = integration.state === "on" && (last?.provenance === "recorded" || last?.provenance === "sample") ? last.provenance : null;
+  const notLive = integration.state === "on" ? (last?.provenance === "recorded" || last?.provenance === "sample" ? last.provenance : integration.provenance ?? null) : null;
   const chip = running && integration.state === "on" && !notLive ? "running" : notLive ?? integration.state;
   return (
     <article className={`run-stats-card ${kind} state-${integration.state}`} aria-label={`${title} stats`} {...guideAnchor(kind === "observability" ? "stats.observability" : "stats.defense")}>
