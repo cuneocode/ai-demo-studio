@@ -1,6 +1,7 @@
 .git
 .agents
 .codex
+.internal
 .aws
 .env*
 **/.env*
