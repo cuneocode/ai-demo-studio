@@ -1,0 +1,126 @@
+#!/usr/bin/env bash
+# Audience: humans and CI runners.
+# Author Mustafa Bayramov mbayramo@cisco.com / spyroot@gmail.com
+set -Eeuo pipefail
+
+# Summary: Print the native image build command contract.
+# Stdout: Help describing build and plan modes.
+# Returns: Exit status from printf.
+usage() {
+  printf '%s\n' \
+    'Build the exact CI commit in the selected OpenShift namespace.' '' \
+    'Description:' \
+    '  Reads AI_STUDIO_DEV_NAMESPACE and CI_COMMIT_SHA.' \
+    '  AI_STUDIO_HARBOR_REPOSITORY and AI_STUDIO_HARBOR_PUSH_SECRET select Harbor output.' \
+    '  Apply uses the selected OpenShift context and requires oc and jq.' '' \
+    'Examples:' '  # Preview the build for the current CI inputs.' \
+    '  ci/bin/build-studio-image --dry-run' '' \
+    'Options:' \
+    '  --dry-run             Print the plan. This is the default.' \
+    '  --apply               Start the selected build.' \
+    '  --confirm-commit SHA  Required with --apply.' \
+    '  --help                Show this message.' '' \
+    'Output modes:' '  One JSON plan or completion receipt on stdout.' '' \
+    'Usage:' '  build-studio-image [--dry-run | --apply --confirm-commit SHA | --help]'
+}
+
+# Summary: Stop when the input or OpenShift operation cannot be verified.
+# Arguments:
+#   $1: Required, nonempty diagnostic safe for CI logs.
+# Stderr: The supplied diagnostic.
+# Returns: Exits the command with status 1.
+blocked() {
+  printf 'BLOCKER: %s\n' "$1" >&2
+  exit 1
+}
+
+mode="${1:---dry-run}"
+case "$mode" in
+  --help)
+    usage
+    exit 0
+    ;;
+  --dry-run)
+    (( $# <= 1 )) || blocked 'Use --dry-run with no additional arguments.'
+    ;;
+  --apply)
+    [[ $# == 3 && "$2" == --confirm-commit ]] ||
+      blocked 'Apply requires --confirm-commit with the CI commit SHA.'
+    ;;
+  *)
+    usage >&2
+    exit 64
+    ;;
+esac
+
+namespace="${AI_STUDIO_DEV_NAMESPACE:-}"
+commit="${CI_COMMIT_SHA:-}"
+[[ "$namespace" =~ ^[a-z0-9]([-a-z0-9]{0,61}[a-z0-9])?$ ]] ||
+  blocked 'Set AI_STUDIO_DEV_NAMESPACE to the target OpenShift namespace.'
+[[ "$commit" =~ ^[0-9a-f]{40}$ ]] ||
+  blocked 'Set CI_COMMIT_SHA to the full Git commit SHA.'
+
+repository="${AI_STUDIO_HARBOR_REPOSITORY:-}"
+push_secret="${AI_STUDIO_HARBOR_PUSH_SECRET:-}"
+build_config=ai-demo-studio
+output=ai-demo-studio:build
+if [[ -n "$repository" || -n "$push_secret" ]]; then
+  [[ "$repository" =~ ^[a-z0-9][a-z0-9.:-]*(/[a-z0-9][a-z0-9._-]*){2,}$ ]] ||
+    blocked 'Set AI_STUDIO_HARBOR_REPOSITORY to a registry/project/image path.'
+  [[ "$push_secret" =~ ^[a-z0-9][a-z0-9.-]*$ ]] ||
+    blocked 'Set AI_STUDIO_HARBOR_PUSH_SECRET to the OpenShift push Secret name.'
+  build_config="ai-demo-studio-$commit"
+  output="$repository:$commit"
+fi
+
+if [[ "$mode" == --dry-run ]]; then
+  printf '{"status":"planned","namespace":"%s","commit":"%s","output":"%s"}\n' \
+    "$namespace" "$commit" "$output"
+  exit 0
+fi
+[[ "$3" == "$commit" ]] || blocked 'The confirmed commit differs from CI_COMMIT_SHA.'
+for tool in oc jq; do
+  command -v "$tool" >/dev/null || blocked "The CI toolbox must provide $tool."
+done
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+manifest="$repo_root/ci/inventory/openshift/studio-build.yaml"
+[[ -r "$manifest" ]] || blocked 'The tracked Studio BuildConfig is missing.'
+
+oc --request-timeout=30s get namespace "$namespace" -o name >/dev/null ||
+  blocked "The target OpenShift namespace $namespace could not be verified."
+
+if [[ -n "$repository" ]]; then
+  # Each revision owns its BuildConfig and destination tag.
+  oc -n "$namespace" --request-timeout=30s create --dry-run=client -f "$manifest" -o json |
+    jq -se --arg name "$build_config" --arg output "$output" --arg secret "$push_secret" '
+      .[] | if .kind == "List" then .items[] else . end
+      | select(.kind == "BuildConfig")
+      | .metadata.name = $name
+      | .spec.output = {to: {kind: "DockerImage", name: $output}, pushSecret: {name: $secret}}
+    ' |
+    oc -n "$namespace" --request-timeout=30s apply -f - >&2 ||
+    blocked 'OpenShift could not apply the commit-specific Harbor BuildConfig.'
+else
+  oc -n "$namespace" --request-timeout=30s apply -f "$manifest" >&2 ||
+    blocked 'OpenShift could not apply the Studio ImageStream and BuildConfig.'
+fi
+build_ref="$(oc -n "$namespace" --request-timeout=30s start-build \
+  "bc/$build_config" --commit="$commit" -o name)" ||
+  blocked 'OpenShift could not start a build of the selected commit.'
+[[ "$build_ref" =~ ^build(\.build\.openshift\.io)?/[a-z0-9.-]+$ ]] ||
+  blocked 'OpenShift did not return an unambiguous Build reference.'
+oc -n "$namespace" wait --for=condition=Complete --timeout=15m "$build_ref" >&2 ||
+  blocked "OpenShift Build $build_ref did not become Complete."
+oc -n "$namespace" --request-timeout=30s get "$build_ref" -o json |
+  jq -cer --arg namespace "$namespace" --arg commit "$commit" --arg output "$output" '
+    select(.metadata.namespace == $namespace
+      and .spec.revision.git.commit == $commit
+      and .spec.output.to.name == $output
+      and .status.phase == "Complete")
+    | (.status.output.to.imageDigest // "") as $digest
+    | select($digest | test("^sha256:[a-f0-9]{64}$"))
+    | {status: "complete", namespace: $namespace, commit: $commit,
+       build: .metadata.name, buildUid: .metadata.uid, digest: $digest, output: $output,
+       imageReference: .status.outputDockerImageReference}' ||
+  blocked 'The completed build did not report the expected commit and image digest.'
