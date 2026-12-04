@@ -1,2 +1,2 @@
-Shared Python code for Studio CI lives here.
-The CI job adds this directory and vendor/ to Python's module search path.
+Shared Python code for Studio CI lives in `studio_ci/`.
+The CI job loads the bounded subprocess and signal helpers from `vendor/`.

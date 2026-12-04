@@ -14,9 +14,8 @@ from http.client import HTTPConnection, HTTPException
 from ipaddress import IPv4Address
 from pathlib import Path
 
-from scripts.lib.project_config import required_env
 from scripts.lib.toolbox.toolbox_process import NativeCommandError, run_command
-from studio_ci.cli import StudioParser
+from studio_ci.cli import StudioParser, required_env
 from studio_ci.cluster import (
     DEPLOYMENT,
     SERVICE,

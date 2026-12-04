@@ -11,11 +11,63 @@ import os
 import sys
 from pathlib import Path
 
-from scripts.lib.image_mirror import resolve_image_tag
-from scripts.lib.project_config import required_env, required_file
-from scripts.lib.toolbox.toolbox_process import NativeCommandError
-from studio_ci.cli import StudioParser
-from studio_ci.receipts import BuildReceipt, PublishedImage
+from scripts.lib.toolbox.toolbox_process import NativeCommandError, run_command
+from studio_ci.cli import StudioParser, required_env, required_file
+from studio_ci.receipts import SHA256, BuildReceipt, PublishedImage
+
+
+def verify_registry_digest(tag: str, auth: Path, expected: str) -> None:
+    """Read Harbor's manifest and verify the digest reported by OpenShift.
+
+    :param tag: Commit tag on the destination repository.
+    :param auth: CI file containing registry read credentials.
+    :param expected: Build output digest from the completed OpenShift build.
+    :raises OSError: The OpenShift client cannot be started.
+    :raises NativeCommandError: Registry lookup fails or times out.
+    :raises TypeError: The client returns a malformed manifest record.
+    :raises ValueError: The manifest digest or membership does not match.
+    """
+    result = run_command(
+        (
+            "oc",
+            "image",
+            "info",
+            "--show-multiarch",
+            "--output=json",
+            f"--registry-config={auth}",
+            tag,
+        ),
+        timeout=60,
+    )
+    if result.returncode:
+        raise NativeCommandError("Harbor image lookup failed", result.returncode)
+
+    document: object = json.loads(result.stdout)
+    records: list[object] = document if isinstance(document, list) else [document]
+    observed: set[str] = set()
+    for record in records:
+        if not isinstance(record, dict):
+            raise TypeError("Harbor returned a malformed image manifest")
+        digest = record.get("digest")
+        index = record.get("listDigest", "")
+        config = record.get("config")
+        if (
+            not isinstance(digest, str)
+            or SHA256.fullmatch(digest) is None
+            or digest in observed
+            or index not in ("", expected)
+            or (index or digest) != expected
+            or record.get("contentDigest") != digest
+            or not isinstance(config, dict)
+            or not isinstance(config.get("os"), str)
+            or not isinstance(config.get("architecture"), str)
+        ):
+            raise ValueError(
+                "Harbor manifest does not match the OpenShift build digest"
+            )
+        observed.add(digest)
+    if not observed:
+        raise ValueError("Harbor returned no image manifest")
 
 
 def main() -> int:
@@ -44,8 +96,7 @@ def main() -> int:
             raise ValueError(
                 "the native build receipt has the wrong source or destination"
             )
-        if resolve_image_tag(tag, auth, timeout=60) != release.image:
-            raise ValueError("Harbor returned a different digest for the commit tag")
+        verify_registry_digest(tag, auth, result.digest)
     except NativeCommandError:
         print("BLOCKER: the toolbox could not read the Harbor tag.", file=sys.stderr)
         return 1

@@ -6,14 +6,15 @@ spyroot@gmail.com
 """
 
 import json
+import re
 from dataclasses import dataclass
 from ipaddress import IPv4Address
 from pathlib import Path
-from typing import Self
+from typing import Final, Self
 
-from scripts.lib.gitlab_api import GIT_COMMIT_ID
-from scripts.lib.project_config import IMMUTABLE_IMAGE
-from scripts.lib.toolbox.toolbox_gates import SHA256
+GIT_COMMIT_ID: Final = re.compile(r"[0-9a-f]{40}")
+SHA256: Final = re.compile(r"sha256:[0-9a-f]{64}")
+IMMUTABLE_IMAGE: Final = re.compile(rf"[^\s@]+@{SHA256.pattern}")
 
 
 def _commit(value: object) -> str:

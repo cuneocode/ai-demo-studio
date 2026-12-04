@@ -1,4 +1,4 @@
-"""Provide the Studio CI commands with ordered, caller-facing help.
+"""Provide shared Studio CI input handling and caller-facing help.
 
 Author Mustafa Bayramov
 mbayramo@cisco.com
@@ -6,6 +6,40 @@ spyroot@gmail.com
 """
 
 from argparse import ArgumentParser
+from collections.abc import Mapping
+from pathlib import Path
+
+
+def required_env(environment: Mapping[str, str], key: str) -> str:
+    """Require a nonempty input from the CI environment.
+
+    :param environment: Environment provided by the CI job.
+    :param key: Required CI variable name.
+    :returns: The original nonempty value.
+    :raises ValueError: The input is absent or empty.
+    """
+    value = environment.get(key)
+    if value is None or not value.strip():
+        raise ValueError(f"Required CI input is missing: {key}")
+    return value
+
+
+def required_file(environment: Mapping[str, str], key: str) -> Path:
+    """Require a nonempty CI file without exposing its environment value.
+
+    :param environment: Environment provided by the CI job.
+    :param key: Name of the CI file variable.
+    :returns: Path to a nonempty regular file.
+    :raises ValueError: The variable is missing or does not name a usable file.
+    """
+    path = Path(required_env(environment, key))
+    try:
+        nonempty = path.is_file() and path.stat().st_size > 0
+    except (OSError, ValueError):
+        nonempty = False
+    if not nonempty:
+        raise ValueError(f"{key} must name a nonempty file")
+    return path
 
 
 class StudioParser(ArgumentParser):

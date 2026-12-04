@@ -10,7 +10,7 @@ over HTTP. The dev rollout records the IP and Service UID in its artifact.
 | `ci/bin/` | Build, Harbor read-back, and dev rollout commands |
 | `ci/gates/` | Ruff and mypy checks for Studio-owned Python |
 | `ci/inventory/` | OpenShift build and Kubernetes dev manifests |
-| `ci/lib/` | Shared CI code and bundled toolbox sources |
+| `ci/lib/` | Shared CI code and the toolbox subprocess helpers |
 
 Set `CI_TOOLBOX_IMAGE` to the existing toolbox image, pinned by digest, and
 `AI_STUDIO_CI_RUNNER_TAG` to its runner tag. Supply the CI runner with a
