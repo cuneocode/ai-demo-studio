@@ -2,7 +2,7 @@
   "version": 1,
   "demoId": "constituent-services",
   "recordedAt": "2026-12-04T05:38:42.231Z",
-  "sourceRevision": "7c646027eb59a5adf5f9cf7e887b6bb518519d51",
+  "sourceRevision": "a886fb2637088830c52b9bcb69d4ef59912447e0",
   "sourceRuns": [
     "constituent-20261204-053758-d51f6d",
     "constituent-20261204-053812-c7a053",
@@ -19,7 +19,7 @@
     "demos/constituent-services/backend/server.py": "2cb30fb504b292c3546e053d3a5b902a28fc27d9e91a90448dc87ab4ef372a81",
     "demos/constituent-services/backend/setup_controls.py": "8f9ac0999bb8273e7e4a3ce2f02ede4e2e1c598fc9aee6c43f93a48c189a9c53",
     "demos/constituent-services/fixtures/guidance.json": "a9baa122ee1d914c7c2f87db2b15d48ac0d0da05a8a25d4296fae332a70298fa",
-    "scripts/studio-capture-assistants.ts": "e0009f00fddb9efebca6220b554a4f5b7e10bd626632d1c7ea2fca10c675477a"
+    "scripts/studio-capture-assistants.ts": "a49ebb8defd895d64744b0fdec1f446b9c0d2e71ed77b6d07986929987660f2e"
   },
   "exchanges": [
     {

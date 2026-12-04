@@ -20,6 +20,8 @@ Ten browser checks cover the cited answer, expanded source and control evidence,
 
 The production build and 308 Node checks passed. Typecheck and lint passed. Python checks passed for the shared assistant engine (34), DMV (32) and shared model/run services (26). A broader browser regression passed 77 checks covering themes, existing FSI playback, Settings, stats, navigation and capacity planning, with four opt-in Live tests skipped in that regression run.
 
+Final checks ran with unrelated local planner and vulnerability edits stashed. The committed implementation passed the production build, 308 Node checks, static checks and backend checks. The final assistant, DMV recovery and full theme suite passed 55 browser checks; six opt-in Live checks were skipped in that regression run. The separate configured Live acceptance above passed all 25 scenarios.
+
 All five Compose definitions passed `docker compose config --quiet`. Each stack declares a 1 CPU / 1 GiB limit, an independent persistent data volume, scoped shared credentials and a package-owned health route. The per-demo 2 GiB disk figure is a planning allowance. Emulated requires only Studio.
 
 Studio doctor confirmed Node 24, installed dependencies, package registration, sufficient free disk and Compose 2.30+. Docker's engine did not respond to bounded readiness checks. Image builds and container lifecycle execution remain unverified on this host. Observed Live acceptance used the source APIs through Studio's actual proxies and configured shared integrations.

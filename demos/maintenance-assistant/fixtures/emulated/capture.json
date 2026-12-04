@@ -2,7 +2,7 @@
   "version": 1,
   "demoId": "maintenance-assistant",
   "recordedAt": "2026-12-04T05:40:21.325Z",
-  "sourceRevision": "7c646027eb59a5adf5f9cf7e887b6bb518519d51",
+  "sourceRevision": "a886fb2637088830c52b9bcb69d4ef59912447e0",
   "sourceRuns": [
     "maintenance-20261204-053930-192280",
     "maintenance-20261204-053945-314ae0",
@@ -18,7 +18,7 @@
     "demos/maintenance-assistant/backend/server.py": "fa031641b5c3a097ba11a9f9c82356275389d830650e151ef221d2cccfa9a8db",
     "demos/maintenance-assistant/backend/setup_controls.py": "c491c85a983680e84596ae4a496065ff902dd8c23efd29a3aa57f80d55a5d2b9",
     "demos/maintenance-assistant/fixtures/guidance.json": "ffec935f928faaea9a3633b36f36a9c66917358e56dd2133f785c8076ea1c665",
-    "scripts/studio-capture-assistants.ts": "e0009f00fddb9efebca6220b554a4f5b7e10bd626632d1c7ea2fca10c675477a",
+    "scripts/studio-capture-assistants.ts": "a49ebb8defd895d64744b0fdec1f446b9c0d2e71ed77b6d07986929987660f2e",
     "services/assistants/assistant_agent.py": "d36cc0aa7295e3cdfff723d7d3ba0f7a78b7d546d084f37feeeb30fe2118b006",
     "services/assistants/assistant_api.py": "50d53c87eee46b4e1b0bde6dfc6d619cb04933180f18fb445c51214e22765d96",
     "services/assistants/assistant_capture.py": "4f2fe8c1f09c4d16e66eb9faa648fc32eb315ebb448c49d609c3585dcf3b6a25",

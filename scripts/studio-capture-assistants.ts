@@ -4,10 +4,11 @@ import { execFileSync } from "node:child_process";
 import { createHash } from "node:crypto";
 import { assistantProfiles } from "../app/assistants/profiles.ts";
 import type { EmulatedCapture } from "../app/run/emulated-transport.ts";
+import type { ConstituentRun, Guidance } from "../app/assistants/types.ts";
+import type { RunPage } from "../app/run/events.ts";
 
 type Exchange = { path: string; method: string; status: number; input?: Record<string, unknown>; body: Record<string, unknown>; order: number };
-type Run = { id: string; status: string; result?: Record<string, any> };
-type Page = { run: Run; events: any[]; total: number };
+type Page = RunPage<ConstituentRun>;
 const revision = execFileSync("git", ["rev-parse", "HEAD"], { encoding: "utf8" }).trim();
 const selectedIds = process.argv.slice(2);
 if (selectedIds.some(id => !assistantProfiles.some(profile => profile.id === id))) throw new Error("Unknown assistant selection.");
@@ -16,7 +17,7 @@ for (const profile of assistantProfiles.filter(profile => !selectedIds.length ||
   if (selection.demoId !== profile.id) throw new Error("Selection belongs to another demo.");
   const exchanges: Exchange[] = selection.exchanges.sort((a: Exchange, b: Exchange) => a.order - b.order);
   const fixturePath = `demos/${profile.id}/fixtures/guidance.json`;
-  const guidance = JSON.parse(readFileSync(fixturePath, "utf8"));
+  const guidance: Guidance = JSON.parse(readFileSync(fixturePath, "utf8"));
   const prefix = profile.apiPrefix;
   const find = (path: string, method: string) => exchanges.find(item => item.path === prefix + path && item.method === method && item.status < 300);
   const publicGuidance = find("/guidance", "GET");
@@ -46,10 +47,10 @@ for (const profile of assistantProfiles.filter(profile => !selectedIds.length ||
     let final = first;
     if (expectedBlock) {
       if (first.run.status !== "blocked" || result.blocked_by !== expectedBlock || result.answer) throw new Error("Required live integration block was not observed.");
-      if (expectedBlock === "agent-control" && !result.controls?.checks.some((check: any) => check.status === "blocked" && check.execution_id)) throw new Error("Missing real hosted denial.");
+      if (expectedBlock === "agent-control" && !result.controls?.checks.some(check => check.status === "blocked" && check.execution_id)) throw new Error("Missing real hosted denial.");
     } else {
-      if (first.run.status !== "completed" || !result.citations?.length || result.controls?.status !== "allowed" || result.controls.checks.length !== 3 || result.controls.checks.some((check: any) => !check.execution_id)) throw new Error("A cited answer with all three hosted checks is required.");
-      for (const citation of result.citations) if (!guidance.sources.some((source: any) => source.id === citation.source_id && source.text.includes(citation.quote))) throw new Error("Citation failed exact-source validation.");
+      if (first.run.status !== "completed" || !result.citations?.length || result.controls?.status !== "allowed" || result.controls.checks.length !== 3 || result.controls.checks.some(check => !check.execution_id)) throw new Error("A cited answer with all three hosted checks is required.");
+      for (const citation of result.citations) if (!guidance.sources.some(source => source.id === citation.source_id && source.text.includes(citation.quote))) throw new Error("Citation failed exact-source validation.");
       const handoff = exchanges.find(item => item.path === prefix + "/runs/" + runId + "/handoff" && item.method === "POST" && item.status === 200 && item.input?.confirmed === true);
       final = pages.find(page => page.run.result?.case) ?? first;
       if (!handoff || !final.run.result?.case?.synthetic || final.events.length !== final.total) throw new Error("A confirmed real UI receipt is required.");
