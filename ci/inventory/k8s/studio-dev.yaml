@@ -1,0 +1,39 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: ai-demo-studio
+spec:
+  replicas: 1
+  selector:
+    matchLabels:
+      app.kubernetes.io/name: ai-demo-studio
+  template:
+    metadata:
+      labels:
+        app.kubernetes.io/name: ai-demo-studio
+    spec:
+      imagePullSecrets:
+        - name: ${pull_secret}
+      containers:
+        - name: studio
+          image: ${studio_image}
+          ports:
+            - name: http
+              containerPort: 9090
+          readinessProbe:
+            httpGet:
+              path: /
+              port: http
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: ai-demo-studio
+spec:
+  type: LoadBalancer
+  selector:
+    app.kubernetes.io/name: ai-demo-studio
+  ports:
+    - name: http
+      port: 80
+      targetPort: http

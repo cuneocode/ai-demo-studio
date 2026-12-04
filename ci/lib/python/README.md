@@ -1,2 +1,2 @@
 Shared Python code for Studio CI lives here.
-Add this directory to Python's module search path to use the copied packages.
+The CI job adds this directory and vendor/ to Python's module search path.

@@ -1,0 +1,69 @@
+workflow:
+  rules:
+    - if: '$CI_COMMIT_BRANCH == $CI_DEFAULT_BRANCH && $CI_COMMIT_REF_PROTECTED == "true"'
+
+stages:
+  - validate
+  - build
+  - publish
+  - deploy
+
+.studio-toolbox:
+  image: "$CI_TOOLBOX_IMAGE"
+  tags:
+    - "$AI_STUDIO_CI_RUNNER_TAG"
+  variables:
+    PYTHONPATH: "$CI_PROJECT_DIR/ci/lib/python:$CI_PROJECT_DIR/ci/lib/python/vendor"
+
+.studio-cluster:
+  extends: .studio-toolbox
+  before_script:
+    - ': "${AI_STUDIO_KUBE_CONTEXT:?Set the authorized OpenShift context}"'
+    - oc config use-context "$AI_STUDIO_KUBE_CONTEXT"
+
+studio:python:
+  extends: .studio-toolbox
+  stage: validate
+  script:
+    - ci/gates/python
+
+studio:build:
+  extends: .studio-cluster
+  stage: build
+  resource_group: studio-image-build
+  timeout: 20m
+  script:
+    - ': "${AI_STUDIO_HARBOR_REPOSITORY:?Set the Harbor image repository}"'
+    - ': "${AI_STUDIO_HARBOR_PUSH_SECRET:?Set the OpenShift registry push Secret name}"'
+    - ci/bin/build-studio-image --apply --confirm-commit "$CI_COMMIT_SHA" > studio-build.json
+  artifacts:
+    paths:
+      - studio-build.json
+
+studio:verify-harbor:
+  extends: .studio-toolbox
+  stage: publish
+  needs:
+    - studio:build
+  script:
+    - python3 ci/bin/studio_published_image.py studio-build.json > studio-image.json
+  artifacts:
+    paths:
+      - studio-image.json
+
+studio:deploy-dev:
+  extends: .studio-cluster
+  stage: deploy
+  needs:
+    - studio:verify-harbor
+  resource_group: studio-dev
+  environment:
+    name: dev
+  timeout: 12m
+  script:
+    - >-
+      python3 ci/bin/deploy_studio_dev.py studio-image.json
+      --apply --confirm-commit "$CI_COMMIT_SHA" > studio-load-balancer.json
+  artifacts:
+    paths:
+      - studio-load-balancer.json

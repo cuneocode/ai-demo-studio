@@ -1,0 +1,44 @@
+#!/usr/bin/env bash
+# Check Studio-owned Python with the CI toolbox.
+# Author Mustafa Bayramov mbayramo@cisco.com / spyroot@gmail.com
+set -Eeuo pipefail
+
+# Summary: Print the scope and invocation of the Python gate.
+# Stdout: Help text.
+# Returns: Status from printf.
+usage() {
+  printf '%s\n' \
+    'Check the Studio CI Python sources and entrypoints.' '' \
+    'Examples:' '  # Run the checks from a repository checkout.' '  ci/gates/python' '' \
+    'Options:' '  -h, --help  Show this message.' '' \
+    'Output modes:' '  Ruff and mypy report diagnostics in their native text formats.' '' \
+    'Usage:' '  ci/gates/python [--help]'
+}
+
+case "${1:-}" in
+  -h|--help)
+    usage
+    exit 0
+    ;;
+  "")
+    (( $# == 0 )) || { usage >&2; exit 64; }
+    ;;
+  *)
+    usage >&2
+    exit 64
+    ;;
+esac
+
+repo_root="$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")/../.." && pwd -P)"
+cd -- "$repo_root"
+export MYPYPATH="$repo_root/ci/lib/python:$repo_root/ci/lib/python/vendor"
+sources=(
+  ci/bin/deploy_studio_dev.py
+  ci/bin/studio_published_image.py
+  ci/lib/python/studio_ci
+)
+
+ruff check --isolated --target-version py312 "${sources[@]}"
+ruff format --isolated --target-version py312 --check "${sources[@]}"
+mypy --python-version 3.12 --explicit-package-bases --follow-imports=silent \
+  --warn-unreachable --enable-error-code redundant-expr "${sources[@]}"
