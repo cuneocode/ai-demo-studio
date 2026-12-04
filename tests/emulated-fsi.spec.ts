@@ -17,6 +17,64 @@ async function openEmulated(page: Page, id: string) {
   await expect(page.getByRole("tabpanel", { name: "Use case demo" })).toBeVisible();
 }
 
+const platformScreenshots = [
+  {
+    demo: "brahe-bank",
+    observability: { title: "Brahe Bank credit score trace", width: 5098 },
+    defense: { title: "Brahe Bank prompt injection block", width: 5090 },
+  },
+  {
+    demo: "interbank-a2a",
+    observability: { title: "Interbank TRD-847 settlement trace", width: 5104 },
+    defense: { title: "Interbank TRD-847 kickoff block", width: 5100 },
+  },
+];
+
+for (const { demo, observability, defense } of platformScreenshots) {
+  test(`${demo} shows its platform captures in full-screen overlays`, async ({ page }) => {
+    await openEmulated(page, demo);
+    const stats = page.getByRole("region", { name: "Emulated run stats" });
+
+    for (const [platform, capture, width] of [["Splunk Agent Observability", observability, 1440], ["Cisco AI Defense", defense, 390]] as const) {
+      await page.setViewportSize({ width, height: 900 });
+      if (width === 390) {
+        await page.getByRole("button", { name: "Switch to light theme", exact: true }).click();
+        await expect(page.locator("html")).toHaveAttribute("data-theme", "light");
+      }
+      const card = stats.getByRole("article", { name: `${platform} stats` });
+      const disclosure = card.getByText("Captured platform screenshot", { exact: true });
+      const open = card.getByRole("button", { name: `${capture.title} Full screen` });
+      await expect(disclosure).toBeVisible();
+      await expect(open).toBeHidden();
+      await disclosure.press("Enter");
+      await open.click();
+
+      const overlay = page.getByRole("dialog", { name: capture.title });
+      const image = overlay.getByRole("img");
+      await expect(overlay).toBeVisible();
+      await expect.poll(() => image.evaluate((element: HTMLImageElement) => element.naturalWidth)).toBe(capture.width);
+      const actualSize = overlay.getByRole("button", { name: "Actual size" });
+      await actualSize.click();
+      await expect(actualSize).toHaveAttribute("aria-pressed", "true");
+      await expect.poll(() => image.evaluate(element => element.getBoundingClientRect().width)).toBe(capture.width);
+      await expect.poll(() => overlay.evaluate(element => element.getBoundingClientRect().right)).toBeLessThan(width);
+      await page.keyboard.press("Escape");
+      await expect(overlay).toBeHidden();
+      await expect(open).toBeFocused();
+      await disclosure.press("Enter");
+      await expect(open).toBeHidden();
+    }
+
+    const mode = page.getByRole("switch", { name: "Emulated mode" });
+    if (await mode.isEnabled()) {
+      await mode.click();
+      const liveStats = page.getByRole("region", { name: "Live run stats" });
+      await expect(liveStats).toBeVisible();
+      await expect(liveStats.getByText("Captured platform screenshot")).toHaveCount(0);
+    }
+  });
+}
+
 for (const item of captures) {
   test(`${item.id} runs its emulated workflow with local traffic only`, async ({ page, baseURL }) => {
     const origin = new URL(baseURL!).origin;
@@ -31,6 +89,7 @@ for (const item of captures) {
     });
     await openEmulated(page, item.id);
     const panel = page.getByRole("tabpanel", { name: "Use case demo" });
+    await expect(panel.getByRole("link", { name: "Open Cisco AI Defense" })).toHaveAttribute("href", "https://security.cisco.com/aidefense/");
     await panel.getByRole("button", { name: item.action, exact: typeof item.action === "string" }).click();
     await expect(panel.getByText(item.result, { exact: typeof item.result === "string" }).first()).toBeVisible();
 

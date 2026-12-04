@@ -53,6 +53,9 @@ test("Brahe Bank's stats persist across Architecture and Capacity planning tabs"
   await expect(ao.locator(".run-stats-chip")).toHaveText("Live");
   await expect(ao.getByRole("link", { name: /Open Splunk Agent Observability/ })).toHaveAttribute("href", "https://console.example.test");
   await expect(defense).toContainText("Enforce · fail closed · model input and output");
+  const defenseConsole = defense.getByRole("link", { name: "Open Cisco AI Defense" });
+  await expect(defenseConsole).toHaveAttribute("href", "https://security.cisco.com/aidefense/");
+  await expect(defenseConsole).toHaveAttribute("target", "_blank");
 
   await page.getByLabel("Message Brahe Bank").fill("Which card has no annual fee?");
   await page.getByLabel("Message Brahe Bank").press("Enter");
@@ -110,6 +113,7 @@ test("integrations that are off say so, never show zeros, and link to Studio set
   await expect(defense.locator(".run-stats-chip")).toHaveText("Off");
   await expect(defense).toContainText("AI Defense is off for this use case. Enable it in Studio settings.");
   await expect(defense.locator(".run-stats-tiles")).toHaveCount(0);
+  await expect(defense.getByRole("link", { name: "Open Cisco AI Defense" })).toHaveAttribute("href", "https://security.cisco.com/aidefense/");
   await defense.getByRole("button", { name: "Studio settings" }).click();
   await expect(page).toHaveURL("/settings#st-ai-defense");
   await expect(page.getByRole("heading", { name: "Cisco AI Defense", level: 2 })).toBeVisible();
