@@ -9,6 +9,7 @@ import { guideAnchor } from "./guide/anchors";
 import type { ServedBy } from "./run/events";
 import ProvenanceBadge, { type Provenance } from "./run/ProvenanceBadge";
 import { useDemoSession } from "./run/EmulatedSession";
+import PlatformScreenshot, { type PlatformCapture } from "./run/PlatformScreenshot";
 import "./run-stats.css";
 
 export type RunStatus = "running" | "completed" | "blocked" | "failed" | "cached";
@@ -68,6 +69,7 @@ export type Fact = { label: string; value?: ReactNode; mono?: boolean };
 export type StatsCard = {
   integration: Integration;
   tiles: Tile[];
+  screenshot?: PlatformCapture;
   facts?: (run: ObservedRun | undefined) => Fact[];
   /** Where the numbers come from, in one sentence. */
   source: string;
@@ -264,6 +266,11 @@ function sessionTotal(tile: Tile, runs: ObservedRun[]) {
 const STATE_LABEL: Record<Integration["state"], string> = { on: "Live", off: "Off", missing: "Not configured", not_instrumented: "Not instrumented", unknown: "Unknown" };
 const NOT_LIVE_LABEL = { recorded: "Recorded", sample: "Sample" } as const;
 const RUN_LABEL: Record<RunStatus, string> = { running: "Running", completed: "Completed", blocked: "Blocked", failed: "Failed", cached: "Cached replay" };
+const AI_DEFENSE_LINK = { label: "Open Cisco AI Defense", href: "https://security.cisco.com/aidefense/" };
+
+function ConsoleLink({ label, href }: NonNullable<Integration["link"]>) {
+  return <a href={href} target="_blank" rel="noreferrer">{label} <ArrowUpRight size={13} aria-hidden="true" /></a>;
+}
 
 function useElapsed(run: ObservedRun | undefined) {
   const live = run?.status === "running" && !run.replay;
@@ -278,9 +285,11 @@ function useElapsed(run: ObservedRun | undefined) {
 
 function Card({ kind, card, runs, last }: { kind: "observability" | "defense"; card: StatsCard; runs: ObservedRun[]; last?: ObservedRun }) {
   const { openSettings } = useStudioNav();
+  const { recordedAt } = useDemoSession();
   const { integration } = card;
   const title = kind === "observability" ? "Splunk Agent Observability" : "Cisco AI Defense";
   const Icon = kind === "observability" ? Activity : ShieldCheck;
+  const link = kind === "defense" ? AI_DEFENSE_LINK : integration.link;
   // Counts from a service that does not inspect would read as real zeros.
   const tiles = kind === "defense" && integration.state !== "on" ? [] : card.tiles;
   const running = last?.status === "running";
@@ -297,6 +306,7 @@ function Card({ kind, card, runs, last }: { kind: "observability" | "defense"; c
           {chip === "running" ? <><Loader2 size={12} className="run-stats-spin" /> In flight</> : notLive ? NOT_LIVE_LABEL[notLive] : STATE_LABEL[integration.state]}
         </span>
       </header>
+      {recordedAt && card.screenshot && <PlatformScreenshot {...card.screenshot} />}
       {integration.notice && (
         <div className="run-stats-notice" role="note">
           <span>{integration.notice}</span>
@@ -331,7 +341,7 @@ function Card({ kind, card, runs, last }: { kind: "observability" | "defense"; c
       <footer>
         <span>{card.source}</span>
         {card.footer?.(last)}
-        {integration.link && <a href={integration.link.href} target="_blank" rel="noreferrer">{integration.link.label} <ArrowUpRight size={13} /></a>}
+        {link && <ConsoleLink {...link} />}
       </footer>
     </article>
   );
@@ -396,7 +406,10 @@ export function IllustrativeRunStats({ observability, defense }: {
         <dl className="run-stats-tiles">
           {tiles.map((tile) => <div key={tile.label}><dt>{tile.label}</dt><dd>{tile.value}</dd><small>Example</small></div>)}
         </dl>
-        <footer><span>Example values. No service runs behind this prototype, so nothing here is measured.</span></footer>
+        <footer>
+          <span>Example values. No service runs behind this prototype, so nothing here is measured.</span>
+          {kind === "defense" && <ConsoleLink {...AI_DEFENSE_LINK} />}
+        </footer>
       </article>
     );
   };

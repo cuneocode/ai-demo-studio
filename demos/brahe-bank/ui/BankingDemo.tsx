@@ -36,6 +36,8 @@ import { useStudioNav } from "../../../app/studio-nav";
 import { guideAnchor } from "../../../app/guide/anchors";
 import { useGuideActions } from "../../../app/guide/GuidedTour";
 import suggestions from "../fixtures/banking-scenarios.json";
+import observabilityScreenshot from "../fixtures/emulated/platform/agent-observability.png";
+import defenseScreenshot from "../fixtures/emulated/platform/ai-defense.png";
 
 type TraceStep = { name: string; kind: string };
 type Source = { title: string; text: string };
@@ -303,6 +305,11 @@ function bankingStats(health: Health | null, failed: boolean, link?: string | nu
   return {
     observability: {
       integration: agentTraceIntegration(health?.galileo, reachable, link),
+      screenshot: {
+        image: observabilityScreenshot,
+        title: "Brahe Bank credit score trace",
+        description: "Splunk Agent Observability shows the supervisor handing off to the credit score agent, the score lookup, and the Agent Control checks.",
+      },
       tiles: [
         { label: "LLM calls", value: (run) => run.llmCalls, hint: "Supervisor and agent model calls; Agent Control's judge is not counted" },
         { label: "Tool calls", value: (run) => run.toolCalls },
@@ -318,6 +325,11 @@ function bankingStats(health: Health | null, failed: boolean, link?: string | nu
     },
     defense: {
       integration: defenseIntegration(health?.security, "model input and output", reachable),
+      screenshot: {
+        image: defenseScreenshot,
+        title: "Brahe Bank prompt injection block",
+        description: "Cisco AI Defense Event Logs show the blocked Brahe Bank prompt and the matching Prompt Injection rule.",
+      },
       tiles: DEFENSE_TILES,
       facts: defenseFacts,
       source: "From the security summary on each response: one inspection per model input and output.",

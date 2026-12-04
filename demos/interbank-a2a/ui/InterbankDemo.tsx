@@ -24,6 +24,8 @@ import ProvenanceBadge from "../../../app/run/ProvenanceBadge";
 import { useStudioNav } from "../../../app/studio-nav";
 import { guideAnchor } from "../../../app/guide/anchors";
 import { useGuideActions } from "../../../app/guide/GuidedTour";
+import observabilityScreenshot from "../fixtures/emulated/platform/agent-observability.png";
+import defenseScreenshot from "../fixtures/emulated/platform/ai-defense.png";
 import "../../brahe-bank/ui/banking.css";
 import "./interbank.css";
 
@@ -360,6 +362,11 @@ function interbankStats(labUp: boolean | null, runtime: Runtime | null): { obser
   return {
     observability: {
       integration: ao,
+      screenshot: {
+        image: observabilityScreenshot,
+        title: "Interbank TRD-847 settlement trace",
+        description: "Splunk Agent Observability shows the cross-bank message in which Bank B confirms the settlement mismatch and proposed correction.",
+      },
       tiles: [
         { label: "LLM calls", value: (run) => run.llmCalls },
         { label: "Tool calls", value: (run) => run.toolCalls },
@@ -381,6 +388,11 @@ function interbankStats(labUp: boolean | null, runtime: Runtime | null): { obser
     },
     defense: {
       integration: defense,
+      screenshot: {
+        image: defenseScreenshot,
+        title: "Interbank TRD-847 kickoff block",
+        description: "Cisco AI Defense Event Logs show the blocked Interbank kickoff and the matching Prompt Injection and General Harms rules.",
+      },
       tiles: [
         { label: "Inspections", value: (run) => run.defense?.checks, hint: "Gateway inspections that returned a verdict" },
         { label: "Blocked", value: (run) => run.defense?.blocked, alert: "deny" },
