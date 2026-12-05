@@ -7,6 +7,7 @@ stages:
   - build
   - publish
   - deploy
+  - dns
 
 .studio-toolbox:
   image: "$CI_TOOLBOX_IMAGE"
@@ -67,3 +68,26 @@ studio:deploy-dev:
   artifacts:
     paths:
       - studio-load-balancer.json
+
+studio:prepare-dns:
+  extends: .studio-cluster
+  stage: dns
+  needs:
+    - studio:deploy-dev
+  script:
+    - python3 ci/bin/prepare_studio_dns.py studio-load-balancer.json > studio-dns-child.yml
+  artifacts:
+    paths:
+      - studio-dns-child.yml
+
+studio:dns:
+  stage: dns
+  needs:
+    - studio:prepare-dns
+  inherit:
+    variables: false
+  trigger:
+    include:
+      - artifact: studio-dns-child.yml
+        job: studio:prepare-dns
+    strategy: mirror

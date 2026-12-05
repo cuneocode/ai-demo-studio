@@ -34,6 +34,7 @@ cd -- "$repo_root"
 export MYPYPATH="$repo_root/ci/lib/python:$repo_root/ci/lib/python/vendor"
 sources=(
   ci/bin/deploy_studio_dev.py
+  ci/bin/prepare_studio_dns.py
   ci/bin/studio_published_image.py
   ci/lib/python/studio_ci
 )

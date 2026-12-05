@@ -105,6 +105,36 @@ class LoadBalancerReceipt:
     commit: str
     service: ServiceAddress
 
+    @classmethod
+    def read(cls, path: Path) -> Self:
+        """Read the Service allocation verified by the dev rollout.
+
+        :param path: JSON receipt from the Studio deploy job.
+        :returns: Namespace, source commit, Service UID and allocated IPv4.
+        :raises OSError: The receipt cannot be read.
+        :raises TypeError: The receipt is not a JSON object.
+        :raises ValueError: The receipt fields are missing or invalid.
+        """
+        record: object = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(record, dict):
+            raise TypeError("LoadBalancer receipt must be a JSON object")
+        namespace = record.get("namespace")
+        uid = record.get("serviceUid")
+        ip = record.get("ip")
+        if (
+            not isinstance(namespace, str)
+            or not namespace
+            or not isinstance(uid, str)
+            or not uid
+            or not isinstance(ip, str)
+        ):
+            raise ValueError("LoadBalancer receipt requires namespace, UID and IPv4")
+        return cls(
+            namespace,
+            _commit(record.get("commit")),
+            ServiceAddress(uid, IPv4Address(ip)),
+        )
+
     def as_json(self) -> str:
         """Encode the observed dev LoadBalancer allocation.
 

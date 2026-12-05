@@ -4,6 +4,10 @@ The root `.gitlab-ci.yml` loads `ci/gitlab-ci.yml`. Protected default-branch
 pipelines build the exact commit with an OpenShift BuildConfig, verify its
 Harbor digest, deploy that digest, and probe the assigned MetalLB IPv4 address
 over HTTP. The dev rollout records the IP and Service UID in its artifact.
+The final DNS stage verifies that the same Service still owns the address.
+`AI_STUDIO_DEV_HOSTNAME` selects the name, and `AI_STUDIO_DNS_PROJECT` selects
+the downstream GitLab project that creates its A record. An existing match
+is a no-op, and a name pointing elsewhere stops the stage.
 
 | Directory | Contents |
 | --- | --- |
