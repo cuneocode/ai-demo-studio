@@ -12,6 +12,7 @@ usage() {
     'Description:' \
     '  Reads AI_STUDIO_DEV_NAMESPACE and CI_COMMIT_SHA.' \
     '  AI_STUDIO_HARBOR_REPOSITORY and AI_STUDIO_HARBOR_PUSH_SECRET select Harbor output.' \
+    '  AI_STUDIO_NODE_IMAGE pins the build base in the same Harbor registry.' \
     '  Apply uses the selected OpenShift context and requires oc and jq.' '' \
     'Examples:' '  # Preview the build for the current CI inputs.' \
     '  ci/bin/build-studio-image --dry-run' '' \
@@ -62,13 +63,18 @@ commit="${CI_COMMIT_SHA:-}"
 
 repository="${AI_STUDIO_HARBOR_REPOSITORY:-}"
 push_secret="${AI_STUDIO_HARBOR_PUSH_SECRET:-}"
+node_image="${AI_STUDIO_NODE_IMAGE:-}"
+registry_path='[a-z0-9][a-z0-9.:-]*(/[a-z0-9][a-z0-9._-]*){2,}'
 build_config=ai-demo-studio
 output=ai-demo-studio:build
 if [[ -n "$repository" || -n "$push_secret" ]]; then
-  [[ "$repository" =~ ^[a-z0-9][a-z0-9.:-]*(/[a-z0-9][a-z0-9._-]*){2,}$ ]] ||
+  [[ "$repository" =~ ^$registry_path$ ]] ||
     blocked 'Set AI_STUDIO_HARBOR_REPOSITORY to a registry/project/image path.'
   [[ "$push_secret" =~ ^[a-z0-9][a-z0-9.-]*$ ]] ||
     blocked 'Set AI_STUDIO_HARBOR_PUSH_SECRET to the OpenShift push Secret name.'
+  [[ "$node_image" =~ ^$registry_path@sha256:[a-f0-9]{64}$ &&
+    "${node_image%%/*}" == "${repository%%/*}" ]] ||
+    blocked 'Set AI_STUDIO_NODE_IMAGE to a digest-pinned image in the output registry.'
   build_config="ai-demo-studio-$commit"
   output="$repository:$commit"
 fi
@@ -93,11 +99,16 @@ oc --request-timeout=30s get namespace "$namespace" -o name >/dev/null ||
 if [[ -n "$repository" ]]; then
   # Each revision owns its BuildConfig and destination tag.
   oc -n "$namespace" --request-timeout=30s create --dry-run=client -f "$manifest" -o json |
-    jq -se --arg name "$build_config" --arg output "$output" --arg secret "$push_secret" '
+    jq -se --arg name "$build_config" --arg output "$output" --arg secret "$push_secret" \
+      --arg node_image "$node_image" '
       .[] | if .kind == "List" then .items[] else . end
       | select(.kind == "BuildConfig")
       | .metadata.name = $name
       | .spec.output = {to: {kind: "DockerImage", name: $output}, pushSecret: {name: $secret}}
+      | .spec.strategy.dockerStrategy += {
+          pullSecret: {name: $secret},
+          buildArgs: [{name: "NODE_IMAGE", value: $node_image}]
+        }
     ' |
     oc -n "$namespace" --request-timeout=30s apply -f - >&2 ||
     blocked 'OpenShift could not apply the commit-specific Harbor BuildConfig.'
