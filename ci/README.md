@@ -19,6 +19,9 @@ select its context and `AI_STUDIO_DEV_NAMESPACE` to select the existing dev
 namespace.
 
 Set `AI_STUDIO_HARBOR_REPOSITORY` to the Harbor image repository.
+`AI_STUDIO_NODE_IMAGE` pins the mirrored Node base by digest in the same
+Harbor registry. The OpenShift build sets the Dockerfile's `NODE_IMAGE`
+argument and uses its registry push Secret to pull that base.
 `AI_STUDIO_HARBOR_PUSH_SECRET` and `AI_STUDIO_IMAGE_PULL_SECRET` name the
 existing Kubernetes Secrets for registry push and pull.
 `AI_STUDIO_HARBOR_AUTH_FILE` is a protected GitLab file variable with registry
