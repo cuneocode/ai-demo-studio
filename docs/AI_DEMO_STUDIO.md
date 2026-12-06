@@ -125,6 +125,25 @@ npm run studio:doctor -- --live --app fsi
 `--app <id>` to narrow it. The operator checks free disk before image operations
 and keeps optional GPU components behind their registered action/profile.
 
+## Presenter notes in Present mode
+
+**Talk track** in the presenter bar shows each moment's notes with the time on
+the moment against its planned minutes, total time, what to do if the moment
+fails, and the next moment. The fallback line follows the moment's actual modes:
+illustrative, Emulated capture, labelled recording, or external application.
+Arrow keys and presentation clickers (Page Up and Page Down) change moments.
+
+**Pop out** moves the same notes into an always-on-top window through Document
+Picture-in-Picture in Chrome and Edge. Next, Previous and clicker keys work from
+that window, and **Dock** returns the notes to the bar. Other browsers open the
+presenter view at `/presenter` in a separate window, synchronized over a
+same-origin `BroadcastChannel`; nothing leaves the browser.
+
+To keep popped-out notes off the shared screen with one display, share only the
+Studio browser window or tab in the meeting application, or share a portion of
+the screen that excludes the notes. A whole-screen share captures the notes
+window. Verify the share once in each meeting application before presenting.
+
 ## Upgrade and rollback state
 
 `.studio/installation.json` adopts the previous `fsi-<checkout hash>` namespace.

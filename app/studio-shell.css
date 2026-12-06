@@ -85,6 +85,7 @@
 .presenter-notes li { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; }
 .presenter-notes b { color: var(--blue-soft); font-size: var(--font-meta); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; padding-top: 2px; }
 .presenter-controls button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.presenter-console-status { display: inline-flex; align-items: center; gap: 6px; padding: 0 6px; color: var(--mint); font-size: var(--font-meta); white-space: nowrap; }
 
 /* Story builder edits and readiness. */
 .outline-item.editing { grid-template-columns: 30px 38px minmax(0,1fr) auto auto; }
