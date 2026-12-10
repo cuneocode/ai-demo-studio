@@ -219,7 +219,7 @@ function UseCaseCard({ useCase, onOpen, status }: { status: StudioStatus | null;
           <h3>{useCase.title}</h3>
         </div>
       </div>
-      <p>{useCase.description}</p>
+      <p>{useCase.description}{useCase.credit ? <>{" "}<a href={useCase.credit.href} target="_blank" rel="noreferrer">{useCase.credit.label}</a></> : null}</p>
       <div className="outcome-row">
         <ArrowUpRight size={15} />
         <span>{useCase.outcome}</span>
@@ -480,7 +480,7 @@ function UseCaseWorkspace({
           <div>
             <span className="eyebrow">{useCase.category}</span>
             <h1>{useCase.title}</h1>
-            <p>{useCase.description}</p>
+            <p>{useCase.description}{useCase.credit ? <>{" "}<a href={useCase.credit.href} target="_blank" rel="noreferrer">{useCase.credit.label}</a></> : null}</p>
           </div>
         </div>
         <div className="heading-actions">
