@@ -307,6 +307,8 @@ kbd { border: 1px solid #344653; background: #17232e; color: var(--muted); font:
 .case-title-lockup { display: flex; align-items: flex-start; gap: 16px; min-width: 0; }
 .case-title-lockup h1 { margin: 5px 0 7px; font-size: clamp(25px,3vw,36px); letter-spacing: -.035em; font-weight: 560; }
 .case-title-lockup p { max-width: 690px; margin: 0; color: var(--muted); font-size: var(--font-body); line-height: 1.55; }
+.case-title-lockup p a, .use-case-card > p a { color: var(--blue-soft); text-decoration: underline; text-underline-offset: 2px; }
+.case-title-lockup p a:hover, .use-case-card > p a:hover { color: var(--text); }
 .case-title-icon { width: 50px; height: 50px; flex: 0 0 auto; display: grid; place-items: center; border: 1px solid rgba(95,143,242,.28); border-radius: 10px; background: rgba(95,143,242,.11); color: var(--blue-soft); box-shadow: inset 0 1px rgba(255,255,255,.035); }
 .case-title-icon.violet { color: #c7b6f5; background: rgba(137,109,208,.12); border-color: rgba(137,109,208,.3); }
 .case-title-icon.mint { color: #8ed7b6; background: rgba(88,185,142,.1); border-color: rgba(88,185,142,.25); }
