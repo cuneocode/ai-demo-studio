@@ -6,9 +6,9 @@
  * applies the commands the presenter view sends back. Nothing leaves the browser.
  */
 
-export const PRESENTER_CHANNEL = "ai-demo-studio.v1:presenter";
+const PRESENTER_CHANNEL = "ai-demo-studio.v1:presenter";
 export const PRESENTER_PATH = "/presenter";
-export const PRESENTER_WINDOW = "ai-demo-studio-presenter";
+const PRESENTER_WINDOW = "ai-demo-studio-presenter";
 /** The presenter view announces itself this often; the audience treats it as closed after two misses. */
 export const PRESENTER_HEARTBEAT_MS = 2000;
 export const PRESENTER_TIMEOUT_MS = 5000;
@@ -45,13 +45,20 @@ export type AudienceMessage = { type: "state"; state: PresenterState } | { type:
 export type PresenterCommand = "next" | "prev" | "exit" | "guide" | "goto";
 export type ConsoleMessage = { type: "hello" } | { type: "heartbeat" } | { type: "closed" } | { type: "command"; command: PresenterCommand; index?: number };
 
-export function openPresenterChannel(): BroadcastChannel | null {
-  return typeof BroadcastChannel === "undefined" ? null : new BroadcastChannel(PRESENTER_CHANNEL);
+export function createPresenterSessionId(): string {
+  // getRandomValues also works when Studio is served over HTTP.
+  const bytes = crypto.getRandomValues(new Uint8Array(16));
+  return Array.from(bytes, (byte) => byte.toString(16).padStart(2, "0")).join("");
 }
 
-/** Opens or focuses the single presenter window. Returns false when the browser blocked the popup. */
-export function openPresenterWindow(): boolean {
-  const opened = window.open(PRESENTER_PATH, PRESENTER_WINDOW, "popup,width=1280,height=820");
+export function openPresenterChannel(sessionId: string): BroadcastChannel | null {
+  if (!sessionId || typeof BroadcastChannel === "undefined") return null;
+  return new BroadcastChannel(`${PRESENTER_CHANNEL}:${sessionId}`);
+}
+
+/** Opens or focuses the presenter window for this Studio tab. */
+export function openPresenterWindow(sessionId: string): boolean {
+  const opened = window.open(`${PRESENTER_PATH}#${sessionId}`, `${PRESENTER_WINDOW}-${sessionId}`, "popup,width=1280,height=820");
   opened?.focus();
   return Boolean(opened);
 }

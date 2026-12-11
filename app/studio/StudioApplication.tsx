@@ -16,7 +16,7 @@ import InferenceIndicator from "../InferenceIndicator";
 import DemoNarrativeLayout from "../DemoNarrative";
 import { demoNarratives } from "../demo-narratives";
 import { ControlsPage, HelpDrawer, PresenterBar, ServiceBell, TelemetryPage } from "../StudioShell";
-import { PRESENTER_PATH, openPresenterWindow, type PresenterCommand, type PresenterState } from "../presenter/channel";
+import { PRESENTER_PATH, createPresenterSessionId, openPresenterWindow, type PresenterCommand, type PresenterState } from "../presenter/channel";
 import { usePresenterLink } from "../presenter/usePresenterLink";
 const PresenterConsole = lazy(() => import("../presenter/PresenterConsole"));
 import { presenterNotes } from "../presenter-notes";
@@ -648,12 +648,12 @@ function CaseGuideActions({ caseId }: { caseId: string }) {
 }
 
 /** The presenter bar, with "Guide this moment" when the moment has a tour, linked to the presenter view window. */
-function GuidedPresenterBar({ caseId, presenterState, onGoto, ...props }: Parameters<typeof PresenterBar>[0] & { caseId: string; presenterState: Omit<PresenterState, "canGuide" | "guiding">; onGoto: (index: number) => void }) {
+function GuidedPresenterBar({ caseId, presenterSessionId, presenterState, onGoto, ...props }: Parameters<typeof PresenterBar>[0] & { caseId: string; presenterSessionId: string; presenterState: Omit<PresenterState, "canGuide" | "guiding">; onGoto: (index: number) => void }) {
   const guide = useGuide();
   const tour = mainTourFor(caseId);
   const guiding = Boolean(guide?.active);
   const onGuide = tour && guide ? () => (guiding ? guide.exit() : guide.start(tour.id, { cut: true })) : undefined;
-  const consoleConnected = usePresenterLink({ ...presenterState, canGuide: Boolean(onGuide), guiding }, (command: PresenterCommand, index?: number) => {
+  const consoleConnected = usePresenterLink(presenterSessionId, { ...presenterState, canGuide: Boolean(onGuide), guiding }, (command: PresenterCommand, index?: number) => {
     if (command === "next") props.onNext();
     else if (command === "prev") { if (props.index > 0) props.onPrev(); }
     else if (command === "exit") props.onExit();
@@ -666,7 +666,7 @@ function GuidedPresenterBar({ caseId, presenterState, onGoto, ...props }: Parame
       guiding={guiding}
       onGuide={onGuide}
       consoleConnected={consoleConnected}
-      onOpenConsole={() => { openPresenterWindow(); }}
+      onOpenConsole={() => { openPresenterWindow(presenterSessionId); }}
       timing={{ startedAt: presenterState.startedAt, momentStartedAt: presenterState.momentStartedAt, minutes: presenterState.moments[props.index]?.minutes, totalMinutes: presenterState.moments.reduce((sum, item) => sum + (item.minutes ?? 0), 0) || undefined }}
       fallback={presenterState.fallback}
       nextTitle={presenterState.moments[props.index + 1]?.title ?? null}
@@ -745,6 +745,7 @@ function StudioSurface() {
   const [collapsed, setCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [presenting, setPresenting] = useState<number | null>(null);
+  const [presenterSessionId, setPresenterSessionId] = useState<string | null>(null);
   const [presentStartedAt, setPresentStartedAt] = useState(0);
   const [momentStartedAt, setMomentStartedAt] = useState(0);
   const [launcherQuery, setLauncherQuery] = useState("");
@@ -864,6 +865,7 @@ function StudioSurface() {
   };
   const startPresenting = () => {
     if (!story.length) return;
+    if (!presenterSessionId) setPresenterSessionId(createPresenterSessionId());
     document.documentElement.requestFullscreen?.().catch(() => undefined);
     setPresentStartedAt(clock());
     present(0);
@@ -1275,8 +1277,9 @@ function StudioSurface() {
 
       {helpOpen && <HelpDrawer status={status} guidedStory={storyBuilderInDevelopment} onClose={() => setHelpOpen(false)} onOpenSettings={() => openSettings()} />}
 
-      {presenting !== null && story[presenting] && (
+      {presenting !== null && presenterSessionId && story[presenting] && (
         <GuidedPresenterBar
+          presenterSessionId={presenterSessionId}
           caseId={story[presenting].id}
           index={presenting}
           total={story.length}

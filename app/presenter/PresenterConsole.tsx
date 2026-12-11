@@ -21,7 +21,7 @@ export default function PresenterConsole() {
 
   useEffect(() => {
     document.title = "Presenter view · AI Demo Studio";
-    const bus = openPresenterChannel();
+    const bus = openPresenterChannel(window.location.hash.slice(1));
     if (!bus) return;
     channel.current = bus;
     const send = (message: ConsoleMessage) => bus.postMessage(message);
@@ -59,7 +59,7 @@ export default function PresenterConsole() {
 
   if (!supported) return <Shell link="waiting"><Empty title="Presenter view is unavailable in this browser" body="This browser does not support same-origin window messaging. Use the Talk track button in the audience window instead." /></Shell>;
   if (link === "ended") return <Shell link="ended"><Empty title="Presentation ended" body={state ? `Total time ${formatElapsed(lastSeen - state.startedAt)}. Start Present story again in the Studio window and this view reconnects.` : "Start Present story in the Studio window and this view reconnects."} /></Shell>;
-  if (!state) return <Shell link="waiting"><Empty title="Waiting for the Studio window" body="Open a story in the Studio window and choose Present story. This view connects automatically and stays on your own screen." /></Shell>;
+  if (!state) return <Shell link="waiting"><Empty title="Waiting for the Studio window" body="Open Talk track in a Studio presentation and choose Pop out to connect this view to that tab." /></Shell>;
 
   const moment = state.moments[state.index];
   const next = state.moments[state.index + 1];

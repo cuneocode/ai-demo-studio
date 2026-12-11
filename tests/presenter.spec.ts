@@ -1,4 +1,4 @@
-import { expect, test } from "@playwright/test";
+import { expect, test, type Page } from "@playwright/test";
 
 /**
  * Single-screen presenter notes: the docked Talk track adds timers, a fallback and the next moment, and
@@ -41,4 +41,54 @@ test("Present mode notes dock in the bar, pop out to a floating window, and dock
   await notes.getByRole("button", { name: "Dock" }).click();
   await expect(bar.getByRole("list", { name: "Talk track" })).toBeVisible();
   await expect(bar.getByRole("button", { name: "Talk track", exact: true })).toBeVisible();
+});
+
+async function startFallbackPresentation(page: Page) {
+  await page.addInitScript(() => {
+    HTMLElement.prototype.requestFullscreen = async () => {};
+    for (let target = window; target; target = Object.getPrototypeOf(target)) {
+      Reflect.deleteProperty(target, "documentPictureInPicture");
+    }
+  });
+  await page.goto("/apps/fsi/stories");
+  await expect(page.locator("[data-studio-ready='true']")).toBeVisible();
+  await page.getByRole("button", { name: "Present story" }).click();
+  const bar = page.getByRole("region", { name: "Presenter controls" });
+  await expect(bar).toContainText("MOMENT 1 OF 4");
+  return bar;
+}
+
+async function openPresenter(page: Page, bar: ReturnType<Page["getByRole"]>) {
+  await bar.getByRole("button", { name: "Talk track", exact: true }).click();
+  const [presenter] = await Promise.all([
+    page.waitForEvent("popup"),
+    bar.getByRole("button", { name: "Pop out", exact: true }).click(),
+  ]);
+  await expect(presenter).toHaveURL(/\/presenter#[a-f0-9]{32}$/);
+  return presenter;
+}
+
+test("the fallback console advances a single presentation", async ({ page }) => {
+  const bar = await startFallbackPresentation(page);
+  const presenter = await openPresenter(page, bar);
+  await expect(presenter.getByRole("heading", { name: "KYC processing", exact: true })).toBeVisible();
+  await presenter.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(bar).toContainText("MOMENT 2 OF 4");
+  await presenter.close();
+  await expect(bar.getByRole("button", { name: "Talk track", exact: true })).toBeVisible();
+});
+
+test("the fallback console leaves a second Studio presentation on its current moment", async ({ page, context }) => {
+  const first = await startFallbackPresentation(page);
+  const secondPage = await context.newPage();
+  const second = await startFallbackPresentation(secondPage);
+  await second.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(second).toContainText("MOMENT 2 OF 4");
+  const presenter = await openPresenter(page, first);
+  await expect(presenter.getByRole("status")).toHaveText("Connected to the Studio window");
+  await presenter.getByRole("button", { name: "Next", exact: true }).click();
+  await expect(first).toContainText("MOMENT 2 OF 4");
+  await expect(presenter.getByRole("heading", { name: "Card fraud triage", exact: true })).toBeVisible();
+  await expect(second).toContainText("MOMENT 2 OF 4");
+  await expect(second.getByText("Notes popped out")).toHaveCount(0);
 });

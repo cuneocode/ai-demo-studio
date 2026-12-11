@@ -8,7 +8,7 @@ import { PRESENTER_TIMEOUT_MS, openPresenterChannel, type AudienceMessage, type 
  * applies commands from the presenter view, and reports whether a presenter view is connected so the
  * shared screen can keep the talk track off-screen.
  */
-export function usePresenterLink(state: PresenterState, onCommand: (command: PresenterCommand, index?: number) => void) {
+export function usePresenterLink(sessionId: string, state: PresenterState, onCommand: (command: PresenterCommand, index?: number) => void) {
   const channel = useRef<BroadcastChannel | null>(null);
   const latest = useRef(state);
   const handler = useRef(onCommand);
@@ -17,7 +17,7 @@ export function usePresenterLink(state: PresenterState, onCommand: (command: Pre
   useLayoutEffect(() => { latest.current = state; handler.current = onCommand; });
 
   useEffect(() => {
-    const bus = openPresenterChannel();
+    const bus = openPresenterChannel(sessionId);
     if (!bus) return;
     channel.current = bus;
     const publish = () => bus.postMessage({ type: "state", state: latest.current } satisfies AudienceMessage);
@@ -36,7 +36,7 @@ export function usePresenterLink(state: PresenterState, onCommand: (command: Pre
     const ended = () => bus.postMessage({ type: "ended" } satisfies AudienceMessage);
     window.addEventListener("pagehide", ended);
     return () => { window.clearInterval(watch); window.removeEventListener("pagehide", ended); ended(); bus.close(); channel.current = null; };
-  }, []);
+  }, [sessionId]);
 
   const serialized = JSON.stringify(state);
   useEffect(() => {

@@ -134,10 +134,10 @@ illustrative, Emulated capture, labelled recording, or external application.
 Arrow keys and presentation clickers (Page Up and Page Down) change moments.
 
 **Pop out** moves the same notes into an always-on-top window through Document
-Picture-in-Picture in Chrome and Edge. Next, Previous and clicker keys work from
-that window, and **Dock** returns the notes to the bar. Other browsers open the
-presenter view at `/presenter` in a separate window, synchronized over a
-same-origin `BroadcastChannel`; nothing leaves the browser.
+Picture-in-Picture in Chrome and Edge on HTTPS or localhost. Next, Previous
+and clicker keys work from that window, and **Dock** returns the notes to the
+bar. When Picture-in-Picture is unavailable, **Pop out** opens a separate
+presenter window at `/presenter` that follows the Studio tab that opened it.
 
 To keep popped-out notes off the shared screen with one display, share only the
 Studio browser window or tab in the meeting application, or share a portion of
