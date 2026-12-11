@@ -16,6 +16,9 @@ import InferenceIndicator from "../InferenceIndicator";
 import DemoNarrativeLayout from "../DemoNarrative";
 import { demoNarratives } from "../demo-narratives";
 import { ControlsPage, HelpDrawer, PresenterBar, ServiceBell, TelemetryPage } from "../StudioShell";
+import { PRESENTER_PATH, createPresenterSessionId, openPresenterWindow, type PresenterCommand, type PresenterState } from "../presenter/channel";
+import { usePresenterLink } from "../presenter/usePresenterLink";
+const PresenterConsole = lazy(() => import("../presenter/PresenterConsole"));
 import { presenterNotes } from "../presenter-notes";
 import { momentReady, platformSummary, presenterStatus, useStudioStatus, type StudioStatus, type Tone } from "../studio-status";
 import { StudioNavContext, useStudioNav, USE_CASE_TABS, type UseCaseTab as CaseTab } from "../studio-nav";
@@ -99,6 +102,18 @@ function presenterTalk(item: UseCase, status: StudioStatus | null) {
     ...(note?.lifecycle ? [{ label: "In the story", text: note.lifecycle }] : []),
     { label: "Right now", text: item.content && !item.content.nativeDemoId ? "External application. Execution readiness and integration delivery are unreported to Studio." : presenterStatus(status, item.id, Boolean(frame.liveExperience)) },
   ];
+}
+
+/** Wall-clock time for presenter timers, read only in event handlers. */
+const clock = () => Date.now();
+
+/** What the presenter does if this moment's live dependency fails, from the modes the moment actually has. */
+function presenterFallback(item: UseCase, appId: string | null, status: StudioStatus | null) {
+  if (item.content && !item.content.nativeDemoId) return "External application: Studio cannot replace it. Return to the story builder and present the next moment.";
+  if (!useCaseFrames[item.id]?.liveExperience) return "Nothing here depends on a live service. Present it as a proposed workflow with illustrative data.";
+  if (status?.mode === "emulated" || status?.mode === "preview") return "Live services are off in this Studio, so this moment plays captured or recorded evidence. Say so when you show results.";
+  if (hasEmulatedDemo(appId, item.id)) return "Switch the workspace to Emulated and say the responses were captured from a Live run. Model calls, inspections and trace export do not run during playback.";
+  return "Replay the labelled recording from the workspace's recording menu and say it is a recorded run, not this session's execution.";
 }
 
 const baseNavItems: { id: View; label: string; icon: LucideIcon }[] = [
@@ -632,21 +647,39 @@ function CaseGuideActions({ caseId }: { caseId: string }) {
   );
 }
 
-/** The presenter bar, with "Guide this moment" when the moment has a tour. */
-function GuidedPresenterBar({ caseId, ...props }: Parameters<typeof PresenterBar>[0] & { caseId: string }) {
+/** The presenter bar, with "Guide this moment" when the moment has a tour, linked to the presenter view window. */
+function GuidedPresenterBar({ caseId, presenterSessionId, presenterState, onGoto, ...props }: Parameters<typeof PresenterBar>[0] & { caseId: string; presenterSessionId: string; presenterState: Omit<PresenterState, "canGuide" | "guiding">; onGoto: (index: number) => void }) {
   const guide = useGuide();
   const tour = mainTourFor(caseId);
   const guiding = Boolean(guide?.active);
+  const onGuide = tour && guide ? () => (guiding ? guide.exit() : guide.start(tour.id, { cut: true })) : undefined;
+  const consoleConnected = usePresenterLink(presenterSessionId, { ...presenterState, canGuide: Boolean(onGuide), guiding }, (command: PresenterCommand, index?: number) => {
+    if (command === "next") props.onNext();
+    else if (command === "prev") { if (props.index > 0) props.onPrev(); }
+    else if (command === "exit") props.onExit();
+    else if (command === "guide") onGuide?.();
+    else if (command === "goto" && typeof index === "number") onGoto(index);
+  });
   return (
     <PresenterBar
       {...props}
       guiding={guiding}
-      onGuide={tour && guide ? () => (guiding ? guide.exit() : guide.start(tour.id, { cut: true })) : undefined}
+      onGuide={onGuide}
+      consoleConnected={consoleConnected}
+      onOpenConsole={() => { openPresenterWindow(presenterSessionId); }}
+      timing={{ startedAt: presenterState.startedAt, momentStartedAt: presenterState.momentStartedAt, minutes: presenterState.moments[props.index]?.minutes, totalMinutes: presenterState.moments.reduce((sum, item) => sum + (item.minutes ?? 0), 0) || undefined }}
+      fallback={presenterState.fallback}
+      nextTitle={presenterState.moments[props.index + 1]?.title ?? null}
     />
   );
 }
 
-export default function StudioApplication() { return <StudioContentProvider><StudioSurface /></StudioContentProvider>; }
+export default function StudioApplication() {
+  const { pathname } = useStudioLocation();
+  // The presenter view is a separate window for the presenter's own screen; it renders no Studio shell.
+  if (pathname === PRESENTER_PATH) return <Suspense fallback={null}><PresenterConsole /></Suspense>;
+  return <StudioContentProvider><StudioSurface /></StudioContentProvider>;
+}
 function StudioSurface() {
   const { pathname, search } = useStudioLocation();
   const content = useStudioContent();
@@ -712,6 +745,9 @@ function StudioSurface() {
   const [collapsed, setCollapsed] = useState(false);
   const [helpOpen, setHelpOpen] = useState(false);
   const [presenting, setPresenting] = useState<number | null>(null);
+  const [presenterSessionId, setPresenterSessionId] = useState<string | null>(null);
+  const [presentStartedAt, setPresentStartedAt] = useState(0);
+  const [momentStartedAt, setMomentStartedAt] = useState(0);
   const [launcherQuery, setLauncherQuery] = useState("");
   const [liveOnly, setLiveOnly] = useState(false);
   const [solution, setSolution] = useState<Solution | "">("");
@@ -813,7 +849,7 @@ function StudioSurface() {
     setSidebarOpen(false);
     // A handoff during Present mode (fraud → SAR) advances the presenter to that step.
     const step = presenting === null ? -1 : storyItems.indexOf(id);
-    if (step >= 0) setPresenting(step);
+    if (step >= 0 && step !== presenting) { setPresenting(step); setMomentStartedAt(clock()); }
     openUseCase(item);
   };
 
@@ -824,11 +860,14 @@ function StudioSurface() {
   const present = (index: number) => {
     if (index < 0 || index >= story.length) return;
     setPresenting(index);
+    setMomentStartedAt(clock());
     openUseCase(story[index]);
   };
   const startPresenting = () => {
     if (!story.length) return;
+    if (!presenterSessionId) setPresenterSessionId(createPresenterSessionId());
     document.documentElement.requestFullscreen?.().catch(() => undefined);
+    setPresentStartedAt(clock());
     present(0);
   };
   const stopPresenting = useCallback(() => {
@@ -1238,13 +1277,26 @@ function StudioSurface() {
 
       {helpOpen && <HelpDrawer status={status} guidedStory={storyBuilderInDevelopment} onClose={() => setHelpOpen(false)} onOpenSettings={() => openSettings()} />}
 
-      {presenting !== null && story[presenting] && (
+      {presenting !== null && presenterSessionId && story[presenting] && (
         <GuidedPresenterBar
+          presenterSessionId={presenterSessionId}
           caseId={story[presenting].id}
           index={presenting}
           total={story.length}
           title={story[presenting].title}
           talk={presenterTalk(story[presenting], status)}
+          presenterState={{
+            appId: activeAppId,
+            appName: activeApp?.name ?? "AI Demo Studio",
+            index: presenting,
+            moments: story.map((item, index) => ({ id: item.id, title: item.title, category: item.category, minutes: OUTLINE_MINUTES[item.id], ready: storyStates[index].ready, readiness: storyStates[index].reason })),
+            talk: presenterTalk(story[presenting], status),
+            fallback: presenterFallback(story[presenting], activeAppId, status),
+            nextProblem: story[presenting + 1] ? presenterTalk(story[presenting + 1], status)[0].text : null,
+            startedAt: presentStartedAt || momentStartedAt,
+            momentStartedAt,
+          }}
+          onGoto={present}
           onPrev={() => present(presenting - 1)}
           onNext={presenterNext}
           onExit={stopPresenting}

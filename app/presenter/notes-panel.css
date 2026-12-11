@@ -1,0 +1,29 @@
+/* Presenter notes: docked in the presenter bar, or floating in an always-on-top window. */
+.presenter-notes-panel { display: grid; gap: 10px; padding-bottom: 10px; border-bottom: 1px solid var(--border-soft); }
+.presenter-notes-panel .presenter-notes { padding: 0; border-bottom: 0; }
+.pn-head { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.pn-moment { display: grid; min-width: 0; margin-right: auto; }
+.pn-moment small { color: var(--blue-soft); font-size: var(--font-meta); font-weight: 700; letter-spacing: .12em; text-transform: uppercase; }
+.pn-moment strong { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; font-size: var(--font-control); }
+.pn-timer { display: inline-flex; align-items: center; gap: 6px; padding: 3px 10px; border: 1px solid var(--border); border-radius: 999px; color: var(--muted); font-size: var(--font-meta); white-space: nowrap; }
+.pn-timer strong { color: var(--text); font-size: var(--font-control); font-variant-numeric: tabular-nums; }
+.pn-timer.over { border-color: rgba(209, 168, 91, .6); color: var(--amber); }
+.presenter-notes-panel.docked .pn-action { margin-left: auto; }
+.pn-extra { display: grid; gap: 6px; }
+.pn-extra p { display: grid; grid-template-columns: 112px minmax(0, 1fr); gap: 10px; margin: 0; color: #d6dfec; font-size: var(--font-body); line-height: 1.45; }
+.pn-extra b { display: inline-flex; align-items: center; gap: 5px; padding-top: 2px; font-size: var(--font-meta); font-weight: 700; letter-spacing: .08em; text-transform: uppercase; white-space: nowrap; }
+.pn-fallback b { color: var(--amber); }
+.pn-next b { color: var(--blue-soft); }
+
+.presenter-float { height: 100vh; overflow: hidden; display: flex; background: var(--bg-deep); color: var(--text); }
+.presenter-notes-panel.floating { flex: 1; min-height: 0; display: flex; flex-direction: column; gap: 12px; padding: 0 16px; border-bottom: 0; overflow-y: auto; }
+.presenter-notes-panel.floating .pn-head { position: sticky; top: 0; z-index: 1; padding: 14px 0 10px; border-bottom: 1px solid var(--border-soft); background: var(--bg-deep); }
+.presenter-notes-panel.floating .presenter-notes { max-height: none; overflow: visible; }
+.presenter-notes-panel.floating .presenter-notes li, .presenter-notes-panel.floating .pn-extra p { grid-template-columns: 1fr; gap: 2px; }
+.pn-foot { position: sticky; bottom: 0; display: grid; gap: 10px; margin-top: auto; padding: 10px 0 14px; border-top: 1px solid var(--border-soft); background: var(--bg-deep); }
+.pn-share { display: inline-flex; align-items: center; gap: 6px; color: var(--mint); font-size: var(--font-meta); }
+.pn-nav { display: flex; justify-content: flex-end; gap: 8px; }
+.pn-nav .pn-dock { margin-right: auto; }
+.pn-nav button:disabled { opacity: .5; cursor: not-allowed; transform: none; }
+.pn-nav .primary-button { min-width: 110px; }
+.app-shell.presenting:has(.presenter-notes-panel.docked) .main-content { padding-bottom: calc(32vh + 250px); }

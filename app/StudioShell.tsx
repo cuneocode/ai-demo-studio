@@ -1,7 +1,9 @@
 "use client";
 
 import { useEffect, useRef, useState } from "react";
-import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CircleAlert, CircleCheck, Compass, Copy, KeyRound, ShieldCheck, Terminal, X } from "lucide-react";
+import { createPortal } from "react-dom";
+import NotesPanel, { floatingWindowApi, mirrorDocument, type NotesTiming } from "./presenter/NotesPanel";
+import { Activity, ArrowLeft, ArrowRight, ArrowUpRight, Bell, CircleAlert, CircleCheck, Compass, Copy, KeyRound, PanelBottom, PictureInPicture2, ShieldCheck, Terminal, X } from "lucide-react";
 import { guideAnchor } from "./guide/anchors";
 import { MODEL_USE_CASES } from "./studio-models";
 import { USE_CASE_SERVICE, humanize, momentReady, serviceRows, type StudioStatus, type UseCaseHealth } from "./studio-status";
@@ -232,31 +234,79 @@ export function TelemetryPage({ status, onOpenCase, onOpenSettings }: { status: 
 }
 
 /** Present mode: one story moment at a time, full screen. */
-export function PresenterBar({ index, total, title, talk, onPrev, onNext, onExit, guiding = false, onGuide }: {
+export function PresenterBar({ index, total, title, talk, onPrev, onNext, onExit, guiding = false, onGuide, consoleConnected = false, onOpenConsole, timing, fallback, nextTitle }: {
   index: number; total: number; title: string; talk: { label: string; text: string }[]; onPrev: () => void; onNext: () => void; onExit: () => void;
   /** A guided tour is running: the card renders in the notes slot and the tour owns the arrow keys. */
   guiding?: boolean; onGuide?: () => void;
+  /** The separate presenter window, used to pop out where floating windows are unavailable. */
+  consoleConnected?: boolean; onOpenConsole?: () => void;
+  timing?: NotesTiming; fallback?: string; nextTitle?: string | null;
 }) {
   const [notes, setNotes] = useState(false);
+  const [floating, setFloating] = useState<Window | null>(null);
+  const keys = useRef({ onNext, onPrev });
+  useEffect(() => { keys.current = { onNext, onPrev }; });
+  const popped = Boolean(floating) || consoleConnected;
+  const showNotes = notes && !popped;
   useEffect(() => {
     if (guiding) return;
     const onKey = (event: KeyboardEvent) => {
       const target = event.target as HTMLElement | null;
       if (target?.closest("input, textarea, select, [contenteditable='true'], [role='tab']")) return;
-      if (event.key === "ArrowRight") onNext();
-      else if (event.key === "ArrowLeft") onPrev();
+      // Presentation clickers send PageDown/PageUp; keyboards send the arrows.
+      if (event.key === "ArrowRight" || event.key === "PageDown") onNext();
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") onPrev();
       else if (event.key === "Escape") onExit();
     };
     document.addEventListener("keydown", onKey);
     return () => document.removeEventListener("keydown", onKey);
   }, [onNext, onPrev, onExit, guiding]);
+  // The floating window advances the story from its own keyboard focus too, and closes with the presentation.
+  useEffect(() => {
+    if (!floating) return;
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "ArrowRight" || event.key === "PageDown") keys.current.onNext();
+      else if (event.key === "ArrowLeft" || event.key === "PageUp") keys.current.onPrev();
+    };
+    const closed = () => { setFloating(null); setNotes(true); };
+    floating.document.addEventListener("keydown", onKey);
+    floating.addEventListener("pagehide", closed);
+    return () => { floating.document.removeEventListener("keydown", onKey); floating.removeEventListener("pagehide", closed); };
+  }, [floating]);
+  useEffect(() => () => { floating?.close(); }, [floating]);
+  const popOut = async () => {
+    const api = floatingWindowApi();
+    if (!api) {
+      if (document.fullscreenElement) document.exitFullscreen().catch(() => undefined);
+      onOpenConsole?.();
+      return;
+    }
+    try {
+      const opened = await api.requestWindow({ width: 460, height: 640 });
+      mirrorDocument(document, opened.document);
+      opened.document.title = "Presenter notes";
+      setFloating(opened);
+    } catch {
+      onOpenConsole?.();
+    }
+  };
+  const panel = (mode: "docked" | "floating") => (
+    <NotesPanel mode={mode} index={index} total={total} title={title} talk={talk} fallback={fallback} nextTitle={nextTitle} timing={timing}
+      onPopOut={mode === "docked" ? popOut : undefined} onDock={mode === "floating" ? () => floating?.close() : undefined} onPrev={onPrev} onNext={onNext} />
+  );
   return (
     <div className={`presenter-bar${guiding ? " guiding" : ""}`} role="region" aria-label="Presenter controls" {...guideAnchor("present.bar")}>
-      {guiding ? <div id="presenter-guide-slot" /> : notes && <ul className="presenter-notes" aria-label="Talk track">{talk.map((line) => <li key={line.label}><b>{line.label}</b>{line.text}</li>)}</ul>}
+      {guiding ? <div id="presenter-guide-slot" /> : showNotes && panel("docked")}
+      {floating ? createPortal(<div className="presenter-float">{panel("floating")}</div>, floating.document.body) : null}
       <div className="presenter-controls">
         <span className="presenter-step"><small>MOMENT {index + 1} OF {total}</small><strong>{title}</strong></span>
         {onGuide ? <button className="secondary-button presenter-guide" onClick={onGuide} aria-pressed={guiding} {...guideAnchor("present.guide")}><Compass size={15} /> {guiding ? "End guide" : "Guide this moment"}</button> : null}
-        {guiding ? null : <button className="secondary-button" onClick={() => setNotes(!notes)} aria-pressed={notes}><Terminal size={15} /> Talk track</button>}
+        {popped
+          ? <>
+            <span className="presenter-console-status" role="status"><PictureInPicture2 size={15} aria-hidden="true" /> Notes popped out</span>
+            {floating ? <button className="secondary-button" onClick={() => floating.close()}><PanelBottom size={15} /> Dock notes</button> : null}
+          </>
+          : guiding ? null : <button className="secondary-button" onClick={() => setNotes(!notes)} aria-pressed={notes}><Terminal size={15} /> Talk track</button>}
         <button className="secondary-button" onClick={onPrev} disabled={index === 0}><ArrowLeft size={15} /> Previous</button>
         <button className="primary-button" onClick={onNext}>{index === total - 1 ? "Finish" : "Next"} <ArrowRight size={15} /></button>
         <button className="st-icon" aria-label="Exit presenting" onClick={onExit}><X size={17} /></button>
